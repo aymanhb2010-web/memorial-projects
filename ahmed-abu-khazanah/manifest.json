@@ -1,0 +1,15 @@
+{
+  "name": "مُتَنَافِسُونَ - صدقة جارية عن أَحْمَد أَبُو خِزَانَة",
+  "short_name": "مُتَنَافِسُونَ",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "preview.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
