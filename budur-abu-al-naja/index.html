@@ -62,28 +62,437 @@
 </head>
 
 <body class="min-h-screen p-4 md:p-8 bg-slate-950 text-slate-100 overflow-x-hidden w-full max-w-[100vw]">
+<div id="starfieldBg" aria-hidden="true">
+  <div id="stars"></div>
+  <div id="stars2"></div>
+  <div id="stars3"></div>
+  <div class="shooting-star star-1"></div>
+  <div class="shooting-star star-2"></div>
+  <div class="shooting-star star-3"></div>
+</div>
+<button type="button" id="backToTopBtn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="back-to-top-gold fixed bottom-4 left-4 z-40 w-10 h-10 rounded-full bg-slate-900/80 hover:bg-amber-500/20 text-amber-400 border border-amber-400/35 hover:border-amber-300/70 shadow-lg backdrop-blur-sm flex items-center justify-center transition-all duration-300 cursor-pointer overflow-hidden opacity-0 pointer-events-none translate-y-3" title="العودة إلى الأعلى" aria-label="العودة إلى الأعلى">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 relative z-10 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" aria-hidden="true">
+        <path d="M12 19V5"></path>
+        <path d="M5 12l7-7 7 7"></path>
+    </svg>
+</button>
+<!-- شريط التاريخ العلوي ومبدل الأداء تحته مباشرة -->
+<div class="w-full flex flex-col items-center gap-2 px-4 py-1 -mt-3 mb-2 text-xs md:text-sm font-bold">
 
-<!-- شريط التاريخ العلوي (يعود لمتغير الثيمات الديناميكي ليعمل بوضوح في الداكن والفاتح) -->
-    <div class="w-full flex justify-between items-center px-4 py-1 -mt-3 mb-2 text-xs md:text-sm font-bold">
-        
+    <!-- السطر الأول: التاريخ الهجري + اليوم + التاريخ الميلادي -->
+    <div class="w-full flex justify-between items-center gap-2" style="color: var(--text-primary);">
         <!-- أقصى اليمين: التاريخ الهجري -->
-        <div class="flex items-center gap-1.5" style="color: var(--text-primary);">
+        <div class="flex items-center gap-1.5">
             <span id="hijri-date"></span>
             <span class="text-xs">هـ</span>
         </div>
-        
-        <!-- في المنتصف تماماً: اسم اليوم -->
-        <div id="day-name" class="tracking-wider" style="color: var(--text-primary);"></div>
-        
+
+        <!-- في المنتصف: اسم اليوم -->
+        <div id="day-name" class="tracking-wider text-center"></div>
+
         <!-- أقصى اليسار: التاريخ الميلادي -->
-        <div class="flex items-center gap-1.5" style="color: var(--text-primary);">
+        <div class="flex items-center gap-1.5">
             <span id="gregorian-date"></span>
             <span class="text-xs">م</span>
         </div>
-
     </div>
 
+    <!-- السطر الثاني: شريط الأداء تحته مباشرة -->
+    <div id="perfModeSwitcher" class="inline-flex items-center gap-1 bg-slate-900/90 border border-slate-700/80 rounded-xl p-1 text-xs">
+        <span class="px-2 text-amber-400 font-bold">الأداء:</span>
+        <button type="button" data-perf-btn="auto" onclick="window.setPerfMode('auto')" class="px-2 py-0.5 rounded-lg font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">
+            تلقائي
+        </button>
+        <button type="button" data-perf-btn="full" onclick="window.setPerfMode('full')" class="px-2 py-0.5 rounded-lg font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">
+            كامل
+        </button>
+        <button type="button" data-perf-btn="lite" onclick="window.setPerfMode('lite')" class="px-2 py-0.5 rounded-lg font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">
+            خفيف
+        </button>
+    </div>
+
+</div>
+
 <style>
+
+.back-to-top-gold {
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.16), inset 0 0 10px rgba(251, 191, 36, 0.12);
+}
+
+.back-to-top-gold::after {    content: "";
+    position: absolute;
+    top: -120%;
+    left: -60%;
+    width: 50%;
+    height: 320%;
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.72), transparent);
+    transform: rotate(25deg);
+    animation: goldSheenSweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+body.light-mode .back-to-top-gold,
+html.light .back-to-top-gold,
+body.light .back-to-top-gold,
+[data-theme="light"] .back-to-top-gold {
+    background-color: rgba(255, 251, 235, 0.94);
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.45);
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22), inset 0 0 8px rgba(245, 158, 11, 0.16);
+}
+
+body.light-mode .back-to-top-gold::after,
+html.light .back-to-top-gold::after,
+body.light .back-to-top-gold::after,
+[data-theme="light"] .back-to-top-gold::after {
+    background: linear-gradient(90deg, transparent, rgba(217, 119, 6, 0.42), rgba(251, 191, 36, 0.65), transparent);
+}
+
+@keyframes goldSheenSweep {
+    0%, 72% {
+        left: -65%;
+        opacity: 0;
+    }
+    82% {
+        opacity: 1;
+    }
+    100% {
+        left: 135%;
+        opacity: 0;
+    }
+}
+
+#backToTopBtn.back-to-top-gold::after,
+.back-to-top-gold::after {
+    content: "";
+    position: absolute;
+    top: -120%;
+    left: -60%;
+    width: 55%;
+    height: 320%;
+    background: linear-gradient(90deg, transparent, rgba(254, 243, 199, 0.65), rgba(251, 191, 36, 0.55), transparent);
+    transform: rotate(25deg);
+    animation: goldSheenSweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* توافق تلقائي إذا كان الثيم الفاتح مفعلاً عبر كلاس أو سمة على html/body */
+body.light-mode .back-to-top-gold,
+html.light .back-to-top-gold,
+body.light .back-to-top-gold,
+[data-theme="light"] .back-to-top-gold {
+    background-color: rgba(255, 255, 255, 0.88);
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.35);
+    box-shadow: 0 6px 18px rgba(180, 83, 9, 0.14);
+}
+
+body.light-mode #backToTopBtn.back-to-top-gold,
+html.light #backToTopBtn.back-to-top-gold,
+body.light #backToTopBtn.back-to-top-gold,
+[data-theme="light"] #backToTopBtn.back-to-top-gold {
+    background-color: rgba(255, 251, 235, 0.94);
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.45);
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22), inset 0 0 8px rgba(245, 158, 11, 0.16);
+}
+
+body.light-mode #backToTopBtn.back-to-top-gold::after,
+html.light #backToTopBtn.back-to-top-gold::after,
+body.light #backToTopBtn.back-to-top-gold::after,
+[data-theme="light"] #backToTopBtn.back-to-top-gold::after {
+    background: linear-gradient(90deg, transparent, rgba(217, 119, 6, 0.45), rgba(251, 191, 36, 0.72), transparent);
+}
+
+    /* خلفية النجوم والشهب - للثيم الداكن فقط */
+#starfieldBg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+#starfieldBg::before,
+#starfieldBg::after {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  width: 130%;
+  height: 130%;
+  pointer-events: none;
+}
+
+#starfieldBg::before {
+  background-image:
+    radial-gradient(2px 2px at 8% 14%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 21% 32%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(2.5px 2.5px at 36% 12%, rgba(125, 211, 252, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 54% 26%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(2px 2px at 72% 18%, rgba(254, 243, 199, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 88% 36%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(2px 2px at 14% 64%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 39% 74%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(2.5px 2.5px at 66% 68%, rgba(125, 211, 252, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 84% 82%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 94% 15%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(2px 2px at 48% 50%, rgba(255, 255, 255, 0.55), transparent);
+  animation: starsFloatSlow 22s ease-in-out infinite alternate;
+}
+
+#starfieldBg::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 45%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(2px 2px at 29% 58%, rgba(254, 243, 199, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 47% 38%, rgba(125, 211, 252, 0.7), transparent),
+    radial-gradient(2px 2px at 77% 52%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 61% 88%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(2px 2px at 6% 88%, rgba(125, 211, 252, 0.7), transparent);
+  animation: starsFloatTwinkle 14s ease-in-out infinite alternate;
+}
+
+@keyframes starsFloatSlow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-32px, 24px, 0);
+  }
+}
+
+@keyframes starsFloatTwinkle {
+  0% {
+    transform: translate3d(20px, -14px, 0);
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-18px, 20px, 0);
+    opacity: 0.65;
+  }
+}
+
+/* شهب ومذنبات تنزل من الأعلى للأسفل مع ذيل خلف الرأس عكس اتجاه السقوط */
+.shooting-star {
+  position: absolute;
+  width: 110px;
+  height: 2px;
+  border-radius: 999px;
+  opacity: 0;
+}
+
+/* رأس المذنب المضيء */
+.shooting-star::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.95);
+}
+
+/* شهاب 1: ينزل من أعلى اليمين إلى الأسفل يساراً (الذيل للأعلى يميناً عكس السقوط) */
+.shooting-star.star-1 {
+  top: 8%;
+  right: 15%;
+  background: linear-gradient(
+    -90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(125, 211, 252, 0.35) 55%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.75));
+  animation: meteorFallToBottomLeft1 6.5s ease-in infinite;
+}
+
+.shooting-star.star-1::after {
+  left: -2px;
+}
+
+/* شهاب 2: ينزل من أعلى الوسط إلى الأسفل يساراً (الذيل للأعلى يميناً عكس السقوط) */
+.shooting-star.star-2 {
+  top: 10%;
+  right: 52%;
+  width: 90px;
+  background: linear-gradient(
+    -90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(125, 211, 252, 0.35) 55%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.75));
+  animation: meteorFallToBottomLeft2 9s ease-in 2.8s infinite;
+}
+
+.shooting-star.star-2::after {
+  left: -2px;
+}
+
+/* شهاب 3: ينزل من أعلى اليسار إلى الأسفل يميناً (الذيل للأعلى يساراً عكس السقوط) */
+.shooting-star.star-3 {
+  top: 9%;
+  left: 16%;
+  width: 95px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(125, 211, 252, 0.35) 55%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.75));
+  animation: meteorFallToBottomRight 11s ease-in 5.2s infinite;
+}
+
+.shooting-star.star-3::after {
+  right: -2px;
+}
+
+@keyframes meteorFallToBottomLeft1 {
+  0% {
+    transform: rotate(-32deg) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  15% {
+    transform: rotate(-32deg) translate3d(-320px, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-32deg) translate3d(-320px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes meteorFallToBottomLeft2 {
+  0% {
+    transform: rotate(-32deg) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.95;
+  }
+  15% {
+    transform: rotate(-32deg) translate3d(-290px, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-32deg) translate3d(-290px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes meteorFallToBottomRight {
+  0% {
+    transform: rotate(32deg) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.95;
+  }
+  15% {
+    transform: rotate(32deg) translate3d(300px, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(32deg) translate3d(300px, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* إظهار في الثيم الداكن فقط */
+html.theme-dark #starfieldBg {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* إخفاء تام في الثيم الفاتح والورقي */
+html.theme-light #starfieldBg,
+html.theme-sepia #starfieldBg {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+html.theme-light .shooting-star,
+html.theme-sepia .shooting-star {
+  animation: none !important;
+}
+
+/* لمعة بيضاء متحركة ذهاباً وإياباً على الإطار فقط مع الحفاظ على اللون الأحمر الأصلي */
+.reminder-shine-wrap,
+.name-shine-wrap {
+  position: relative;
+  border-radius: 0.75rem;
+}
+
+.reminder-shine-wrap::before,
+.name-shine-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0) 35%,
+    rgba(255, 255, 255, 0.9) 50%,
+    rgba(255, 255, 255, 0) 65%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  -webkit-mask:
+  linear-gradient(#fff 0 0) content-box,
+  linear-gradient(#fff 0 0);
+mask:
+  linear-gradient(#fff 0 0) content-box,
+  linear-gradient(#fff 0 0);
+-webkit-mask-composite: xor;
+mask-composite: exclude;
+  animation: reminderBeamSlide 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.name-shine-wrap::before {
+  animation-duration: 3s;
+}
+
+@keyframes reminderBeamSlide {
+  0% {
+    background-position: 160% 0;
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    background-position: -160% 0;
+    opacity: 0.35;
+  }
+}
+
+.reminder-shine-inner,
+.name-shine-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.reminder-shine-inner {
+  position: relative;
+  z-index: 1;
+}
 
 .smart-addons-pill-btn {
     position: relative;
@@ -1207,7 +1616,713 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
     font-size: 0.8125rem;
 }
 
+/* توهج أيقونة البرنامج المتدرج مع لمعة داخلية سريعة */
+.app-icon-glow {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #1e1e24 10%, #050505 60%);
+  background-size: 200% 200%;
+  animation: app-icon-gradient-shift 5s ease-in-out infinite;
+}
 
+.app-icon-glow::before,
+.app-icon-glow::after {
+  --size: 4px;
+  content: "";
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  width: calc(100% + var(--size));
+  height: calc(100% + var(--size));
+  border-radius: inherit;
+  background: radial-gradient(circle at 0 0, hsl(27deg 93% 60%), transparent),
+    radial-gradient(circle at 100% 0, #00a6ff, transparent),
+    radial-gradient(circle at 0 100%, #ff0056, transparent),
+    radial-gradient(circle at 100% 100%, #6500ff, transparent);
+  pointer-events: none;
+}
+
+.app-icon-glow::after {
+  --size: 3px;
+  z-index: -1;
+}
+
+.app-icon-glow::before {
+  --size: 8px;
+  z-index: -2;
+  filter: blur(10px);
+  animation: app-icon-blur-anim 3s ease-in-out alternate infinite;
+}
+
+.app-icon-img-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.app-icon-img-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(254, 243, 199, 0.55) 0%,
+    rgba(251, 191, 36, 0.22) 28%,
+    rgba(56, 189, 248, 0.12) 48%,
+    transparent 70%
+  );
+  transform: scale(0.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  animation: appIconCenterPulse 1.7s ease-out infinite;
+}
+
+@keyframes appIconCenterPulse {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  42% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes app-icon-blur-anim {
+  to {
+    filter: blur(15px);
+    transform: scale(1.06);
+  }
+}
+
+@keyframes app-icon-gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulseZoomLabel {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.14);
+    }
+}
+
+/* تأثير نبض التكبير/التصغير لكلمة وأيقونة زر التكبير */
+button[onclick*="openExpandedChartModal"] span {
+    display: inline-block;
+    animation: pulseZoomLabel 2.2s ease-in-out infinite;
+    transform-origin: center;
+}
+
+button[onclick*="openExpandedChartModal"] span:last-child {
+    animation-delay: 0.15s;
+}
+
+/* عند تمرير الماوس يثبت بحجم واضح */
+button[onclick*="openExpandedChartModal"]:hover span {
+    animation-play-state: paused;
+    transform: scale(1.12);
+}
+
+.theme-light .text-rose-400,
+.theme-sepia .text-rose-400 {
+    color: #e11d48 !important;
+}
+
+/* ===== أزرار الهيدر في الوضع الداكن ===== */
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReview) button,
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReview) button * {
+    color: #fda4af !important;
+}
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReview) button {
+    border-color: rgba(251, 113, 133, 0.4) !important;
+    background-color: rgba(244, 63, 94, 0.12) !important;
+}
+
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleHifz) button,
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleHifz) button * {
+    color: #fcd34d !important;
+}
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleHifz) button {
+    border-color: rgba(251, 191, 36, 0.4) !important;
+    background-color: rgba(245, 158, 11, 0.12) !important;
+}
+
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReading) button,
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReading) button * {
+    color: #7dd3fc !important;
+}
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReading) button {
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    background-color: rgba(14, 165, 233, 0.12) !important;
+}
+
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitlePrayer) button,
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitlePrayer) button * {
+    color: #6ee7b7 !important;
+}
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitlePrayer) button {
+    border-color: rgba(52, 211, 153, 0.4) !important;
+    background-color: rgba(16, 185, 129, 0.12) !important;
+}
+
+/* ===== أزرار الهيدر في الثيم الفاتح والورقي ===== */
+html.theme-light .spectrum-card-wrap:has(#chartTitleReview) button,
+html.theme-sepia .spectrum-card-wrap:has(#chartTitleReview) button,
+body.theme-light .spectrum-card-wrap:has(#chartTitleReview) button,
+body.theme-sepia .spectrum-card-wrap:has(#chartTitleReview) button {
+    color: #be123c !important;
+    border-color: rgba(225, 29, 72, 0.4) !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html.theme-light .spectrum-card-wrap:has(#chartTitleHifz) button,
+html.theme-sepia .spectrum-card-wrap:has(#chartTitleHifz) button,
+body.theme-light .spectrum-card-wrap:has(#chartTitleHifz) button,
+body.theme-sepia .spectrum-card-wrap:has(#chartTitleHifz) button {
+    color: #b45309 !important;
+    border-color: rgba(217, 119, 6, 0.4) !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html.theme-light .spectrum-card-wrap:has(#chartTitleReading) button,
+html.theme-sepia .spectrum-card-wrap:has(#chartTitleReading) button,
+body.theme-light .spectrum-card-wrap:has(#chartTitleReading) button,
+body.theme-sepia .spectrum-card-wrap:has(#chartTitleReading) button {
+    color: #0369a1 !important;
+    border-color: rgba(2, 132, 199, 0.4) !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html.theme-light .spectrum-card-wrap:has(#chartTitlePrayer) button,
+html.theme-sepia .spectrum-card-wrap:has(#chartTitlePrayer) button,
+body.theme-light .spectrum-card-wrap:has(#chartTitlePrayer) button,
+body.theme-sepia .spectrum-card-wrap:has(#chartTitlePrayer) button {
+    color: #047857 !important;
+    border-color: rgba(5, 150, 105, 0.4) !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* في الوضع الخفيف (أجهزة ضعيفة أو اختيار المستخدم للوضع الخفيف) */
+html.perf-lite .spectrum-card-wrap::before,
+html.perf-lite .spectrum-card-wrap::after,
+html.perf-lite .spectrum-card-wrap,
+html.perf-lite .achievement-pill-shine,
+html.perf-lite .achievement-pill-shine::after {
+    animation: none !important;
+}
+
+/* تقليل نبض التسميات واللمعات الثانوية في الوضع الخفيف */
+html.perf-lite [style*="animation"] {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+}
+
+/* ===== ضبط هيدر بطاقات الشارتات في الجوال لمنع خروج الأزرار ===== */
+@media (max-width: 640px) {
+    .spectrum-card-wrap,
+    .spectrum-card-inner {
+        max-width: 100% !important;
+        overflow: hidden !important;
+    }
+
+    /* السماح للهيدر بالالتفاف لسطرين بترتيب مريح في الجوال */
+    .spectrum-card-inner > div:first-child {
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+
+    /* العنوان ياخذ سطره بوضوح بدون مزاحمة الأزرار */
+    .spectrum-card-inner > div:first-child > h3 {
+        font-size: 0.95rem !important;
+        white-space: normal !important;
+        max-width: 100% !important;
+    }
+
+    /* حاوية الأزرار تبقى داخل حدود اللوحة وتلف أو تمرر بسلاسة */
+    .spectrum-card-inner > div:first-child > div {
+        flex-wrap: wrap !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+    }
+
+    .spectrum-card-inner > div:first-child button {
+        padding: 4px 8px !important;
+        font-size: 0.7rem !important;
+    }
+}
+
+/* ===== إضاءة ولمعة متحركة سلسة على إطار "القرآن الكريم" (#appBadge) ===== */
+/* حركة انسيابية ناعمة على حدود الإطار لإبرازه بوضوح بدون توهج خارجي */
+@keyframes quranBorderFlow {
+    0%, 100% {
+        border-color: rgba(16, 185, 129, 0.55);
+        outline: 1px solid rgba(110, 231, 183, 0.12);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(110, 231, 183, 0.95);
+        outline: 1px solid rgba(110, 231, 183, 0.32);
+        outline-offset: 1px;
+    }
+}
+
+#appBadge {
+    position: relative;
+    overflow: hidden;
+    box-shadow: none !important;
+    border-radius: 0.75rem;
+    animation: quranBorderFlow 3.4s ease-in-out infinite;
+    will-change: border-color, outline-offset;
+}
+
+/* وضوح أنسب للحدود في الثيم الفاتح والورقي */
+.theme-light #appBadge,
+.theme-sepia #appBadge {
+    border-color: rgba(5, 150, 105, 0.65);
+}
+
+@keyframes quranBadgeShine {
+    0% {
+        transform: translateX(-150%) skewX(-22deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.65;
+    }
+    60% {
+        opacity: 0.2;
+    }
+    100% {
+        transform: translateX(240%) skewX(-22deg);
+        opacity: 0;
+    }
+}
+
+#appBadge {
+    position: relative;
+    overflow: hidden;
+    animation: quranBadgeGlow 3s ease-in-out infinite;
+    will-change: box-shadow, border-color;
+}
+
+#appBadge::after {
+    content: "";
+    position: absolute;
+    top: -35%;
+    left: 0;
+    width: 55%;
+    height: 170%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(167, 243, 208, 0.32),
+        rgba(255, 255, 255, 0.6),
+        transparent
+    );
+    pointer-events: none;
+    animation: quranBadgeShine 4s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.theme-light #appBadge::after,
+.theme-sepia #appBadge::after {
+    opacity: 0.4;
+}
+
+/* حركة إطار ناعمة بدون توهج خارجي لشارة الختمة */
+@keyframes khatmahBadgeFlow {
+    0%, 100% {
+        border-color: rgba(251, 191, 36, 0.55);
+        outline: 1px solid rgba(253, 230, 138, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(253, 230, 138, 0.92);
+        outline: 1px solid rgba(253, 230, 138, 0.34);
+        outline-offset: 1px;
+    }
+}
+
+/* حركة إطار ناعمة بدون توهج خارجي لشارة ختمة الحفظ */
+@keyframes hifzBadgeFlow {
+    0%, 100% {
+        border-color: rgba(129, 140, 248, 0.55);
+        outline: 1px solid rgba(165, 180, 252, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(165, 180, 252, 0.92);
+        outline: 1px solid rgba(165, 180, 252, 0.34);
+        outline-offset: 1px;
+    }
+}
+
+/* ===== حركات الإطارات الانسيابية واللمعة الداخلية للشارات ===== */
+@keyframes khatmahReviewFlow {
+    0%, 100% {
+        border-color: rgba(251, 191, 36, 0.55);
+        outline: 1px solid rgba(253, 230, 138, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(253, 230, 138, 0.92);
+        outline: 1px solid rgba(253, 230, 138, 0.34);
+        outline-offset: 1px;
+    }
+}
+
+@keyframes khatmahHifzFlow {
+    0%, 100% {
+        border-color: rgba(129, 140, 248, 0.55);
+        outline: 1px solid rgba(165, 180, 252, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(165, 180, 252, 0.92);
+        outline: 1px solid rgba(165, 180, 252, 0.34);
+        outline-offset: 1px;
+    }
+}
+
+@keyframes khatmahTotalFlow {
+    0%, 100% {
+        border-color: rgba(52, 211, 153, 0.55);
+        outline: 1px solid rgba(110, 231, 183, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(110, 231, 183, 0.92);
+        outline: 1px solid rgba(110, 231, 183, 0.34);
+        outline-offset: 1px;
+    }
+}
+
+@keyframes badgeLightSweep {
+    0% {
+        transform: translateX(-150%) skewX(-22deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.65;
+    }
+    60% {
+        opacity: 0.2;
+    }
+    100% {
+        transform: translateX(240%) skewX(-22deg);
+        opacity: 0;
+    }
+}
+
+/* 1. شارة ختمة المراجعة */
+#murWerdKhatmatBadge {
+    position: relative;
+    overflow: hidden;
+    animation: khatmahReviewFlow 3.4s ease-in-out infinite;
+    will-change: border-color, outline-offset;
+}
+#murWerdKhatmatBadge::after {
+    content: "";
+    position: absolute;
+    top: -35%;
+    left: 0;
+    width: 60%;
+    height: 170%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(253, 230, 138, 0.28),
+        rgba(255, 255, 255, 0.55),
+        transparent
+    );
+    pointer-events: none;
+    animation: badgeLightSweep 4s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+/* 2. شارة ختمة الحفظ */
+#hifzKhatmatBadge {
+    position: relative;
+    overflow: hidden;
+    animation: khatmahHifzFlow 3.4s ease-in-out infinite;
+    will-change: border-color, outline-offset;
+}
+#hifzKhatmatBadge::after {
+    content: "";
+    position: absolute;
+    top: -35%;
+    left: 0;
+    width: 60%;
+    height: 170%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(165, 180, 252, 0.28),
+        rgba(255, 255, 255, 0.55),
+        transparent
+    );
+    pointer-events: none;
+    animation: badgeLightSweep 4s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+/* ===== إضاءة ولمعة مستقلة لشارة الختمة الشاملة (#totalKhatmatBadge) ===== */
+@keyframes totalKhatmahBorderPulse {
+    0%, 100% {
+        border-color: rgba(52, 211, 153, 0.65);
+        outline: 1px solid rgba(110, 231, 183, 0.16);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(110, 231, 183, 0.95);
+        outline: 1px solid rgba(110, 231, 183, 0.36);
+        outline-offset: 1px;
+    }
+}
+
+@keyframes totalKhatmahShineSweep {
+    0% {
+        transform: translateX(-150%) skewX(-22deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.65;
+    }
+    60% {
+        opacity: 0.2;
+    }
+    100% {
+        transform: translateX(240%) skewX(-22deg);
+        opacity: 0;
+    }
+}
+
+#totalKhatmatBadge {
+    position: relative !important;
+    overflow: hidden !important;
+    animation: totalKhatmahBorderPulse 3.4s ease-in-out infinite !important;
+    will-change: border-color, outline-offset;
+}
+
+#totalKhatmatBadge::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -35% !important;
+    left: 0 !important;
+    width: 60% !important;
+    height: 170% !important;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(110, 231, 183, 0.28),
+        rgba(255, 255, 255, 0.58),
+        transparent
+    ) !important;
+    pointer-events: none !important;
+    animation: totalKhatmahShineSweep 4s ease-in-out infinite !important;
+    will-change: transform, opacity;
+}
+
+.theme-light #totalKhatmatBadge::after,
+.theme-sepia #totalKhatmatBadge::after {
+    opacity: 0.4 !important;
+}
+
+/* ===== لمعة داخلية وحركة إطار ناعمة لشارة أيام الاستمرارية النشطة فقط ===== */
+@keyframes streakPillBorderFlow {
+    0%, 100% {
+        border-color: rgba(16, 185, 129, 0.55);
+        outline: 1px solid rgba(110, 231, 183, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(110, 231, 183, 0.95);
+        outline: 1px solid rgba(110, 231, 183, 0.36);
+        outline-offset: 1px;
+    }
+}
+
+.streak-pill-glow {
+    position: relative !important;
+    overflow: hidden !important;
+    animation: streakPillBorderFlow 3.4s ease-in-out infinite !important;
+    will-change: border-color, outline-offset;
+}
+
+.streak-pill-glow::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -35% !important;
+    left: 0 !important;
+    width: 55% !important;
+    height: 170% !important;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(110, 231, 183, 0.25),
+        rgba(255, 255, 255, 0.55),
+        transparent
+    ) !important;
+    pointer-events: none !important;
+    animation: badgeLightSweep 4s ease-in-out infinite !important;
+    will-change: transform, opacity;
+}
+
+/* تهدئة اللمعة في الثيم الفاتح والورقي */
+.theme-light .streak-pill-glow::after,
+.theme-sepia .streak-pill-glow::after {
+    opacity: 0.4 !important;
+}
+
+/* ===== لمعة داخلية وحركة إطار ناعمة للشارات الصغيرة داخل بطاقات الإنجاز ===== */
+@keyframes achievementPillFlow {
+    0%, 100% {
+        outline: 1px solid rgba(255, 255, 255, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        outline: 1px solid rgba(255, 255, 255, 0.34);
+        outline-offset: 1px;
+    }
+}
+
+.achievement-pill-shine {
+    position: relative !important;
+    overflow: hidden !important;
+    animation: achievementPillFlow 3.4s ease-in-out infinite !important;
+    will-change: outline-offset;
+}
+
+.achievement-pill-shine::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -35% !important;
+    left: 0 !important;
+    width: 60% !important;
+    height: 170% !important;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.52),
+        transparent
+    ) !important;
+    pointer-events: none !important;
+    animation: badgeLightSweep 4s ease-in-out infinite !important;
+    will-change: transform, opacity;
+}
+
+/* تهدئة اللمعة في الثيم الفاتح والورقي */
+.theme-light .achievement-pill-shine::after,
+.theme-sepia .achievement-pill-shine::after {
+    opacity: 0.4 !important;
+}
+
+/* ===== لمعة داخلية وحركة إطار ناعمة للشارات الصغيرة وزر مشاركة اللوحة ===== */
+@keyframes achievementPillFlow {
+    0%, 100% {
+        outline: 1px solid rgba(255, 255, 255, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        outline: 1px solid rgba(255, 255, 255, 0.36);
+        outline-offset: 1px;
+    }
+}
+
+.achievement-pill-shine,
+#btnShareLeaderboard {
+    position: relative !important;
+    overflow: hidden !important;
+    animation: achievementPillFlow 3.4s ease-in-out infinite !important;
+    will-change: outline-offset;
+}
+
+.achievement-pill-shine::after,
+#btnShareLeaderboard::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -35% !important;
+    left: 0 !important;
+    width: 60% !important;
+    height: 170% !important;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.24),
+        rgba(255, 255, 255, 0.55),
+        transparent
+    ) !important;
+    pointer-events: none !important;
+    animation: badgeLightSweep 4s ease-in-out infinite !important;
+    will-change: transform, opacity;
+}
+
+/* تهدئة اللمعة في الثيم الفاتح والورقي */
+.theme-light .achievement-pill-shine::after,
+.theme-sepia .achievement-pill-shine::after,
+.theme-light #btnShareLeaderboard::after,
+.theme-sepia #btnShareLeaderboard::after {
+    opacity: 0.4 !important;
+}
+
+/* ===== راحة التمرير في الجوال: إيقاف اللمعات المتحركة الكثيرة أثناء التمرير ===== */
+/* ===== تنظيف وتخفيف الجوال: إبقاء اللمعة على العناصر الأساسية فقط ===== */
+@media (max-width: 768px) {
+    /* إلغاء اللمعة المتحركة على الشارات الصغيرة الكثيرة لتخفيف الضغط عن الجوال */
+    .achievement-pill-shine,
+    .achievement-pill-shine::after {
+        display: none !important;
+        animation: none !important;
+        will-change: auto !important;
+    }
+
+    /* لمعة خفيفة وهادئة على الشارات والأزرار الأساسية فقط */
+    #murWerdKhatmatBadge,
+    #hifzKhatmatBadge,
+    #totalKhatmatBadge,
+    .streak-pill-glow,
+    #btnToggleSubHeader,
+    #btnFullscreenToggle,
+    #quranTopHeader button[onclick*="shareApp()"],
+    #btnShareLeaderboard,
+    #userCurrentReaderBadge,
+    button[onclick*="toggleLeaderboardModal()"] {
+        will-change: auto !important;
+    }
+
+    #murWerdKhatmatBadge::after,
+    #hifzKhatmatBadge::after,
+    #totalKhatmatBadge::after,
+    .streak-pill-glow::after,
+    #btnToggleSubHeader::after,
+    #btnFullscreenToggle::after,
+    #quranTopHeader button[onclick*="shareApp()"]::after,
+    #btnShareLeaderboard::after,
+    #userCurrentReaderBadge::after,
+    button[onclick*="toggleLeaderboardModal()"]::after {
+        display: block !important;
+        opacity: 0.25 !important;
+        animation: badgeLightSweep 7s ease-in-out infinite !important;
+        will-change: auto !important;
+    }
+}
 
     </style>
 
@@ -1221,8 +2336,10 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
         
         <!-- أقصى اليمين: الشعار واسم التطبيق -->
         <div class="flex items-center gap-3 w-full lg:w-auto justify-start">
-            <div class="glowing-logo-wrapper flex-shrink-0">
-                <img src="preview.png" alt="Logo AS" class="w-24 h-24 rounded-xl object-cover block">
+            <div class="glowing-logo-wrapper app-icon-glow flex-shrink-0">
+                <div class="app-icon-img-box">
+                    <img src="preview.png" alt="Logo AS" class="w-24 h-24 rounded-xl object-cover block">
+                </div>
             </div>
             <div>
                 <h1 class="text-2xl font-black text-white flex items-center gap-2">
@@ -1243,9 +2360,11 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
 
     <!-- القسم السفلي: الأزرار والخدمات -->
     <div id="mainActionButtonsBar" class="w-full flex flex-wrap items-center justify-center gap-2.5 pt-1">
-        <div class="flex items-center bg-slate-950 border border-cyan-500/60 rounded-xl px-3 py-1.5 animate-pulse-cyan">
-            <span id="labelReader" class="text-xs text-slate-400 ms-1">القاريء:</span>
-            <input type="text" id="usernameInput" oninput="saveUsername()" placeholder="اكتب اسمك هنا..." class="bg-transparent text-slate-200 font-bold text-xs focus:outline-none w-24 placeholder-slate-500">
+        <div class="name-shine-wrap flex items-center bg-slate-950 border border-cyan-500/60 rounded-xl animate-pulse-cyan">
+            <div class="name-shine-inner flex items-center px-3 py-1.5">
+                <span id="labelReader" class="text-xs text-slate-400 ms-1">القاريء:</span>
+                <input type="text" id="usernameInput" oninput="saveUsername()" placeholder="اكتب اسمك هنا..." class="bg-transparent text-slate-200 font-bold text-xs focus:outline-none w-24 placeholder-slate-500">
+            </div>
         </div>
         <button onclick="toggleQuranModal()" id="btnOpenQuran" class="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-bold text-emerald-400 bg-slate-950 border border-emerald-500/70 rounded-xl animate-pulse-emerald hover:bg-slate-800 transition-colors gap-1.5">
             <span>📖</span><span>تصفح المصحف</span>
@@ -1273,6 +2392,19 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
         </label>
         <button onclick="resetDataDrawer()" id="btnReset" class="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-bold text-red-400 bg-slate-950 border border-red-500/70 rounded-xl animate-pulse-red hover:bg-slate-800 transition-colors">إعادة ضبط</button>
     </div>
+
+    <!-- شريط الانتقال السريع للأقسام (مناسب للجوال واللاب توب) -->
+<div id="quickSectionNavBar" class="w-full mt-3 pt-3 border-t border-slate-800/80 flex items-center gap-2 overflow-x-auto pb-1">
+    <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap shrink-0">انتقال سريع:</span>
+    <button type="button" onclick="jumpToAppSection('khatmatSection', 'tracksGridContent')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 hover:border-emerald-400/40 transition cursor-pointer">🎯 الختمات</button>
+    <button type="button" onclick="jumpToAppSection('badgesSection', 'badgesContainer')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-400/40 transition cursor-pointer">🏅 الأوسمة</button>
+    <button type="button" onclick="jumpToAppSection('statsSection', 'statsCardsGrid')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 hover:border-emerald-400/40 transition cursor-pointer">📊 الإحصائيات</button>
+    <button type="button" onclick="jumpToAppSection('entryFormSection', 'entryForm')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-300 border border-slate-700 hover:border-cyan-400/40 transition cursor-pointer">✍️ تسجيل متقدم</button>
+    <button type="button" onclick="jumpToAppSection('chartsSection', 'chartsGridContent')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-400/40 transition cursor-pointer">📈 الرسوم البيانية</button>
+    <button type="button" onclick="jumpToAppSection('surahCardsSection', 'khatmahCardsContainer')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 hover:border-emerald-400/40 transition cursor-pointer">📖 بطاقات السور</button>
+    <button type="button" onclick="jumpToAppSection('dailyLogSection', 'tableSectionBody')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-sky-500/20 text-sky-300 border border-slate-700 hover:border-sky-400/40 transition cursor-pointer">📋 السجل اليومي</button>
+</div>
+    
 
 </header>
 
@@ -1438,7 +2570,7 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
             </div>
         </div>
         <!-- Multi-Track Khatmah Dashboard -->
-<div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl space-y-6 transition-colors duration-300">
+<div id="khatmatSection" class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl scroll-mt-24 space-y-6 transition-colors duration-300">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-slate-800">
         
         <!-- القسم الأيمن: عنوان مسارات الختمات -->
@@ -1459,7 +2591,7 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
 </button>
 
         <!-- القسم الأيسر: أيام الاستمرارية النشطة -->
-        <div class="bg-emerald-950/60 border border-emerald-800 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 flex items-center gap-1.5 shrink-0">
+        <div class="streak-pill-glow bg-emerald-950/60 border border-emerald-800 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 flex items-center gap-1.5 shrink-0">
             🔥 <span id="streakLabel">أيام الاستمرارية النشطة:</span> <span id="streakCountVal">0</span> <span id="streakDays">أيام</span>
         </div>
 
@@ -1532,90 +2664,90 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
         </div>
 
         <!-- Gamification Badges -->
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl transition-colors duration-300 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-3">
-                    <button onclick="toggleSectionCollapse('badgesContainer', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار الأوسمة">➖</button>
-                    <h3 class="font-bold text-white text-base flex items-center gap-2">
-                        <span>🏅</span> أوسمة التميز والهمة القرآنية
-                    </h3>
-                </div>
-            </div>
-            <div id="badgesContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-4 transition-all duration-300"></div>
+<div id="badgesSection" class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+            <button onclick="toggleSectionCollapse('badgesContainer', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار الأوسمة">➖</button>
+            <h3 class="font-bold text-white text-base flex items-center gap-2">
+                <span>🏅</span> أوسمة التميز والهمة القرآنية
+            </h3>
         </div>
+    </div>
+    <div id="badgesContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-4 transition-all duration-300"></div>
+</div>
 
         
 
         <!-- Stats Cards -->
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl transition-colors duration-300 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-3">
-                    <button onclick="toggleSectionCollapse('statsCardsGrid', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار الإحصائيات">➖</button>
-                    <h3 class="font-bold text-white text-base flex items-center gap-2">
-                        <span>📊</span> ملخص الإحصائيات والحروف والحسنات
-                    </h3>
+<div id="statsSection" class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+            <button onclick="toggleSectionCollapse('statsCardsGrid', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار الإحصائيات">➖</button>
+            <h3 class="font-bold text-white text-base flex items-center gap-2">
+                <span>📊</span> ملخص الإحصائيات والحروف والحسنات
+            </h3>
+        </div>
+    </div>
+    <div id="statsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 transition-all duration-300">
+        <div class="spectrum-card-wrap">
+            <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
+                <div>
+                    <p id="statTitleHifz" class="stat-unified-title text-emerald-400 text-[11px] font-bold">آيات الحفظ</p>
+                    <h3 id="statHifzVerses" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
                 </div>
-            </div>
-            <div id="statsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 transition-all duration-300">
-            <div class="spectrum-card-wrap">
-                <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
-                    <div>
-                        <p id="statTitleHifz" class="stat-unified-title text-emerald-400 text-[11px] font-bold">آيات الحفظ</p>
-                        <h3 id="statHifzVerses" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
-                    </div>
-                    <div class="bg-indigo-950/60 p-2 rounded-xl border border-indigo-800/50 text-indigo-400">⭐</div>
-                </div>
-            </div>
-            <div class="spectrum-card-wrap">
-                <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
-                    <div>
-                        <p id="statTitleMurajaah" class="stat-unified-title text-emerald-400 text-[11px] font-bold">آيات المراجعة</p>
-                        <h3 id="statMurajaahVerses" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
-                    </div>
-                    <div class="bg-amber-950/60 p-2 rounded-xl border border-amber-800/50 text-amber-400">🔄</div>
-                </div>
-            </div>
-            <div class="spectrum-card-wrap">
-                <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
-                    <div>
-                        <p id="statTitlePages" class="stat-unified-title text-emerald-400 text-[11px] font-bold">الصفحات المقدرة</p>
-                        <h3 id="statTotalPages" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
-                    </div>
-                    <div class="bg-cyan-950/60 p-2 rounded-xl border border-cyan-800/50 text-cyan-400">📄</div>
-                </div>
-            </div>
-            <div class="spectrum-card-wrap">
-                <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
-                    <div>
-                        <p id="statTitleHifzCount" class="stat-unified-title text-emerald-400 text-[11px] font-bold">سجلات الحفظ</p>
-                        <h3 id="statHifzCount" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
-                    </div>
-                    <div class="bg-indigo-950/60 p-2 rounded-xl border border-indigo-800/50 text-indigo-400">📌</div>
-                </div>
-            </div>
-            <div class="spectrum-card-wrap">
-                <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
-                    <div>
-                        <p id="statTitleLetters" class="stat-unified-title text-emerald-400 text-[11px] font-bold">الحروف المقروءة</p>
-                        <h3 id="statTotalLetters" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
-                    </div>
-                    <div class="bg-emerald-950/60 p-2 rounded-xl border border-emerald-800/50 text-emerald-400">✍️</div>
-                </div>
-            </div>
-            <div class="spectrum-card-wrap">
-                <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
-                    <div>
-                        <p id="statTitleRewards" class="stat-unified-title text-emerald-400 text-[11px] font-bold">الحسنات (×10)</p>
-                        <h3 id="statTotalRewards" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
-                    </div>
-                    <div class="bg-slate-900 p-2 rounded-xl border border-emerald-500/50 text-emerald-400">✨</div>
-                </div>
-            </div>
+                <div class="bg-indigo-950/60 p-2 rounded-xl border border-indigo-800/50 text-indigo-400">⭐</div>
             </div>
         </div>
+        <div class="spectrum-card-wrap">
+            <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
+                <div>
+                    <p id="statTitleMurajaah" class="stat-unified-title text-emerald-400 text-[11px] font-bold">آيات المراجعة</p>
+                    <h3 id="statMurajaahVerses" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
+                </div>
+                <div class="bg-amber-950/60 p-2 rounded-xl border border-amber-800/50 text-amber-400">🔄</div>
+            </div>
+        </div>
+        <div class="spectrum-card-wrap">
+            <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
+                <div>
+                    <p id="statTitlePages" class="stat-unified-title text-emerald-400 text-[11px] font-bold">الصفحات المقدرة</p>
+                    <h3 id="statTotalPages" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
+                </div>
+                <div class="bg-cyan-950/60 p-2 rounded-xl border border-cyan-800/50 text-cyan-400">📄</div>
+            </div>
+        </div>
+        <div class="spectrum-card-wrap">
+            <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
+                <div>
+                    <p id="statTitleHifzCount" class="stat-unified-title text-emerald-400 text-[11px] font-bold">سجلات الحفظ</p>
+                    <h3 id="statHifzCount" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
+                </div>
+                <div class="bg-indigo-950/60 p-2 rounded-xl border border-indigo-800/50 text-indigo-400">📌</div>
+            </div>
+        </div>
+        <div class="spectrum-card-wrap">
+            <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
+                <div>
+                    <p id="statTitleLetters" class="stat-unified-title text-emerald-400 text-[11px] font-bold">الحروف المقروءة</p>
+                    <h3 id="statTotalLetters" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
+                </div>
+                <div class="bg-emerald-950/60 p-2 rounded-xl border border-emerald-800/50 text-emerald-400">✍️</div>
+            </div>
+        </div>
+        <div class="spectrum-card-wrap">
+            <div class="spectrum-card-inner bg-slate-950/95 p-4 flex items-center justify-between transition-colors duration-300">
+                <div>
+                    <p id="statTitleRewards" class="stat-unified-title text-emerald-400 text-[11px] font-bold">الحسنات (×10)</p>
+                    <h3 id="statTotalRewards" class="stat-unified-number text-xl font-extrabold text-amber-400 mt-1">0</h3>
+                </div>
+                <div class="bg-slate-900 p-2 rounded-xl border border-emerald-500/50 text-emerald-400">✨</div>
+            </div>
+        </div>
+    </div>
+</div>
 
         <!-- Khatmah Equivalent Cards -->
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl transition-colors duration-300 space-y-4">
+<div id="surahCardsSection" class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div class="flex items-center gap-3">
                     <button onclick="toggleSectionCollapse('khatmahCardsContainer', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار البطاقات">➖</button>
@@ -1629,7 +2761,7 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
         </div>
 
         <!-- Add Entry Form -->
-        <div id="entryFormSection" class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl transition-colors duration-300">
+        <div id="entryFormSection" class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300">
             <div class="flex items-center gap-3 mb-4">
                 <button onclick="toggleSectionCollapse('entryForm', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار نموذج التسجيل">➖</button>
                 <h2 id="formTitle" class="text-lg font-bold text-white flex items-center gap-2">
@@ -1681,7 +2813,7 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
         </div>
 
         <!-- Charts Section -->
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl transition-colors duration-300 space-y-4">
+        <div id="chartsSection" class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div class="flex items-center gap-3">
                     <button onclick="toggleSectionCollapse('chartsGridContent', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار الرسوم البيانية">➖</button>
@@ -1690,111 +2822,109 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
                     </h3>
                 </div>
             </div>
-            <div id="chartsGridContent" class="grid grid-cols-1 lg:grid-cols-2 gap-6 transition-all duration-300">
+            <div id="chartsGridContent" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch transition-all duration-300">
                 <!-- 1. المراجعة -->
-                <div class="spectrum-card-wrap">
-                    <div class="spectrum-card-inner bg-slate-950/95 p-5 transition-colors duration-300">
-                        <div class="flex items-center justify-between gap-2 mb-4">
-                            <h3 id="chartTitleReview" class="font-bold text-amber-400 text-lg">المراجعة (تكرار السور)</h3>
-                            <div class="flex items-center gap-2 flex-wrap">
+                <div class="spectrum-card-wrap flex min-w-0">
+                    <div class="spectrum-card-inner bg-slate-950/95 p-5 flex-1 flex flex-col justify-between min-w-0 transition-colors duration-300">
+                        <div class="flex items-center justify-between gap-2 mb-4 min-h-[38px]">
+                            <h3 id="chartTitleReview" class="font-bold text-rose-400 text-lg shrink-0">المراجعة (تكرار السور)</h3>
+                            <div class="flex items-center gap-2 shrink-0">
                                 <button
                                     type="button"
                                     id="toggleMurajaahAllBtn"
                                     onclick="window.toggleMurajaahAllSurahs && window.toggleMurajaahAllSurahs()"
                                     aria-pressed="false"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition border border-amber-400/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 cursor-pointer"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition border border-amber-400/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 cursor-pointer"
                                     title="تبديل بين تجميع السور الإضافية وعرض جميع السور المراجعة"
                                 >
                                     <span id="toggleMurajaahAllLabel">عرض كل السور</span>
                                 </button>
-                                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('murajaahChart', document.getElementById('chartTitleReview')?.textContent || 'المراجعة')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-amber-500/20 text-amber-300 border border-amber-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
+                                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('murajaahChart', document.getElementById('chartTitleReview')?.textContent || 'المراجعة')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-800/90 hover:bg-amber-500/20 text-amber-300 border border-amber-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
                                     <span>⛶</span>
                                     <span>تكبير</span>
                                 </button>
                             </div>
                         </div>
-                        <div class="relative h-80"><canvas id="murajaahChart"></canvas></div>
+                        <div class="relative h-80 flex-1 min-h-[320px] w-full"><canvas id="murajaahChart"></canvas></div>
                     </div>
                 </div>
 
                 <!-- 2. الحفظ عبر الأيام -->
-                <div class="spectrum-card-wrap">
-                    <div class="spectrum-card-inner bg-slate-950/95 p-5 transition-colors duration-300">
-                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-                            <h3 id="chartTitleHifz" class="font-bold text-cyan-400 text-lg">الحفظ عبر الأيام</h3>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <div id="hifzBadgeBanner" class="hidden text-xs bg-amber-500/20 text-amber-400 border border-amber-500/40 px-3 py-1 rounded-lg font-bold animate-pulse">
-                                    <span id="chartKhatmPulse">⭐ مبروك ختم السورة!</span>
+                <div class="spectrum-card-wrap flex min-w-0">
+                    <div class="spectrum-card-inner bg-slate-950/95 p-5 flex-1 flex flex-col justify-between min-w-0 transition-colors duration-300">
+                        <div class="flex items-center justify-between gap-2 mb-4 h-9">
+                            <h3 id="chartTitleHifz" class="font-bold text-amber-400 text-lg whitespace-nowrap">الحفظ عبر الأيام</h3>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <div id="hifzRangeControls" class="flex items-center gap-0.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+                                    <button type="button" data-range="daily" onclick="setHifzChartRange('daily')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">يومي</button>
+                                    <button type="button" data-range="weekly" onclick="setHifzChartRange('weekly')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">أسبوعي</button>
+                                    <button type="button" data-range="monthly" onclick="setHifzChartRange('monthly')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">شهري</button>
+                                    <button type="button" data-range="yearly" onclick="setHifzChartRange('yearly')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">سنوي</button>
+                                    <button type="button" data-range="all" onclick="setHifzChartRange('all')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap bg-cyan-600 text-white shadow transition">الكل</button>
                                 </div>
-                                <div id="hifzRangeControls" class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 flex-wrap">
-                                    <button type="button" data-range="daily" onclick="setHifzChartRange('daily')" class="hifz-range-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">يومي</button>
-                                    <button type="button" data-range="weekly" onclick="setHifzChartRange('weekly')" class="hifz-range-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">أسبوعي</button>
-                                    <button type="button" data-range="monthly" onclick="setHifzChartRange('monthly')" class="hifz-range-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">شهري</button>
-                                    <button type="button" data-range="yearly" onclick="setHifzChartRange('yearly')" class="hifz-range-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">سنوي</button>
-                                    <button type="button" data-range="all" onclick="setHifzChartRange('all')" class="hifz-range-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-600 text-white shadow transition">الكل</button>
-                                </div>
-                                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('hifzChart', document.getElementById('chartTitleHifz')?.textContent || 'الحفظ عبر الأيام')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
+                                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('hifzChart', document.getElementById('chartTitleHifz')?.textContent || 'الحفظ عبر الأيام')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
                                     <span>⛶</span>
                                     <span>تكبير</span>
                                 </button>
                             </div>
                         </div>
-                        <div class="relative h-80"><canvas id="hifzChart"></canvas></div>
+                        <div class="relative h-80 w-full"><canvas id="hifzChart"></canvas></div>
                     </div>
                 </div>
 
                 <!-- 3. القراءة -->
-                <div class="spectrum-card-wrap">
-                    <div class="spectrum-card-inner bg-slate-950/95 p-5 transition-colors duration-300">
-                        <div class="flex items-center justify-between gap-2 mb-4">
-                            <h3 id="chartTitleReading" class="font-bold text-cyan-400 text-lg">القراءة</h3>
-                            <div class="flex items-center gap-2 flex-wrap">
+                <div class="spectrum-card-wrap flex min-w-0">
+                    <div class="spectrum-card-inner bg-slate-950/95 p-5 flex-1 flex flex-col justify-between min-w-0 transition-colors duration-300">
+                        <div class="flex items-center justify-between gap-2 mb-4 min-h-[38px]">
+                            <h3 id="chartTitleReading" class="font-bold text-sky-400 text-lg shrink-0">القراءة</h3>
+                            <div class="flex items-center gap-2 shrink-0">
                                 <button
                                     type="button"
                                     id="toggleQiraahAllBtn"
                                     onclick="toggleQiraahAllSurahs()"
                                     aria-pressed="false"
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition border border-sky-400/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 cursor-pointer"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition border border-sky-400/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 cursor-pointer"
                                     title="تبديل بين تجميع السور الإضافية وعرض جميع السور المقروءة"
                                 >
                                     <span id="toggleQiraahAllLabel">عرض كل السور</span>
                                 </button>
-                                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('qiraahChart', document.getElementById('chartTitleReading')?.textContent || 'القراءة')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-sky-500/20 text-sky-300 border border-sky-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
+                                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('qiraahChart', document.getElementById('chartTitleReading')?.textContent || 'القراءة')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-800/90 hover:bg-sky-500/20 text-sky-300 border border-sky-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
                                     <span>⛶</span>
                                     <span>تكبير</span>
                                 </button>
                             </div>
                         </div>
-                        <div class="relative h-80"><canvas id="qiraahChart"></canvas></div>
+                        <div class="relative h-80 flex-1 min-h-[320px] w-full"><canvas id="qiraahChart"></canvas></div>
                     </div>
                 </div>
 
                 <!-- 4. الصلاة على النبي ﷺ -->
-                <div class="spectrum-card-wrap">
-                    <div class="spectrum-card-inner bg-slate-950/95 p-5 transition-colors duration-300">
-                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-                            <h3 id="chartTitlePrayer" class="font-bold text-emerald-400 text-lg">الصلاة على النبي ﷺ</h3>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <div id="salawatRangeControls" class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 flex-wrap">
-                                    <button type="button" data-salawat-range="daily" onclick="window.setSalawatChartRange && window.setSalawatChartRange('daily')" class="salawat-range-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">يومي</button>
-                                    <button type="button" data-salawat-range="weekly" onclick="window.setSalawatChartRange && window.setSalawatChartRange('weekly')" class="salawat-range-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">أسبوعي</button>
-                                    <button type="button" data-salawat-range="monthly" onclick="window.setSalawatChartRange && window.setSalawatChartRange('monthly')" class="salawat-range-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">شهري</button>
-                                    <button type="button" data-salawat-range="all" onclick="window.setSalawatChartRange && window.setSalawatChartRange('all')" class="salawat-range-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow transition cursor-pointer">الكل</button>
+                <div class="spectrum-card-wrap flex min-w-0">
+                    <div class="spectrum-card-inner bg-slate-950/95 p-5 flex-1 flex flex-col justify-between min-w-0 transition-colors duration-300">
+                        <div class="flex items-center justify-between gap-2 mb-4 min-h-[38px]">
+                            <h3 id="chartTitlePrayer" class="font-bold text-emerald-400 text-lg shrink-0">الصلاة على النبي ﷺ</h3>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <div id="salawatRangeControls" class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+                                    <button type="button" data-salawat-range="daily" onclick="window.setSalawatChartRange && window.setSalawatChartRange('daily')" class="salawat-range-btn px-2 py-1 rounded-lg text-xs font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition cursor-pointer">يومي</button>
+                                    <button type="button" data-salawat-range="weekly" onclick="window.setSalawatChartRange && window.setSalawatChartRange('weekly')" class="salawat-range-btn px-2 py-1 rounded-lg text-xs font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition cursor-pointer">أسبوعي</button>
+                                    <button type="button" data-salawat-range="monthly" onclick="window.setSalawatChartRange && window.setSalawatChartRange('monthly')" class="salawat-range-btn px-2 py-1 rounded-lg text-xs font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition cursor-pointer">شهري</button>
+                                    <button type="button" data-salawat-range="all" onclick="window.setSalawatChartRange && window.setSalawatChartRange('all')" class="salawat-range-btn px-2 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-emerald-600 text-white shadow transition cursor-pointer">الكل</button>
                                 </div>
-                                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('salawatChart', document.getElementById('chartTitlePrayer')?.textContent || 'الصلاة على النبي ﷺ')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
+                                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('salawatChart', document.getElementById('chartTitlePrayer')?.textContent || 'الصلاة على النبي ﷺ')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-800/90 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
                                     <span>⛶</span>
                                     <span>تكبير</span>
                                 </button>
                             </div>
                         </div>
-                        <div class="relative h-80"><canvas id="salawatChart"></canvas></div>
+                        <div class="relative h-80 flex-1 min-h-[320px] w-full"><canvas id="salawatChart"></canvas></div>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Data Table & Filters -->
-<div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden transition-colors duration-300">
+<!-- Data Table & Filters -->
+<div id="dailyLogSection" class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl scroll-mt-24 overflow-hidden transition-colors duration-300">
     <div class="p-6 border-b border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
         <div class="flex items-center gap-3">
             <!-- 🌟 زر الزائد والناقص للطي والإظهار -->
@@ -1842,8 +2972,10 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
 <footer class="bg-slate-900 border border-slate-800 p-4 lg:p-5 rounded-2xl shadow-xl flex flex-col lg:flex-row justify-between items-center gap-4 transition-colors duration-300">
     <!-- القسم الأيمن: الشعار والنصوص -->
     <div class="text-center sm:text-right flex flex-col sm:flex-row items-center gap-3 flex-shrink-0 max-w-full">
-        <div class="glowing-logo-wrapper flex-shrink-0">
-            <img src="preview.png" alt="Logo AS" class="w-16 h-16 lg:w-20 lg:h-20 rounded-2xl object-cover block">
+        <div class="glowing-logo-wrapper app-icon-glow flex-shrink-0">
+            <div class="app-icon-img-box">
+                <img src="preview.png" alt="Logo AS" class="w-16 h-16 lg:w-20 lg:h-20 rounded-2xl object-cover block">
+            </div>
         </div>
         <div class="space-y-1">
             <p id="footerTextMain" class="text-sm font-bold text-white sm:whitespace-nowrap">مُتَنَافِسُونَ • خدمة القرآن الكريم © 2026</p>
@@ -1852,17 +2984,29 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
         </div>
     </div>
 
-    <!-- القسم الأوسط: عبارة الدعاء وزر المشاركة -->
-    <div class="text-center space-y-1.5 max-w-full">
+    <!-- القسم الأوسط: عبارة الدعاء وزر المشاركة وشارة الإصدار -->
+    <div class="text-center space-y-2 max-w-full">
         <p class="text-xs text-emerald-400 font-semibold italic leading-relaxed sm:whitespace-nowrap">« لا تنسانا من دعائك ولك المثل.. وشارك النشر ليكون الأجر مضاعفاً » 🌷</p>
-        <button onclick="shareApp()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md transition inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap">
-            <span>📤</span> <span>شارك تطبيق مُتنَافِسُونَ مع أصدقائك</span>
-        </button>
+        <div class="flex flex-col items-center gap-1.5">
+            <button onclick="shareApp()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md transition inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap cursor-pointer">
+                <span>📤</span> <span>شارك تطبيق مُتنَافِسُونَ مع أصدقائك</span>
+            </button>
+            <button
+                type="button"
+                onclick="window.openReleaseModal && window.openReleaseModal()"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/70 hover:bg-slate-800 border border-slate-700/80 text-[11px] text-slate-400 hover:text-amber-300 transition cursor-pointer"
+                title="عرض سجل التغييرات والإصدارات"
+            >
+                <span>الإصدار</span>
+                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.0</span>
+                <span class="text-slate-500">• سجل التغييرات</span>
+            </button>
+        </div>
     </div>
 
     <!-- القسم الأيسر: أزرار عن التطبيق والتواصل -->
     <div class="flex flex-wrap justify-center items-center gap-2 max-w-full">
-        <button onclick="toggleAboutModal(true)" class="bg-slate-800 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold hover:border-teal-500 hover:text-teal-400 transition inline-flex items-center gap-1.5 whitespace-nowrap">
+        <button onclick="toggleAboutModal(true)" class="bg-slate-800 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold hover:border-teal-500 hover:text-teal-400 transition inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer">
             <span>ℹ️</span> <span>عن التطبيق والمصادر</span>
         </button>
         <a href="https://wa.me/966540220220" target="_blank" class="bg-teal-950/60 border border-teal-800 text-teal-300 px-3 py-2 rounded-xl text-xs font-bold hover:bg-teal-900 transition inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -4344,6 +5488,35 @@ if (document.readyState === 'loading') {
 
         let hifzChartRange = 'all';
 
+window.jumpToAppSection = function jumpToAppSection(sectionId, contentId) {
+    const sectionEl = document.getElementById(sectionId);
+    const contentEl = contentId ? document.getElementById(contentId) : null;
+
+    if (contentEl && (contentEl.classList.contains('hidden') || contentEl.style.display === 'none')) {
+        const collapseBtn = sectionEl ? sectionEl.querySelector('button[onclick*="toggleSectionCollapse"]') : null;
+        if (collapseBtn && typeof toggleSectionCollapse === 'function') {
+            toggleSectionCollapse(contentId, collapseBtn);
+        } else {
+            contentEl.classList.remove('hidden');
+            contentEl.style.display = '';
+        }
+    }
+
+    if (sectionEl) {
+        sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};
+        window.addEventListener('scroll', function () {
+    const btn = document.getElementById('backToTopBtn');
+    if (!btn) return;
+    if (window.scrollY > 350) {
+        btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+        btn.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
+    } else {
+        btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
+        btn.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+    }
+}, { passive: true });
 function setHifzChartRange(range) {
     hifzChartRange = range || 'all';
 
@@ -4437,7 +5610,31 @@ function renderCharts() {
     const textColor = isSepiaOrLight ? '#451a03' : '#94a3b8';
     const labelColor = isSepiaOrLight ? '#1c1917' : '#ffffff';
     const pointBorderColor = canvasBgColor;
-
+function shadeHexOrRgba(colorStr, percent) {
+        if (!colorStr || typeof colorStr !== 'string') return 'rgba(15, 23, 42, 0.6)';
+        const hexMatch = colorStr.trim().match(/^#([0-9a-f]{6})$/i);
+        if (hexMatch) {
+            const num = parseInt(hexMatch[1], 16);
+            let r = (num >> 16) & 255;
+            let g = (num >> 8) & 255;
+            let b = num & 255;
+            const factor = 1 + percent;
+            r = Math.max(0, Math.min(255, Math.round(r * factor)));
+            g = Math.max(0, Math.min(255, Math.round(g * factor)));
+            b = Math.max(0, Math.min(255, Math.round(b * factor)));
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+        const rgbaMatch = colorStr.trim().match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/i);
+        if (rgbaMatch) {
+            const factor = 1 + percent;
+            const r = Math.max(0, Math.min(255, Math.round(Number(rgbaMatch[1]) * factor)));
+            const g = Math.max(0, Math.min(255, Math.round(Number(rgbaMatch[2]) * factor)));
+            const b = Math.max(0, Math.min(255, Math.round(Number(rgbaMatch[3]) * factor)));
+            const a = rgbaMatch[4] !== undefined ? Number(rgbaMatch[4]) : 1;
+            return `rgba(${r}, ${g}, ${b}, ${a})`;
+        }
+        return colorStr;
+    }
     const t = translations.ar || {};
 
     function getTotalSurahVerses(surahName) {
@@ -4664,6 +5861,14 @@ function renderCharts() {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        top: 12,
+                        right: 12,
+                        bottom: 4,
+                        left: 6
+                    }
+                },
                 plugins: {
                     legend: { display: false },
                     tooltip: {
@@ -4690,7 +5895,7 @@ function renderCharts() {
                 scales: {
                     y: {
                         min: 0,
-                        ticks: { color: textColor },
+                        ticks: { color: textColor, font: { family: 'Cairo', size: 11 } },
                         grid: {
                             display: true,
                             color: gridColor,
@@ -4706,8 +5911,8 @@ function renderCharts() {
                         ticks: {
                             color: textColor,
                             font: { weight: 'bold', family: 'Cairo', size: denseMMode ? 9 : 11 },
-                            maxRotation: 45,
-                            minRotation: 45
+                            maxRotation: 40,
+                            minRotation: 35
                         },
                         grid: { display: false }
                     }
@@ -4720,6 +5925,65 @@ function renderCharts() {
                     ctx.save();
                     ctx.fillStyle = canvasBgColor;
                     ctx.fillRect(left, top, width, height);
+                    ctx.restore();
+                }
+            }, {
+                }, {
+                id: 'bar3DExtrusion',
+                afterDatasetsDraw(chart) {
+                    const { ctx, chartArea } = chart;
+                    const meta = chart.getDatasetMeta(0);
+                    if (!meta || !meta.data) return;
+
+                    const depthX = denseMMode ? 5 : 8;
+                    const depthY = denseMMode ? 4 : 6;
+                    const bgColors = chart.data.datasets[0].backgroundColor || [];
+
+                    ctx.save();
+                    meta.data.forEach((bar, index) => {
+                        const val = chart.data.datasets[0].data[index] || 0;
+                        if (val <= 0) return;
+
+                        const baseColor = Array.isArray(bgColors) ? bgColors[index] : bgColors;
+                        const sideColor = shadeHexOrRgba(baseColor, -0.32);
+                        const topColor = shadeHexOrRgba(baseColor, 0.24);
+
+                        const halfW = bar.width / 2;
+                        const left = bar.x - halfW;
+                        const right = bar.x + halfW;
+                        const top = bar.y;
+                        const bottom = bar.base;
+
+                        if (bottom - top < 2) return;
+
+                        // ظل أرضي خفيف
+                        ctx.save();
+                        ctx.fillStyle = isSepiaOrLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(0, 0, 0, 0.42)';
+                        ctx.beginPath();
+                        ctx.ellipse(bar.x + depthX * 0.4, bottom + 2, halfW + 3, 4, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+
+                        // الوجه الجانبي الأيمن 3D
+                        ctx.fillStyle = sideColor;
+                        ctx.beginPath();
+                        ctx.moveTo(right, top + 3);
+                        ctx.lineTo(right + depthX, Math.max(chartArea.top + 2, top - depthY + 3));
+                        ctx.lineTo(right + depthX, bottom - depthY);
+                        ctx.lineTo(right, bottom);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // الوجه العلوي 3D
+                        ctx.fillStyle = topColor;
+                        ctx.beginPath();
+                        ctx.moveTo(left + 2, top);
+                        ctx.lineTo(left + depthX + 2, Math.max(chartArea.top + 2, top - depthY));
+                        ctx.lineTo(right + depthX, Math.max(chartArea.top + 2, top - depthY + 2));
+                        ctx.lineTo(right, top + 2);
+                        ctx.closePath();
+                        ctx.fill();
+                    });
                     ctx.restore();
                 }
             }, {
@@ -4869,11 +6133,7 @@ function renderCharts() {
 
     const badgeBanner = document.getElementById('hifzBadgeBanner');
     if (badgeBanner) {
-        if (hasCompletedSurahAnywhere) {
-            badgeBanner.classList.remove('hidden');
-        } else {
-            badgeBanner.classList.add('hidden');
-        }
+        badgeBanner.classList.add('hidden');
     }
 
     if (hifzChartInstance) hifzChartInstance.destroy();
@@ -4905,9 +6165,10 @@ function renderCharts() {
                 maintainAspectRatio: false,
                 layout: {
                     padding: {
-                        top: 28,
-                        right: 18,
-                        left: 12
+                        top: 12,
+                        right: 12,
+                        bottom: 4,
+                        left: 6
                     }
                 },
                 plugins: {
@@ -4918,9 +6179,6 @@ function renderCharts() {
                                 const idx = ctx.dataIndex;
                                 const val = ctx.parsed.y || 0;
                                 const surahText = subLabels[idx] || '';
-                                if (val === 0) {
-                                    return `0 ${t.ayahSuffix || 'آية'} — ${surahText}`;
-                                }
                                 return `${val} ${t.ayahSuffix || 'آية'} — ${surahText}`;
                             }
                         }
@@ -4932,7 +6190,8 @@ function renderCharts() {
                         suggestedMax: maxHifzVal > 0 ? Math.ceil(maxHifzVal * 1.2) : 10,
                         ticks: {
                             color: textColor,
-                            callback: function(val) { return val + ' ' + (t.ayahSuffix || 'آية'); }
+                            font: { family: 'Cairo', size: 11 },
+                            callback: function(val) { return val; }
                         },
                         grid: {
                             display: true,
@@ -4950,13 +6209,13 @@ function renderCharts() {
                             color: textColor,
                             font: { family: 'Cairo', size: hLabels.length > 25 ? 9 : 10 },
                             autoSkip: true,
-                            maxTicksLimit: hLabels.length > 30 ? 15 : 25,
-                            maxRotation: 45,
-                            minRotation: 45,
+                            maxTicksLimit: hLabels.length > 30 ? 12 : 18,
+                            maxRotation: 40,
+                            minRotation: 35,
                             callback: function(value, index) {
                                 const dateStr = this.getLabelForValue(value);
                                 const labelName = subLabels[index] || '';
-                                return [dateStr, labelName];
+                                return labelName && !labelName.startsWith('(') ? `${dateStr} (${labelName.replace(' ⭐', '')})` : dateStr;
                             }
                         },
                         grid: { display: false }
@@ -4973,6 +6232,40 @@ function renderCharts() {
                     ctx.restore();
                 }
             }, {
+                }, {
+                id: 'line3DEffect',
+                beforeDatasetsDraw(chart) {
+                    const { ctx } = chart;
+                    ctx.save();
+                    ctx.shadowColor = isSepiaOrLight ? 'rgba(6, 182, 212, 0.35)' : 'rgba(6, 182, 212, 0.55)';
+                    ctx.shadowBlur = 12;
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = 8;
+                },
+                afterDatasetsDraw(chart) {
+                    const { ctx } = chart;
+                    ctx.restore();
+
+                    // لمعة كروية 3D فوق كل نقطة
+                    const meta = chart.getDatasetMeta(0);
+                    if (!meta || !meta.data) return;
+                    ctx.save();
+                    meta.data.forEach((pt, idx) => {
+                        const val = chart.data.datasets[0].data[idx] || 0;
+                        if (val <= 0) return;
+                        const r = pt.options?.radius || 6;
+                        const grad = ctx.createRadialGradient(pt.x - r * 0.3, pt.y - r * 0.3, 1, pt.x, pt.y, r);
+                        grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+                        grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.15)');
+                        grad.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                    ctx.restore();
+                }
+            }, {
                 id: 'lineLabels',
                 afterDatasetsDraw(chart) {
                     const { ctx } = chart;
@@ -4984,11 +6277,18 @@ function renderCharts() {
                         const value = chart.data.datasets[0].data[index];
                         const isCompletedPoint = pointColors[index] === '#fbbf24';
                         if (value > 0) {
-                            const textY = Math.max(point.y - (isCompletedPoint ? 18 : 14), chart.chartArea.top + 12);
-                            ctx.font = isCompletedPoint ? 'bold 12px Cairo, sans-serif' : 'bold 11px Cairo, sans-serif';
-                            ctx.fillStyle = isCompletedPoint ? (isSepiaOrLight ? '#b45309' : '#fbbf24') : labelColor;
-                            const labelText = isCompletedPoint ? `⭐ ${value}` : `${value}`;
-                            ctx.fillText(labelText, point.x, textY);
+                            const goldColor = isSepiaOrLight ? '#b45309' : '#fbbf24';
+                            const valueY = Math.max(point.y - 14, chart.chartArea.top + 12);
+                            ctx.font = 'bold 11px Cairo, sans-serif';
+                            ctx.fillStyle = isCompletedPoint ? goldColor : labelColor;
+                            ctx.fillText(`${value}`, point.x, valueY);
+
+                            if (isCompletedPoint) {
+                                const badgeY = Math.max(valueY - 14, chart.chartArea.top + 10);
+                                ctx.font = 'bold 11px Cairo, sans-serif';
+                                ctx.fillStyle = goldColor;
+                                ctx.fillText('⭐', point.x, badgeY);
+                            }
                         }
                     });
                     ctx.restore();
@@ -5190,6 +6490,53 @@ function renderCharts() {
                     ctx.save();
                     ctx.fillStyle = canvasBgColor;
                     ctx.fillRect(0, 0, width, height);
+                    ctx.restore();
+                }
+            }, {
+                }, {
+                }, {
+                id: 'qiraah3DDepth',
+                beforeDatasetsDraw(chart) {
+                    const { ctx } = chart;
+                    const meta = chart.getDatasetMeta(0);
+                    if (!meta || !meta.data) return;
+
+                    const bgColors = chart.data.datasets[0].backgroundColor || [];
+                    const depthOffset = 7;
+
+                    ctx.save();
+
+                    // ظل أرضي ناعم تحت نطاق القطاعات
+                    const firstArc = meta.data.find(a => a && a.outerRadius > 2);
+                    if (firstArc) {
+                        ctx.save();
+                        ctx.fillStyle = isSepiaOrLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(0, 0, 0, 0.35)';
+                        ctx.beginPath();
+                        ctx.ellipse(
+                            firstArc.x,
+                            firstArc.y + firstArc.outerRadius + depthOffset + 1,
+                            firstArc.outerRadius * 0.72,
+                            4,
+                            0,
+                            0,
+                            Math.PI * 2
+                        );
+                        ctx.fill();
+                        ctx.restore();
+                    }
+
+                    // السماكة السفلية 3D للقطاعات
+                    meta.data.forEach((arc, idx) => {
+                        const val = chart.data.datasets[0].data[idx] || 0;
+                        if (val <= 0 || arc.outerRadius <= 2) return;
+                        const baseColor = Array.isArray(bgColors) ? bgColors[idx] : bgColors;
+                        ctx.fillStyle = shadeHexOrRgba(baseColor, -0.38);
+                        ctx.beginPath();
+                        ctx.arc(arc.x, arc.y + depthOffset, arc.outerRadius, arc.startAngle, arc.endAngle);
+                        ctx.lineTo(arc.x, arc.y + depthOffset);
+                        ctx.closePath();
+                        ctx.fill();
+                    });
                     ctx.restore();
                 }
             }, {
@@ -5432,9 +6779,9 @@ function renderCharts() {
                         position: 'bottom',
                         labels: {
                             color: textColor,
-                            font: { family: 'Cairo', size: 10, weight: 'bold' },
-                            boxWidth: 10,
-                            padding: 10
+                            font: { family: 'Cairo', size: 11, weight: 'bold' },
+                            boxWidth: 12,
+                            padding: 12
                         }
                     },
                     tooltip: {
@@ -5464,6 +6811,43 @@ function renderCharts() {
                     ctx.restore();
                 }
             }, {
+                }, {
+                   }, {
+                id: 'salawat3DDonut',
+                beforeDatasetsDraw(chart) {
+                    if (!hasSalawatData || totalSalawatCount <= 0) return;
+                    const { ctx } = chart;
+                    const meta = chart.getDatasetMeta(0);
+                    if (!meta || !meta.data) return;
+
+                    const bgColors = chart.data.datasets[0].backgroundColor || [];
+                    const depthOffset = 7;
+
+                    ctx.save();
+                    // ظل خفيف ملاصق لأسفل السماكة 3D بنفس إحساس القراءة
+                    const firstArc = meta.data[0];
+                    if (firstArc) {
+                        ctx.save();
+                        ctx.fillStyle = isSepiaOrLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(0, 0, 0, 0.35)';
+                        ctx.beginPath();
+                        ctx.ellipse(firstArc.x, firstArc.y + firstArc.outerRadius + depthOffset + 1, firstArc.outerRadius * 0.72, 3.5, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+
+                    // السماكة السفلية 3D للحلقة
+                    meta.data.forEach((arc, idx) => {
+                        const baseColor = Array.isArray(bgColors) ? bgColors[idx] : bgColors;
+                        ctx.fillStyle = shadeHexOrRgba(baseColor, -0.38);
+                        ctx.beginPath();
+                        ctx.arc(arc.x, arc.y + depthOffset, arc.outerRadius, arc.startAngle, arc.endAngle);
+                        ctx.arc(arc.x, arc.y + depthOffset, arc.innerRadius, arc.endAngle, arc.startAngle, true);
+                        ctx.closePath();
+                        ctx.fill();
+                    });
+                    ctx.restore();
+                }
+            }, { 
                 id: 'salawatSliceLabels',
                 afterDatasetsDraw(chart) {
                     if (!hasSalawatData || totalSalawatCount <= 0) return;
@@ -5472,6 +6856,8 @@ function renderCharts() {
                     const actualList = chart.data.datasets[0].actualValues || [];
                     const labelsList = chart.data.labels || [];
                     if (!meta || !meta.data) return;
+
+                    const sliceStrokeColor = isSepiaOrLight ? 'rgba(15, 23, 42, 0.35)' : canvasBgColor;
 
                     ctx.save();
                     ctx.textAlign = 'center';
@@ -5491,8 +6877,8 @@ function renderCharts() {
                         let labelY = arc.y + Math.sin(midAngle) * midRadius;
 
                         if (chartArea) {
-                            labelX = Math.max(chartArea.left + 26, Math.min(chartArea.right - 26, labelX));
-                            labelY = Math.max(chartArea.top + 16, Math.min(chartArea.bottom - 16, labelY));
+                            labelX = Math.max(chartArea.left + 28, Math.min(chartArea.right - 28, labelX));
+                            labelY = Math.max(chartArea.top + 18, Math.min(chartArea.bottom - 18, labelY));
                         }
 
                         const numText = formatSalawatNum(realVal);
@@ -5504,15 +6890,15 @@ function renderCharts() {
                             shortDateText = 'أسبوع ' + rawLabel.slice(12);
                         }
 
-                        const canShowDateInside = sweepAngle >= 0.65 && shortDateText;
+                        const canShowDateInside = sweepAngle >= 0.72 && shortDateText;
 
                         ctx.save();
                         ctx.direction = 'ltr';
-                        ctx.font = numText.length > 5 ? 'bold 10px Cairo, sans-serif' : 'bold 11px Cairo, sans-serif';
-                        const numY = canShowDateInside ? labelY - 6 : labelY;
+                        ctx.font = numText.length > 5 ? 'bold 10px Cairo, sans-serif' : 'bold 11.5px Cairo, sans-serif';
+                        const numY = canShowDateInside ? labelY - 7 : labelY;
 
-                        ctx.lineWidth = 3;
-                        ctx.strokeStyle = canvasBgColor;
+                        ctx.lineWidth = 2.5;
+                        ctx.strokeStyle = sliceStrokeColor;
                         ctx.strokeText(numText, labelX, numY);
 
                         ctx.fillStyle = '#ffffff';
@@ -5523,13 +6909,13 @@ function renderCharts() {
                             ctx.save();
                             ctx.direction = 'rtl';
                             ctx.font = 'bold 9px Cairo, sans-serif';
-                            const dateY = labelY + 7;
+                            const dateY = labelY + 8;
 
-                            ctx.lineWidth = 2.5;
-                            ctx.strokeStyle = canvasBgColor;
+                            ctx.lineWidth = 2;
+                            ctx.strokeStyle = sliceStrokeColor;
                             ctx.strokeText(shortDateText, labelX, dateY);
 
-                            ctx.fillStyle = '#e2e8f0';
+                            ctx.fillStyle = '#f8fafc';
                             ctx.fillText(shortDateText, labelX, dateY);
                             ctx.restore();
                         }
@@ -6141,22 +7527,22 @@ function changeAppTheme(themeName) {
     
     // 🌟 سحر JavaScript: تعديل ألوان البطاقات والخلفيات الغامقة فورياً حسب الثيم
     setTimeout(() => {
-        const cards = document.querySelectorAll('.bg-slate-900, .bg-slate-950, .spectrum-card-inner, [class*="bg-slate-"]');
-        cards.forEach(card => {
-            if (themeName === 'sepia') {
-                card.style.backgroundColor = '#fdf6e3';
-                card.style.borderColor = '#d4c5a9';
-                card.style.color = '#3f2e1e';
-            } else if (themeName === 'light') {
-                card.style.backgroundColor = '#ffffff';
-                card.style.borderColor = '#cbd5e1';
-                card.style.color = '#0f172a';
-            } else {
-                card.style.backgroundColor = ''; // العودة للداكن الافتراضي
-                card.style.borderColor = '';
-                card.style.color = '';
-            }
-        });
+        // 🌟 إظهار النجوم والشهاب في الثيم الداكن فقط وإخفاؤهما في الفاتح والورقي
+    const starfieldEl = document.getElementById('starfieldBg');
+    const shootingStarEls = document.querySelectorAll('.shooting-star');
+    const isDarkTheme = themeName === 'dark';
+
+    if (starfieldEl) {
+        starfieldEl.style.display = isDarkTheme ? '' : 'none';
+        starfieldEl.style.opacity = isDarkTheme ? '1' : '0';
+        starfieldEl.style.visibility = isDarkTheme ? 'visible' : 'hidden';
+    }
+
+    shootingStarEls.forEach(star => {
+        star.style.display = isDarkTheme ? '' : 'none';
+        star.style.opacity = isDarkTheme ? '' : '0';
+        star.style.visibility = isDarkTheme ? 'visible' : 'hidden';
+    });
     }, 50);
 
     // تحديث لون خلفية المصحف
@@ -7240,29 +8626,31 @@ ${window.location.href}`;
                 </section>
 
                 <!-- 3. تنبيه «مراجعة المتفلت» (مدة اختيارية يحددها المستخدم) -->
-                <section id="smartSecMutafallit" class="bg-slate-900 border border-red-500/30 rounded-2xl p-5 shadow-xl space-y-4">
-                    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
-                        <div>
-                            <div class="smart-title-glow-red inline-block mb-1">
-                                <div class="smart-title-glow-inner bg-slate-950 px-3.5 py-1.5">
-                                    <h3 class="font-black text-base md:text-lg text-red-400 flex items-center gap-2">
-                                        <span>🔔</span> 3. تنبيه «مراجعة المتفلت» (أكثر من <span id="mutafallitTitleDaysLabel">14</span> يوماً)
-                                    </h3>
-                                </div>
-                            </div>
-                            <p class="text-xs text-slate-400 mt-1">«تَعَاهَدُوا هَذَا الْقُرْآنَ» <span class="text-[11px] text-emerald-400/90">(عن أبي موسى الأشعري رضي الله عنه — رواه مسلم)</span> — يرصد السور المحفوظة أو المراجعة أو المقروءة التي مضى عليها المدة المحددة دون تعاهد</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <div class="flex items-center gap-1.5 bg-slate-950 border border-red-500/40 rounded-xl px-3 py-1.5">
-                                <label for="mutafallitDaysInput" class="text-[11px] font-bold text-slate-300">مدة التذكير (بالأيام):</label>
-                                <input type="number" id="mutafallitDaysInput" min="1" max="365" value="14" oninput="saveMutafallitDays()" onchange="saveMutafallitDays()" class="w-16 bg-slate-900 border border-red-500/50 rounded-lg px-2 py-1 text-center text-red-300 font-black text-xs focus:outline-none focus:border-red-400">
-                                <span class="text-[11px] text-slate-400 font-bold">يوم</span>
-                            </div>
-                            <span id="mutafallitStatusPill" class="text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-3 py-1.5 rounded-xl">جميع سورك متعاهدة ✅</span>
-                        </div>
-                    </div>
-                    <div id="mutafallitListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-                </section>
+<section id="smartSecMutafallit" class="bg-slate-900 border border-red-500/30 rounded-2xl p-5 shadow-xl space-y-4">
+    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
+        <div>
+            <div class="smart-title-glow-red inline-block mb-1">
+                <div class="smart-title-glow-inner bg-slate-950 px-3.5 py-1.5">
+                    <h3 class="font-black text-base md:text-lg text-red-400 flex items-center gap-2">
+                        <span>🔔</span> 3. تنبيه «مراجعة المتفلت» (أكثر من <span id="mutafallitTitleDaysLabel">14</span> يوماً)
+                    </h3>
+                </div>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">«تَعَاهَدُوا هَذَا الْقُرْآنَ» <span class="text-[11px] text-emerald-400/90">(عن أبي موسى الأشعري رضي الله عنه — رواه مسلم)</span> — يرصد السور المحفوظة أو المراجعة أو المقروءة التي مضى عليها المدة المحددة دون تعاهد</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="reminder-shine-wrap bg-slate-950 border border-red-500/40 rounded-xl">
+                <div class="reminder-shine-inner flex items-center gap-1.5 px-3 py-1.5">
+                    <label for="mutafallitDaysInput" class="text-[11px] font-bold text-slate-300">مدة التذكير (بالأيام):</label>
+                    <input type="number" id="mutafallitDaysInput" min="1" max="365" value="14" oninput="saveMutafallitDays()" onchange="saveMutafallitDays()" class="w-16 bg-slate-900 border border-red-500/50 rounded-lg px-2 py-1 text-center text-red-300 font-black text-xs focus:outline-none focus:border-red-400">
+                    <span class="text-[11px] text-slate-400 font-bold">يوم</span>
+                </div>
+            </div>
+            <span id="mutafallitStatusPill" class="text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-3 py-1.5 rounded-xl">جميع سورك متعاهدة ✅</span>
+        </div>
+    </div>
+    <div id="mutafallitListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+</section>
 
                 <!-- 4. كود المزامنة السريع (6 أرقام) عبر Firebase -->
                 <section id="smartSecSync" class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 shadow-xl space-y-4">
@@ -8065,6 +9453,353 @@ document.addEventListener('click', (e) => {
         showMushafAfterSurahClick();
     }
 });
+
+(function () {
+    const exactOrPhraseBadges = ["مراجعة مكتملة", "ختمة مباركة"];
+
+    const excludedParentSelectors = [
+        "#quranModalCard",
+        '[id*="log" i]',
+        '[id*="history" i]',
+        '[id*="record" i]',
+        '[id*="entries" i]',
+        '[id*="list" i]',
+        '[class*="log" i]',
+        '[class*="history" i]',
+        '[class*="record" i]',
+        '[class*="entry" i]',
+        "table",
+        "tbody",
+        "tr",
+        "ul",
+        "ol"
+    ].join(",");
+
+    function applyShineForSurahCards(containerSelector) {
+        const directSelectors = [
+            "#btnToggleSubHeader",
+            "#btnFullscreenToggle",
+            '#quranTopHeader button[onclick*="shareApp()"]',
+            "#btnShareLeaderboard",
+            "#userCurrentReaderBadge",
+            'button[onclick*="toggleLeaderboardModal()"]'
+        ];
+
+        document.querySelectorAll(directSelectors.join(",")).forEach((btn) => {
+            if (btn.dataset.pillDone !== "1") {
+                btn.classList.add("achievement-pill-shine");
+                btn.dataset.pillDone = "1";
+            }
+        });
+
+        const container = containerSelector
+            ? document.querySelector(containerSelector)
+            : document.querySelector('[id*="surah" i], [id*="achievement" i], [id*="cards" i]') || document.body;
+
+        if (!container) return;
+
+        const pills = container.querySelectorAll("span");
+
+        pills.forEach((el) => {
+            if (el.dataset.pillDone === "1") return;
+            if (el.closest(excludedParentSelectors)) return;
+
+            const text = (el.textContent || "").trim();
+            if (!text || text.length > 35) return;
+
+            if (
+                text.includes("التكرار:") ||
+                text.includes("آية") ||
+                text.includes("%") ||
+                text.includes("سجل") ||
+                text.includes("إدخال") ||
+                /\d{1,2}:\d{2}/.test(text)
+            ) {
+                return;
+            }
+
+            const hasRounded =
+                el.classList.contains("rounded-full") ||
+                el.classList.contains("rounded-lg") ||
+                el.classList.contains("rounded-xl") ||
+                el.classList.contains("rounded-md");
+
+            const isBadge =
+                exactOrPhraseBadges.some((p) => text.includes(p)) ||
+                (hasRounded && el.children.length === 0 && text.split(/\s+/).length <= 3);
+
+            if (hasRounded && isBadge) {
+                el.classList.add("achievement-pill-shine");
+                el.dataset.pillDone = "1";
+            }
+        });
+    }
+
+    window.applyShineForSurahCards = applyShineForSurahCards;
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => setTimeout(() => applyShineForSurahCards(), 200));
+    } else {
+        setTimeout(() => applyShineForSurahCards(), 200);
+    }
+})();
+(() => {
+    const APP_VERSION = "v1.5.0";
+    const STORAGE_KEY = "app_perf_mode";
+    const VALID_MODES = ["auto", "full", "lite"];
+
+    window.APP_VERSION = APP_VERSION;
+
+    // اكتشاف الجهاز الضعيف أو تفضيل تقليل الحركة تلقائياً
+    function detectLowPowerDevice() {
+        const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const cores = typeof navigator.hardwareConcurrency === "number" ? navigator.hardwareConcurrency : 4;
+        const memory = typeof navigator.deviceMemory === "number" ? navigator.deviceMemory : 4;
+        const isSmallScreen = window.innerWidth <= 768;
+
+        // إذا طلب النظام تقليل الحركة، أو المعالج 2 أنوية أو أقل، أو الذاكرة 2GB أو أقل، أو جوال بقدرات محدودة
+        if (reducedMotion || cores <= 2 || memory <= 2) {
+            return true;
+        }
+        if (isSmallScreen && cores <= 4 && memory <= 3) {
+            return true;
+        }
+        return false;
+    }
+
+    function resolveEffectiveMode(mode) {
+        if (mode === "full" || mode === "lite") return mode;
+        return detectLowPowerDevice() ? "lite" : "full";
+    }
+
+    function applyPerfMode(mode, save = true) {
+        const selectedMode = VALID_MODES.includes(mode) ? mode : "auto";
+        const effectiveMode = resolveEffectiveMode(selectedMode);
+        const root = document.documentElement;
+
+        root.classList.remove("perf-lite", "perf-full");
+        root.classList.add(effectiveMode === "lite" ? "perf-lite" : "perf-full");
+        root.dataset.perfMode = selectedMode;
+        root.dataset.perfEffective = effectiveMode;
+
+        if (save) {
+            try {
+                localStorage.setItem(STORAGE_KEY, selectedMode);
+            } catch (_) {}
+        }
+
+        // تحديث شكل الأزرار إذا كانت موجودة في الواجهة (الزر النشط بالأخضر فقط)
+        document.querySelectorAll("[data-perf-btn]").forEach(btn => {
+            const isActive = btn.dataset.perfBtn === selectedMode;
+            btn.setAttribute("aria-pressed", String(isActive));
+
+            btn.classList.remove(
+                "ring-2", "ring-emerald-400",
+                "bg-emerald-600/25", "bg-emerald-500/25",
+                "text-emerald-300", "text-emerald-200",
+                "border", "border-emerald-400/60"
+            );
+            btn.classList.add("text-slate-200");
+
+            if (isActive) {
+                btn.classList.remove("text-slate-200");
+                btn.classList.add(
+                    "bg-emerald-500/25",
+                    "text-emerald-300",
+                    "border",
+                    "border-emerald-400/60"
+                );
+            }
+        });
+
+        // إشعار اختياري لباقي الدوال إن رغبت
+        window.dispatchEvent(new CustomEvent("perfmodechange", {
+            detail: { selectedMode, effectiveMode, version: APP_VERSION }
+        }));
+
+        return { selectedMode, effectiveMode, version: APP_VERSION };
+    }
+
+    function getSavedPerfMode() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            return VALID_MODES.includes(saved) ? saved : "auto";
+        } catch (_) {
+            return "auto";
+        }
+    }
+
+    window.setPerfMode = (mode) => applyPerfMode(mode, true);
+    window.getPerfMode = () => ({
+        selectedMode: document.documentElement.dataset.perfMode || getSavedPerfMode(),
+        effectiveMode: document.documentElement.dataset.perfEffective || resolveEffectiveMode(getSavedPerfMode()),
+        version: APP_VERSION
+    });
+
+    // تطبيق الوضع فوراً عند التحميل
+    applyPerfMode(getSavedPerfMode(), false);
+})();
+</script>
+<!-- بانر تنبيه الإصدار الجديد (يظهر مرة واحدة لكل إصدار) -->
+<div id="releaseToast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 hidden">
+    <div class="bg-slate-900/95 backdrop-blur-md border border-amber-400/40 rounded-2xl p-4 shadow-2xl text-right" dir="rtl">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block px-2 py-0.5 text-xs font-bold rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/30">
+    تحديث جديد <span id="releaseToastVersion"></span>
+</span>
+                    <span class="text-xs text-slate-400" id="releaseToastDate"></span>
+                </div>
+                <h4 class="text-sm font-bold text-white mt-1.5" id="releaseToastTitle"></h4>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed" id="releaseToastSummary"></p>
+            </div>
+            <button type="button" onclick="window.dismissReleaseToast()" class="text-slate-400 hover:text-white text-sm px-1.5 py-0.5 rounded-lg cursor-pointer" aria-label="إغلاق">
+                ✕
+            </button>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 mt-3 pt-2.5 border-t border-slate-800 text-xs font-bold">
+            <button type="button" onclick="window.openReleaseModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 transition cursor-pointer">
+                سجل التغييرات
+            </button>
+            <button type="button" onclick="window.dismissReleaseToast()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/50 transition cursor-pointer">
+                تم الاطلاع
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة سجل الإصدارات والتحديثات -->
+<div id="releaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4" dir="rtl">
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700/90 rounded-2xl p-5 shadow-2xl text-right">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div>
+                <h3 class="text-base font-bold text-amber-400">سجل الإصدارات والتحديثات</h3>
+                <p class="text-xs text-slate-400 mt-0.5">الإصدار الحالي: <span id="releaseCurrentVersion" class="text-emerald-300 font-bold"></span></p>
+            </div>
+            <button type="button" onclick="window.closeReleaseModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+                إغلاق
+            </button>
+        </div>
+
+        <div id="releaseHistoryList" class="mt-4 space-y-3 max-h-80 overflow-y-auto pl-1"></div>
+    </div>
+</div>
+
+<script>
+(() => {
+    const SEEN_VERSION_KEY = "app_last_seen_version";
+    const CURRENT_VERSION = window.APP_VERSION || "v1.5.0";
+
+    // سجل الإصدارات (أضف الإصدار الأحدث دائماً في الأعلى)
+    const RELEASE_NOTES = [
+        {
+            version: "v1.5.0",
+            date: "2026-11-21",
+            title: "تحسين الأداء ووضع التحكم الذكي",
+            summary: "إضافة مبدل الأداء (تلقائي / كامل / خفيف) وتنظيم الشريط العلوي لتجربة أسرع وأسلس على مختلف الأجهزة.",
+            changes: [
+                "إضافة خيارات الأداء (تلقائي، كامل، خفيف) مع حفظ الاختيار تلقائياً.",
+                "اكتشاف ذكي للأجهزة والظروف لتخفيف الحركات الثقيلة على الأجهزة الأضعف.",
+                "ترتيب الشريط العلوي ليكون التاريخ واليوم في الأعلى ومبدل الأداء تحته مباشرة."
+            ]
+        },
+        {
+            version: "v1.4.0",
+            date: "2026-11-20",
+            title: "ضبط اللمعات وتنظيف العناصر",
+            summary: "مراجعة شاملة لتأثيرات اللمعة واستقرار عرض القوائم والجداول والإحصائيات.",
+            changes: [
+                "استبعاد السجلات والجداول من تأثيرات اللمعة غير المطلوبة.",
+                "تحسين اتساق بطاقات الإحصائيات والشارات."
+            ]
+        }
+    ];
+
+    window.RELEASE_NOTES = RELEASE_NOTES;
+
+    function renderReleaseModal() {
+        const currentEl = document.getElementById("releaseCurrentVersion");
+        const listEl = document.getElementById("releaseHistoryList");
+        if (currentEl) currentEl.textContent = CURRENT_VERSION;
+        if (!listEl) return;
+
+        listEl.innerHTML = RELEASE_NOTES.map((item, index) => {
+            const isLatest = index === 0;
+            const bullets = (item.changes || [])
+                .map(c => `<li class="text-xs text-slate-300 leading-relaxed">• ${c}</li>`)
+                .join("");
+
+            return `
+                <div class="rounded-xl p-3.5 border ${isLatest ? "bg-slate-800/70 border-amber-400/40" : "bg-slate-950/60 border-slate-800"}">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md ${isLatest ? "bg-amber-400/20 text-amber-300" : "bg-slate-800 text-slate-300"}">${item.version}</span>
+                            <span class="text-xs font-bold text-white">${item.title}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${item.date}</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1.5">${item.summary}</p>
+                    <ul class="mt-2 space-y-1">${bullets}</ul>
+                </div>
+            `;
+        }).join("");
+    }
+
+    window.openReleaseModal = () => {
+        renderReleaseModal();
+        const modal = document.getElementById("releaseModal");
+        if (!modal) return;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    };
+
+    window.closeReleaseModal = () => {
+        const modal = document.getElementById("releaseModal");
+        if (!modal) return;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    };
+
+    window.dismissReleaseToast = () => {
+        const toast = document.getElementById("releaseToast");
+        if (toast) toast.classList.add("hidden");
+        try {
+            localStorage.setItem(SEEN_VERSION_KEY, CURRENT_VERSION);
+        } catch (_) {}
+    };
+
+    function showReleaseToastIfNew() {
+        let lastSeen = null;
+        try {
+            lastSeen = localStorage.getItem(SEEN_VERSION_KEY);
+        } catch (_) {}
+
+        if (lastSeen === CURRENT_VERSION) return;
+
+        const latest = RELEASE_NOTES.find(r => r.version === CURRENT_VERSION) || RELEASE_NOTES[0];
+        if (!latest) return;
+
+        const toast = document.getElementById("releaseToast");
+        const verEl = document.getElementById("releaseToastVersion");
+        const dateEl = document.getElementById("releaseToastDate");
+        const titleEl = document.getElementById("releaseToastTitle");
+        const sumEl = document.getElementById("releaseToastSummary");
+
+        if (verEl) verEl.textContent = latest.version;
+        if (dateEl) dateEl.textContent = latest.date;
+        if (titleEl) titleEl.textContent = latest.title;
+        if (sumEl) sumEl.textContent = latest.summary;
+
+        if (toast) toast.classList.remove("hidden");
+    }
+
+    // إظهار الإشعار بعد تحميل الصفحة بقليل لعدم مزاحمة البداية
+    window.addEventListener("DOMContentLoaded", () => {
+        setTimeout(showReleaseToastIfNew, 500);
+    });
+})();
 </script>
 
 </body>
