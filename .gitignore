@@ -1,7 +1,21 @@
-﻿desktop.ini
-deploy-all.ps1
-deploy-all.bat
-deploy-one.bat
-001/
+﻿001/
 ayman-roan/
-bat.*
+
+# Local scripts
+*.bat
+*.ps1
+*.cmd
+
+# OS & environment files
+desktop.ini
+Thumbs.db
+.DS_Store
+.env
+.env.*
+
+# Dev & temp files
+node_modules/
+.vscode/
+.idea/
+*.log
+*.tmp
