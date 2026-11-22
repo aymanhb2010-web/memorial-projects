@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مُتَنَافِسُونَ - متابعة القرآن الكريم</title>
 
-    <!-- Open Graph / WhatsApp Preview Meta Tags -->
-<meta property="og:title" content="مُتَنَافِسُونَ - صدقة جارية عن: عَلِيّ الهُجَيْنِيّ">
-<meta property="og:description" content="صدقة جارية عن: عَلِيّ الهُجَيْنِيّ - تطبيق متكامل لمتابعة الحفظ والمراجعة.">
-<meta property="og:image" content="https://ali-alhejaini.vercel.app/preview.png?v=2">
-<meta property="og:url" content="https://ali-alhejaini.vercel.app/">
-<meta property="og:type" content="website">
+<!-- Open Graph / WhatsApp Preview Meta Tags -->
+    <meta property="og:title" content="مُتَنَافِسُونَ - متابعة القرآن الكريم">
+    <meta property="og:description" content="تطبيق متكامل لمتابعة الحفظ والمراجعة باحترافية عالية.">
+    <meta property="og:image" content="https://ayman-roan.vercel.app/preview.png">
+    <meta property="og:url" content="https://ayman-roan.vercel.app">
+    <meta property="og:type" content="website">
 
     <!-- App Icon / Favicon -->
     <link rel="icon" type="image/png" href="preview.png">
@@ -2408,7 +2408,9 @@ html.perf-lite [style*="animation"] {
 
 </header>
 
-        <!-- Mutanafisun Active Glowing Badge / Counter (Dual Real-Time & Salawat) -->
+
+
+       <!-- Mutanafisun Active Glowing Badge / Counter (Dual Real-Time & Salawat) -->
 <section class="bg-gradient-to-r from-emerald-900/40 via-emerald-800/20 to-teal-900/40 border border-emerald-500/40 rounded-2xl p-4 md:p-6 shadow-2xl glowing-card flex flex-col lg:flex-row items-center justify-between gap-4 backdrop-blur-sm mb-6">
     <div class="flex items-center gap-3 text-right w-full lg:w-auto justify-between lg:justify-start">
         <div class="flex items-center gap-3">
@@ -2425,24 +2427,37 @@ html.perf-lite [style*="animation"] {
         </div>
     </div>
 
-    <div id="onlineCountersContent" class="flex flex-wrap items-center justify-center gap-3.5 w-full lg:w-auto transition-all duration-300">
-        <!-- مستطيل إجمالي المتنافسين ببرواز طيفي متحرك هادئ -->
-        <div class="spectrum-glow-box">
-            <div class="spectrum-glow-inner flex items-center gap-2.5 bg-slate-950/95 px-4 py-2.5">
-                <span class="text-xs text-cyan-400 font-semibold">👥 إجمالي المتنافسين:</span>
-                <span id="totalMutanafisunCount" class="text-xl md:text-2xl font-black text-cyan-200 tracking-wider">...</span>
-            </div>
-        </div>
+    <div id="onlineCountersContent" class="flex flex-wrap items-center justify-between gap-3.5 w-full lg:flex-1 transition-colors duration-300">
+        <!-- زر يفتح نافذة داخل نفس التطبيق بأيقونة تواصل -->
+<button type="button" onclick="window.openOpinionsModalInApp()" class="spectrum-glow-box group w-full sm:w-auto cursor-pointer">
+    <div class="spectrum-glow-inner flex items-center justify-center sm:justify-start gap-2.5 bg-slate-900/95 hover:bg-slate-900 px-4 py-2.5 text-amber-200 hover:text-amber-100 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="text-xs sm:text-sm font-bold whitespace-nowrap">مشاركة آراء المتنافسين</span>
+    </div>
+</button>
 
-        <!-- مستطيل المتواجدون الآن ببرواز طيفي متحرك هادئ -->
-        <div class="spectrum-glow-box">
-            <div class="spectrum-glow-inner flex items-center gap-2.5 bg-emerald-950/95 px-4 py-2.5">
-                <span class="text-xs text-emerald-400 font-semibold">متواجدون الآن:</span>
-                <span id="onlineMutanafisunCount" class="text-xl md:text-2xl font-black text-emerald-200 tracking-wider">...</span>
-                <span class="relative flex h-2.5 w-2.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                </span>
+        <!-- في اليسار: العدادان معاً -->
+        <div class="flex flex-wrap items-center justify-center gap-3.5">
+            <!-- مستطيل إجمالي المتنافسين ببرواز طيفي متحرك هادئ -->
+            <div class="spectrum-glow-box">
+                <div class="spectrum-glow-inner flex items-center gap-2.5 bg-slate-950/95 px-4 py-2.5">
+                    <span class="text-xs text-cyan-400 font-semibold">👥 إجمالي المتنافسين:</span>
+                    <span id="totalMutanafisunCount" class="text-xl md:text-2xl font-black text-cyan-200 tracking-wider">...</span>
+                </div>
+            </div>
+
+            <!-- مستطيل المتواجدون الآن ببرواز طيفي متحرك هادئ -->
+            <div class="spectrum-glow-box">
+                <div class="spectrum-glow-inner flex items-center gap-2.5 bg-emerald-950/95 px-4 py-2.5">
+                    <span class="text-xs text-emerald-400 font-semibold">متواجدون الآن:</span>
+                    <span id="onlineMutanafisunCount" class="text-xl md:text-2xl font-black text-emerald-200 tracking-wider">...</span>
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                </div>
             </div>
         </div>
     </div>
@@ -9799,6 +9814,489 @@ document.addEventListener('click', (e) => {
     window.addEventListener("DOMContentLoaded", () => {
         setTimeout(showReleaseToastIfNew, 500);
     });
+})();
+</script>
+
+<script>
+(function () {
+  const SB_URL = "https://vwostqcwpffpfmummagy.supabase.co";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ3b3N0cWN3cGZmcGZtdW1tYWd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyOTQwODQsImV4cCI6MjExMDg3MDA4NH0.8CA22mnPDqpK5piJCLYSFAGzdW5F6-yEWIOn9wJuaIA";
+  const SLUG = "mutanafisoon";
+
+  function getClient() {
+    if (window.supabaseClient) return window.supabaseClient;
+    if (typeof supabaseClient !== "undefined") return supabaseClient;
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      window.supabaseClient = window.supabase.createClient(SB_URL, SB_KEY);
+      return window.supabaseClient;
+    }
+    return null;
+  }
+
+  function setStatus(msg, isError = false) {
+    const el = document.getElementById("inAppOpinionStatus");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = isError
+      ? "block text-xs rounded-xl px-3 py-2 bg-rose-500/15 text-rose-300 border border-rose-500/30"
+      : "block text-xs rounded-xl px-3 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+  }
+
+  function hasBlocked(str) {
+    const clean = (str || "").trim();
+    const latin = clean.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632));
+    if (latin.replace(/\D/g, "").length >= 7) return true;
+    if (/(https?:\/\/|www\.|\.(com|net|org|sa|me|io|gg|tv)\b)/i.test(clean)) return true;
+    if (/@[A-Za-z0-9._-]+/.test(clean)) return true;
+    if (/(واتس|واتساب|سناب|تليجرام|تلغرام|انستا|تيك توك|تيكتوك|whatsapp|snapchat|telegram|instagram|tiktok)/i.test(clean)) return true;
+    return false;
+  }
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  window.pullInAppOpinions = async function () {
+    const feedEl = document.getElementById("inAppOpinionsFeed");
+    if (!feedEl) return;
+
+    const client = getClient();
+    try {
+      let rows = [];
+      if (client) {
+        const { data, error } = await client.from("opinions").select("*").limit(20);
+        if (error) throw error;
+        rows = Array.isArray(data) ? data : [];
+      } else {
+        const res = await fetch(`${SB_URL}/rest/v1/opinions?select=*&limit=20`, {
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`
+          }
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+        rows = Array.isArray(data) ? data : [];
+      }
+
+      rows.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+      if (!rows.length) {
+        feedEl.innerHTML = '<p class="text-xs text-slate-400">ابدأ بترك أول كلمة أثر أو دعاء.</p>';
+        return;
+      }
+
+      feedEl.innerHTML = rows.slice(0, 10).map(r => {
+        const msgText = r.message || r.content || r.opinion || r.text || "";
+        const nameText = r.author_name || r.name || r.author || "مشارك";
+        const replyText = r.reply_text || r.reply || r.admin_reply || "";
+        return `
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800/80 p-3 space-y-1.5">
+            <p class="text-xs sm:text-sm text-slate-100 leading-relaxed" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+              ${esc(msgText)}
+            </p>
+            <div class="text-[11px] text-slate-400">${esc(nameText)}</div>
+            ${replyText ? `
+              <div class="rounded-lg bg-emerald-500/10 border-r-2 border-emerald-400 px-2.5 py-1.5 text-xs text-emerald-200">
+                ${esc(replyText)}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      feedEl.scrollTop = 0;
+    } catch (err) {
+      feedEl.innerHTML = `<p class="text-xs text-rose-300">تعذر عرض الكلمات: ${esc(err?.message || "خطأ")}</p>`;
+    }
+  };
+
+  window.openOpinionsModalInApp = function () {
+    const modal = document.getElementById("inAppOpinionsModal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    window.pullInAppOpinions();
+    setTimeout(() => document.getElementById("inAppOpinionText")?.focus(), 50);
+  };
+
+  window.closeOpinionsModalInApp = function () {
+    const modal = document.getElementById("inAppOpinionsModal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  };
+
+  async function insertFlexible(payloads) {
+  const client = getClient();
+  let lastError = null;
+
+  for (const body of payloads) {
+    try {
+      if (client) {
+        const { error } = await client.from("opinions").insert([body]);
+        if (error) throw error;
+        return true;
+      } else {
+        const res = await fetch(`${SB_URL}/rest/v1/opinions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+        return true;
+      }
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError || new Error("فشل الإدراج");
+}
+
+  window.submitInAppOpinion = async function (e) {
+    e.preventDefault();
+    const msgEl = document.getElementById("inAppOpinionText");
+    const nameEl = document.getElementById("inAppOpinionName");
+    const btn = document.getElementById("inAppOpinionBtn");
+
+    const message = (msgEl?.value || "").trim();
+    const author_name = (nameEl?.value || "").trim() || "مشارك";
+
+    if (message.length < 4) {
+      setStatus("اكتب كلمة أو دعاءً بـ 4 أحرف على الأقل.", true);
+      return;
+    }
+    if (hasBlocked(message) || hasBlocked(author_name)) {
+      setStatus("لا يُسمح بإدراج روابط أو أرقام أو حسابات تواصل.", true);
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "جاري الإضافة...";
+    }
+
+    try {
+      await insertFlexible([
+  { author_name, category: "دعاء وأثر", message, project_slug: SLUG },
+  { author_name, category: "دعاء وأثر", message },
+  { author_name, category: "أثر", message },
+  { author_name, category: "عام", message }
+]);
+
+      if (msgEl) msgEl.value = "";
+      setStatus("تمت إضافة كلمتك وظهرت فوراً.");
+      await window.pullInAppOpinions();
+    } catch (err) {
+      setStatus(`تعذر الإضافة: ${err?.message || "حاول مرة أخرى"}`, true);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "أضف الأثر";
+      }
+    }
+  };
+})();
+</script>
+
+<!-- نافذة داخل نفس التطبيق للكتابة والسحب الفوري -->
+<div
+  id="inAppOpinionsModal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 text-right"
+  onclick="if(event.target === this) window.closeOpinionsModalInApp()"
+>
+  <div class="w-full max-w-xl rounded-2xl bg-slate-900 border border-amber-400/35 p-4 sm:p-6 shadow-2xl space-y-4">
+    <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+  <div>
+    <h3 class="text-sm sm:text-base font-bold text-amber-200 leading-relaxed">
+      «قَوْلٌ مَّعْرُوفٌ وَمَغْفِرَةٌ خَيْرٌ مِّن صَدَقَةٍ يَتْبَعُهَا أَذًى ۗ وَاللَّهُ غَنِيٌّ حَلِيمٌ»
+    </h3>
+    <p class="text-xs text-slate-400 mt-0.5">اكتب كلمة طيبة أو دعاءً ليُضاف ويظهر فوراً هنا</p>
+  </div>
+
+  <button
+    type="button"
+    onclick="window.closeOpinionsModalInApp()"
+    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-lg transition shrink-0"
+    title="إغلاق النافذة"
+  >
+    ×
+  </button>
+</div>
+
+    <form id="inAppOpinionForm" onsubmit="window.submitInAppOpinion(event)" class="space-y-2.5">
+      <textarea
+        id="inAppOpinionText"
+        rows="2"
+        maxlength="300"
+        required
+        placeholder="اكتب دعاءً أو كلمة أثر..."
+        class="w-full rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-emerald-400 focus:outline-none p-3 text-sm text-white placeholder-slate-500"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <input
+          id="inAppOpinionName"
+          type="text"
+          maxlength="35"
+          placeholder="اسمك أو لقبك (اختياري)"
+          class="w-full sm:w-52 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-emerald-400 focus:outline-none px-3 py-1.5 text-xs text-white placeholder-slate-500"
+        />
+
+        <button
+          id="inAppOpinionBtn"
+          type="submit"
+          class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm transition"
+        >
+          أضف الأثر
+        </button>
+      </div>
+
+      <div id="inAppOpinionStatus" class="hidden text-xs rounded-xl px-3 py-2"></div>
+    </form>
+
+    <div id="inAppOpinionsFeed" class="max-h-64 overflow-y-auto space-y-2.5 pl-1 border-t border-slate-800/80 pt-3">
+      <p class="text-xs text-slate-400">جاري استحضار الكلمات...</p>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-slate-800 pt-3 text-xs">
+      <a href="opinions.html" class="text-amber-200 hover:text-amber-100 underline">
+        فتح صفحة السجل الكامل والتعقيب
+      </a>
+      <button
+        type="button"
+        onclick="window.closeOpinionsModalInApp()"
+        class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+      >
+        إغلاق
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  if (window.__inAppOpinionsInitialized) return;
+  window.__inAppOpinionsInitialized = true;
+
+  const SB_URL = "https://vwostqcwpffpfmummagy.supabase.co";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ3b3N0cWN3cGZmcGZtdW1tYWd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyOTQwODQsImV4cCI6MjExMDg3MDA4NH0.8CA22mnPDqpK5piJCLYSFAGzdW5F6-yEWIOn9wJuaIA";
+  const SLUG = "mutanafisoon";
+
+  function getClient() {
+    if (window.supabaseClient) return window.supabaseClient;
+    if (typeof supabaseClient !== "undefined") return supabaseClient;
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      window.supabaseClient = window.supabase.createClient(SB_URL, SB_KEY);
+      return window.supabaseClient;
+    }
+    return null;
+  }
+
+  function setStatus(msg, isError = false) {
+    const el = document.getElementById("inAppOpinionStatus");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = isError
+      ? "block text-xs rounded-xl px-3 py-2 bg-rose-500/15 text-rose-300 border border-rose-500/30"
+      : "block text-xs rounded-xl px-3 py-2 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+  }
+
+  function hasBlocked(str) {
+    const clean = (str || "").trim();
+    const latin = clean.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632));
+    if (latin.replace(/\D/g, "").length >= 7) return true;
+    if (/(https?:\/\/|www\.|\.(com|net|org|sa|me|io|gg|tv)\b)/i.test(clean)) return true;
+    if (/@[A-Za-z0-9._-]+/.test(clean)) return true;
+    if (/(واتس|واتساب|سناب|تليجرام|تلغرام|انستا|تيك توك|تيكتوك|whatsapp|snapchat|telegram|instagram|tiktok)/i.test(clean)) return true;
+    return false;
+  }
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  window.pullInAppOpinions = async function () {
+    const feedEl = document.getElementById("inAppOpinionsFeed");
+    if (!feedEl) return;
+
+    const client = getClient();
+    try {
+      let rows = [];
+      if (client) {
+        const { data, error } = await client.from("opinions").select("*").limit(20);
+        if (error) throw error;
+        rows = Array.isArray(data) ? data : [];
+      } else {
+        const res = await fetch(`${SB_URL}/rest/v1/opinions?select=*&limit=20`, {
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`
+          }
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+        rows = Array.isArray(data) ? data : [];
+      }
+
+      rows.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+      if (!rows.length) {
+        feedEl.innerHTML = '<p class="text-xs text-slate-400">ابدأ بترك أول كلمة أثر أو دعاء.</p>';
+        return;
+      }
+
+      feedEl.innerHTML = rows.slice(0, 10).map(r => {
+        const msgText = r.message || r.content || r.opinion || r.text || "";
+        const nameText = r.author_name || r.name || r.author || "مشارك";
+        const replyText = r.reply_text || r.reply || r.admin_reply || "";
+        return `
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800/80 p-3 space-y-1.5">
+            <p class="text-xs sm:text-sm text-slate-100 leading-relaxed" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+              ${esc(msgText)}
+            </p>
+            <div class="text-[11px] text-slate-400">${esc(nameText)}</div>
+            ${replyText ? `
+              <div class="rounded-lg bg-emerald-500/10 border-r-2 border-emerald-400 px-2.5 py-1.5 text-xs text-emerald-200">
+                ${esc(replyText)}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      feedEl.scrollTop = 0;
+    } catch (err) {
+      feedEl.innerHTML = `<p class="text-xs text-rose-300">تعذر عرض الكلمات: ${esc(err?.message || "خطأ")}</p>`;
+    }
+  };
+
+  window.openOpinionsModalInApp = function () {
+    const modal = document.getElementById("inAppOpinionsModal");
+    if (!modal) {
+      alert("عنصر النافذة inAppOpinionsModal غير موجود في الصفحة");
+      return;
+    }
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    modal.style.display = "flex";
+    window.pullInAppOpinions();
+    setTimeout(() => document.getElementById("inAppOpinionText")?.focus(), 50);
+  };
+
+  window.closeOpinionsModalInApp = function () {
+    const modal = document.getElementById("inAppOpinionsModal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    modal.style.display = "none";
+  };
+
+  async function insertFlexible(payloads) {
+    const client = getClient();
+    let lastError = null;
+
+    for (const body of payloads) {
+      try {
+        if (client) {
+          const { error } = await client.from("opinions").insert([body]);
+          if (error) throw error;
+          return true;
+        } else {
+          const res = await fetch(`${SB_URL}/rest/v1/opinions`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SB_KEY,
+              "Authorization": `Bearer ${SB_KEY}`,
+              "Prefer": "return=minimal"
+            },
+            body: JSON.stringify(body)
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+          return true;
+        }
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    throw lastError || new Error("فشل الإدراج");
+  }
+
+  window.submitInAppOpinion = async function (e) {
+  e.preventDefault();
+  const msgEl = document.getElementById("inAppOpinionText");
+  const nameEl = document.getElementById("inAppOpinionName");
+  const btn = document.getElementById("inAppOpinionBtn");
+
+  const message = (msgEl?.value || "").trim();
+  const author_name = (nameEl?.value || "").trim() || "مشارك";
+  const category = "dua";
+
+  if (message.length < 4) {
+    setStatus("اكتب كلمة أو دعاءً بـ 4 أحرف على الأقل.", true);
+    return;
+  }
+  if (hasBlocked(message) || hasBlocked(author_name)) {
+    setStatus("لا يُسمح بإدراج روابط أو أرقام أو حسابات تواصل.", true);
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "جاري الإضافة...";
+  }
+
+  const client = getClient();
+
+  try {
+    if (client) {
+      const { error } = await client
+        .from("opinions")
+        .insert([{ author_name, category, message, project_slug: SLUG }]);
+      if (error) throw error;
+    } else {
+      const res = await fetch(`${SB_URL}/rest/v1/opinions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SB_KEY,
+          "Authorization": `Bearer ${SB_KEY}`,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({ author_name, category, message, project_slug: SLUG })
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+    }
+
+    if (msgEl) msgEl.value = "";
+    setStatus("تمت إضافة كلمتك وظهرت فوراً.");
+    await window.pullInAppOpinions();
+  } catch (err) {
+    setStatus(`تعذر الإضافة: ${err?.message || "حاول مرة أخرى"}`, true);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "أضف الأثر";
+    }
+  }
+};
 })();
 </script>
 
