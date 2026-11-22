@@ -10016,22 +10016,23 @@ document.addEventListener('click', (e) => {
 >
   <div class="w-full max-w-xl rounded-2xl bg-slate-900 border border-amber-400/35 p-4 sm:p-6 shadow-2xl space-y-4">
     <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
-  <div>
-    <h3 class="text-sm sm:text-base font-bold text-amber-200 leading-relaxed">
-      «قَوْلٌ مَّعْرُوفٌ وَمَغْفِرَةٌ خَيْرٌ مِّن صَدَقَةٍ يَتْبَعُهَا أَذًى ۗ وَاللَّهُ غَنِيٌّ حَلِيمٌ»
-    </h3>
-    <p class="text-xs text-slate-400 mt-0.5">اكتب كلمة طيبة أو دعاءً ليُضاف ويظهر فوراً هنا</p>
-  </div>
+      <div>
+        <h3 class="text-sm sm:text-base font-bold text-amber-200 leading-relaxed">
+          «قَوْلٌ مَّعْرُوفٌ وَمَغْفِرَةٌ خَيْرٌ مِّن صَدَقَةٍ يَتْبَعُهَا أَذًى ۗ وَاللَّهُ غَنِيٌّ حَلِيمٌ»
+          <span class="whitespace-nowrap text-[11px] font-normal text-amber-300/75 mr-1">[البقرة: 263]</span>
+        </h3>
+        <p class="text-xs text-slate-400 mt-0.5">اكتب كلمة طيبة أو دعاءً ليُضاف ويظهر فوراً هنا</p>
+      </div>
 
-  <button
-    type="button"
-    onclick="window.closeOpinionsModalInApp()"
-    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-lg transition shrink-0"
-    title="إغلاق النافذة"
-  >
-    ×
-  </button>
-</div>
+      <button
+        type="button"
+        onclick="window.closeOpinionsModalInApp()"
+        class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-lg transition shrink-0 cursor-pointer"
+        title="إغلاق النافذة"
+      >
+        ×
+      </button>
+    </div>
 
     <form id="inAppOpinionForm" onsubmit="window.submitInAppOpinion(event)" class="space-y-2.5">
       <textarea
@@ -10055,7 +10056,7 @@ document.addEventListener('click', (e) => {
         <button
           id="inAppOpinionBtn"
           type="submit"
-          class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm transition"
+          class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm transition cursor-pointer"
         >
           أضف الأثر
         </button>
@@ -10068,14 +10069,11 @@ document.addEventListener('click', (e) => {
       <p class="text-xs text-slate-400">جاري استحضار الكلمات...</p>
     </div>
 
-    <div class="flex items-center justify-between border-t border-slate-800 pt-3 text-xs">
-      <a href="opinions.html" class="text-amber-200 hover:text-amber-100 underline">
-        فتح صفحة السجل الكامل والتعقيب
-      </a>
+    <div class="flex items-center justify-end border-t border-slate-800 pt-3 text-xs">
       <button
         type="button"
         onclick="window.closeOpinionsModalInApp()"
-        class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+        class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
       >
         إغلاق
       </button>
@@ -10090,7 +10088,7 @@ document.addEventListener('click', (e) => {
 
   const SB_URL = "https://vwostqcwpffpfmummagy.supabase.co";
   const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ3b3N0cWN3cGZmcGZtdW1tYWd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyOTQwODQsImV4cCI6MjExMDg3MDA4NH0.8CA22mnPDqpK5piJCLYSFAGzdW5F6-yEWIOn9wJuaIA";
-  const SLUG = "mutanafisoon";
+  const SLUG = (location.pathname.replace(/^\/+|\/+$/g, "") || location.hostname || "mutanafisoon").slice(0, 80);
 
   function getClient() {
     if (window.supabaseClient) return window.supabaseClient;
@@ -10137,22 +10135,27 @@ document.addEventListener('click', (e) => {
     try {
       let rows = [];
       if (client) {
-        const { data, error } = await client.from("opinions").select("*").limit(20);
+        const { data, error } = await client
+          .from("opinions")
+          .select("id, author_name, message, created_at, category")
+          .order("created_at", { ascending: false })
+          .limit(15);
         if (error) throw error;
         rows = Array.isArray(data) ? data : [];
       } else {
-        const res = await fetch(`${SB_URL}/rest/v1/opinions?select=*&limit=20`, {
-          headers: {
-            "apikey": SB_KEY,
-            "Authorization": `Bearer ${SB_KEY}`
+        const res = await fetch(
+          `${SB_URL}/rest/v1/opinions?select=id,author_name,message,created_at,category&order=created_at.desc&limit=15`,
+          {
+            headers: {
+              "apikey": SB_KEY,
+              "Authorization": `Bearer ${SB_KEY}`
+            }
           }
-        });
+        );
         const data = await res.json().catch(() => null);
         if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
         rows = Array.isArray(data) ? data : [];
       }
-
-      rows.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
 
       if (!rows.length) {
         feedEl.innerHTML = '<p class="text-xs text-slate-400">ابدأ بترك أول كلمة أثر أو دعاء.</p>';
@@ -10160,20 +10163,14 @@ document.addEventListener('click', (e) => {
       }
 
       feedEl.innerHTML = rows.slice(0, 10).map(r => {
-        const msgText = r.message || r.content || r.opinion || r.text || "";
-        const nameText = r.author_name || r.name || r.author || "مشارك";
-        const replyText = r.reply_text || r.reply || r.admin_reply || "";
+        const msgText = r.message || "";
+        const nameText = r.author_name || "مشارك";
         return `
           <div class="rounded-xl bg-slate-950/80 border border-slate-800/80 p-3 space-y-1.5">
             <p class="text-xs sm:text-sm text-slate-100 leading-relaxed" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
               ${esc(msgText)}
             </p>
             <div class="text-[11px] text-slate-400">${esc(nameText)}</div>
-            ${replyText ? `
-              <div class="rounded-lg bg-emerald-500/10 border-r-2 border-emerald-400 px-2.5 py-1.5 text-xs text-emerald-200">
-                ${esc(replyText)}
-              </div>
-            ` : ""}
           </div>
         `;
       }).join("");
@@ -10205,97 +10202,75 @@ document.addEventListener('click', (e) => {
     modal.style.display = "none";
   };
 
-  async function insertFlexible(payloads) {
-    const client = getClient();
-    let lastError = null;
+  window.submitInAppOpinion = async function (e) {
+    e.preventDefault();
+    const msgEl = document.getElementById("inAppOpinionText");
+    const nameEl = document.getElementById("inAppOpinionName");
+    const btn = document.getElementById("inAppOpinionBtn");
 
-    for (const body of payloads) {
-      try {
-        if (client) {
-          const { error } = await client.from("opinions").insert([body]);
-          if (error) throw error;
-          return true;
-        } else {
-          const res = await fetch(`${SB_URL}/rest/v1/opinions`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SB_KEY,
-              "Authorization": `Bearer ${SB_KEY}`,
-              "Prefer": "return=minimal"
-            },
-            body: JSON.stringify(body)
-          });
-          const data = await res.json().catch(() => null);
-          if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
-          return true;
-        }
-      } catch (e) {
-        lastError = e;
+    const message = (msgEl?.value || "").trim();
+    const author_name = (nameEl?.value || "").trim() || "مشارك";
+    const category = "dua";
+
+    if (message.length < 4) {
+      setStatus("اكتب كلمة أو دعاءً بـ 4 أحرف على الأقل.", true);
+      return;
+    }
+    if (hasBlocked(message) || hasBlocked(author_name)) {
+      setStatus("لا يُسمح بإدراج روابط أو أرقام أو حسابات تواصل.", true);
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "جاري الإضافة...";
+    }
+
+    const payload = {
+      author_name,
+      category,
+      message,
+      project_slug: SLUG,
+      likes_count: 0,
+      reports_count: 0,
+      is_hidden: false
+    };
+
+    const client = getClient();
+
+    try {
+      if (client) {
+        const { error } = await client
+          .from("opinions")
+          .insert([payload]);
+        if (error) throw error;
+      } else {
+        const res = await fetch(`${SB_URL}/rest/v1/opinions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
+      }
+
+      if (msgEl) msgEl.value = "";
+      setStatus("تمت إضافة كلمتك وظهرت فوراً.");
+      await window.pullInAppOpinions();
+    } catch (err) {
+      setStatus(`تعذر الإضافة: ${err?.message || "حاول مرة أخرى"}`, true);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "أضف الأثر";
       }
     }
-    throw lastError || new Error("فشل الإدراج");
-  }
-
-  window.submitInAppOpinion = async function (e) {
-  e.preventDefault();
-  const msgEl = document.getElementById("inAppOpinionText");
-  const nameEl = document.getElementById("inAppOpinionName");
-  const btn = document.getElementById("inAppOpinionBtn");
-
-  const message = (msgEl?.value || "").trim();
-  const author_name = (nameEl?.value || "").trim() || "مشارك";
-  const category = "dua";
-
-  if (message.length < 4) {
-    setStatus("اكتب كلمة أو دعاءً بـ 4 أحرف على الأقل.", true);
-    return;
-  }
-  if (hasBlocked(message) || hasBlocked(author_name)) {
-    setStatus("لا يُسمح بإدراج روابط أو أرقام أو حسابات تواصل.", true);
-    return;
-  }
-
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = "جاري الإضافة...";
-  }
-
-  const client = getClient();
-
-  try {
-    if (client) {
-      const { error } = await client
-        .from("opinions")
-        .insert([{ author_name, category, message, project_slug: SLUG }]);
-      if (error) throw error;
-    } else {
-      const res = await fetch(`${SB_URL}/rest/v1/opinions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SB_KEY,
-          "Authorization": `Bearer ${SB_KEY}`,
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({ author_name, category, message, project_slug: SLUG })
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(data?.message || `HTTP ${res.status}`);
-    }
-
-    if (msgEl) msgEl.value = "";
-    setStatus("تمت إضافة كلمتك وظهرت فوراً.");
-    await window.pullInAppOpinions();
-  } catch (err) {
-    setStatus(`تعذر الإضافة: ${err?.message || "حاول مرة أخرى"}`, true);
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = "أضف الأثر";
-    }
-  }
-};
+  };
 })();
 </script>
 
