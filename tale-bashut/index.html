@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="dark overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
@@ -1817,19 +1817,24 @@ body.theme-sepia .spectrum-card-wrap:has(#chartTitlePrayer) button {
     background-color: rgba(255, 255, 255, 0.85) !important;
 }
 
-/* في الوضع الخفيف (أجهزة ضعيفة أو اختيار المستخدم للوضع الخفيف) */
-html.perf-lite .spectrum-card-wrap::before,
-html.perf-lite .spectrum-card-wrap::after,
-html.perf-lite .spectrum-card-wrap,
-html.perf-lite .achievement-pill-shine,
-html.perf-lite .achievement-pill-shine::after {
-    animation: none !important;
+/* إيقاف جميع الحركات والانتقالات في وضع perf-lite على جميع الثيمات */
+html.perf-lite *,
+html.perf-lite *::before,
+html.perf-lite *::after {
+  animation-name: none !important;
+  animation-duration: 0s !important;
+  animation-play-state: paused !important;
+  transition-property: none !important;
+  transition-duration: 0s !important;
 }
 
-/* تقليل نبض التسميات واللمعات الثانوية في الوضع الخفيف */
-html.perf-lite [style*="animation"] {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
+/* إبقاء حركة بانر الحديث (.animate-marquee) شغالة في كل الثيمات حتى مع perf-lite */
+html.perf-lite .animate-marquee,
+html.perf-lite .animate-marquee *,
+html.perf-lite .animate-marquee *::before,
+html.perf-lite .animate-marquee *::after {
+  animation-name: marqueeArabic !important;
+  animation-play-state: running !important;
 }
 
 /* ===== ضبط هيدر بطاقات الشارتات في الجوال لمنع خروج الأزرار ===== */
@@ -9551,15 +9556,8 @@ document.addEventListener('click', (e) => {
 
     // اكتشاف الجهاز الضعيف أو تفضيل تقليل الحركة تلقائياً
     function detectLowPowerDevice() {
-        const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const cores = typeof navigator.hardwareConcurrency === "number" ? navigator.hardwareConcurrency : 4;
-        const memory = typeof navigator.deviceMemory === "number" ? navigator.deviceMemory : 4;
-        const isSmallScreen = window.innerWidth <= 768;
-
-        // إذا طلب النظام تقليل الحركة، أو المعالج 2 أنوية أو أقل، أو الذاكرة 2GB أو أقل، أو جوال بقدرات محدودة
-        if (reducedMotion || cores <= 2 || memory <= 2) {
-            return true;
-        }
+        return false;
+    }
         if (isSmallScreen && cores <= 4 && memory <= 3) {
             return true;
         }
@@ -9568,7 +9566,7 @@ document.addEventListener('click', (e) => {
 
     function resolveEffectiveMode(mode) {
         if (mode === "full" || mode === "lite") return mode;
-        return detectLowPowerDevice() ? "lite" : "full";
+  return "full";
     }
 
     function applyPerfMode(mode, save = true) {
