@@ -10062,12 +10062,35 @@ document.addEventListener('click', (e) => {
   const SB_URL = "https://vwostqcwpffpfmummagy.supabase.co";
   const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ3b3N0cWN3cGZmcGZtdW1tYWd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyOTQwODQsImV4cCI6MjExMDg3MDA4NH0.8CA22mnPDqpK5piJCLYSFAGzdW5F6-yEWIOn9wJuaIA";
   let sb = null;
-  try {
-    if (window.supabase && typeof window.supabase.createClient === "function") {
-      sb = window.__opinionsSb || window.supabase.createClient(SB_URL, SB_KEY);
-      window.__opinionsSb = sb;
-    }
-  } catch (e) {}
+  let sbRetryTimer = null;
+  function initOpinionsSb() {
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sb = window.__opinionsSb || window.supabase.createClient(SB_URL, SB_KEY);
+        window.__opinionsSb = sb;
+        if (sb && sbRetryTimer) {
+          clearInterval(sbRetryTimer);
+          sbRetryTimer = null;
+        }
+        if (sb && typeof renderList === "function") {
+          renderList();
+        }
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  if (!initOpinionsSb()) {
+    let attempts = 0;
+    sbRetryTimer = setInterval(() => {
+      attempts++;
+      if (initOpinionsSb() || attempts >= 50) {
+        clearInterval(sbRetryTimer);
+        sbRetryTimer = null;
+      }
+    }, 100);
+    window.addEventListener("load", () => { initOpinionsSb(); }, { once: true });
+  }
 
   const overlay = document.getElementById("opinionsModalOverlay");
   const closeBtn = document.getElementById("closeOpinionsModalBtn");

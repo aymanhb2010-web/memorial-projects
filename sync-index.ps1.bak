@@ -1,0 +1,87 @@
+﻿$rootDir = "D:\Eng\ok"
+$sourcePath = Join-Path $rootDir "ayman-roan\index.html"
+$marker = "<!-- Chart.js & SheetJS & html2canvas -->"
+$backupLatest = Join-Path $rootDir "_backup_index_latest"
+$batFile = Join-Path $rootDir "update-memorial.bat"
+
+if (-not (Test-Path $sourcePath)) {
+  Write-Error "Source file not found: $sourcePath"
+  exit 1
+}
+
+$sourceContent = Get-Content -Path $sourcePath -Raw -Encoding UTF8
+$markerIndex = $sourceContent.IndexOf($marker)
+
+if ($markerIndex -lt 0) {
+  Write-Error "Marker '$marker' not found in $sourcePath"
+  exit 1
+}
+
+$tailPayload = $sourceContent.Substring($markerIndex)
+
+$targets = Get-ChildItem -Path $rootDir -Directory |
+  Where-Object {
+    $_.Name -notin @("ayman-roan", ".git", ".vscode", "node_modules") -and
+    -not $_.Name.StartsWith("_backup_index_")
+  } |
+  ForEach-Object { Join-Path $_.FullName "index.html" } |
+  Where-Object { Test-Path $_ }
+
+$updatedList = @()
+
+foreach ($target in $targets) {
+  $targetContent = Get-Content -Path $target -Raw -Encoding UTF8
+  $targetMarkerIndex = $targetContent.IndexOf($marker)
+
+  if ($targetMarkerIndex -lt 0) {
+    Write-Warning "Skipped (marker not found): $target"
+    continue
+  }
+
+  $folderName = Split-Path (Split-Path $target -Parent) -Leaf
+  $targetBackupDir = Join-Path $backupLatest $folderName
+  New-Item -ItemType Directory -Path $targetBackupDir -Force | Out-Null
+  Copy-Item -Path $target -Destination (Join-Path $targetBackupDir "index.html") -Force
+
+  $headPart = $targetContent.Substring(0, $targetMarkerIndex)
+  $updatedContent = $headPart + $tailPayload
+
+  [System.IO.File]::WriteAllText($target, $updatedContent, [System.Text.UTF8Encoding]::new($false))
+  $updatedList += [PSCustomObject]@{
+    Folder = $folderName
+    Items  = "index.html"
+  }
+}
+
+Write-Host "`n==========================================" -ForegroundColor Green
+Write-Host "Updated folders & items:" -ForegroundColor Green
+Write-Host "==========================================" -ForegroundColor Green
+
+foreach ($item in $updatedList) {
+  Write-Host ("- {0}  -->  {1}" -f $item.Folder, $item.Items) -ForegroundColor Cyan
+}
+
+Write-Host ("`nTotal updated folders: {0}" -f $updatedList.Count) -ForegroundColor Green
+
+$answer = Read-Host "`nPush changes to Git now? (y to push, Enter to skip)"
+if ($answer.Trim().ToLower() -eq "y") {
+  Push-Location $rootDir
+  try {
+    git reset -q -- "_backup_index_latest" "_backup_index_*" 2>$null
+    if (Test-Path $batFile) {
+      cmd /c "call `"$batFile`""
+    }
+    else {
+      git add -A -- ":!_backup_index_latest" ":!_backup_index_*"
+      git commit -m "Update memorial projects"
+      git push
+    }
+  }
+  finally {
+    Pop-Location
+  }
+}
+else {
+  Write-Host "Local sync complete. Skipped Git push." -ForegroundColor Yellow
+}
+
