@@ -59,6 +59,8 @@
     
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>@keyframes opinionDiagonalSheen{0%{transform:translateX(-160%) skewX(-24deg)}55%,100%{transform:translateX(260%) skewX(-24deg)}}.opinion-gold-sheen::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(252,211,77,.36),transparent);animation:opinionDiagonalSheen 2.8s ease-in-out infinite;pointer-events:none}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 
 <body class="min-h-screen p-4 md:p-8 bg-slate-950 text-slate-100 overflow-x-hidden w-full max-w-[100vw]">
@@ -2403,8 +2405,6 @@ html.perf-lite [style*="animation"] {
     <button type="button" onclick="jumpToAppSection('surahCardsSection', 'khatmahCardsContainer')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 hover:border-emerald-400/40 transition cursor-pointer">📖 بطاقات السور</button>
     <button type="button" onclick="jumpToAppSection('dailyLogSection', 'tableSectionBody')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-sky-500/20 text-sky-300 border border-slate-700 hover:border-sky-400/40 transition cursor-pointer">📋 السجل اليومي</button>
 </div>
-    
-
 </header>
 
         <!-- Mutanafisun Active Glowing Badge / Counter (Dual Real-Time & Salawat) -->
@@ -2424,8 +2424,9 @@ html.perf-lite [style*="animation"] {
         </div>
     </div>
 
-    <div id="onlineCountersContent" class="flex flex-wrap items-center justify-center gap-3.5 w-full lg:w-auto transition-all duration-300">
-        <!-- مستطيل إجمالي المتنافسين ببرواز طيفي متحرك هادئ -->
+    <button type="button" id="openOpinionsModalBtn" onclick="window.openOpinionsModal && window.openOpinionsModal()" class="opinion-gold-sheen relative mx-auto inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-xl border border-amber-300/40 bg-slate-950/95 px-5 py-3 text-sm md:text-base font-extrabold text-amber-300 shadow-lg transition hover:border-amber-300/75 hover:bg-slate-900"><span class="h-2.5 w-2.5 rounded-full bg-amber-300"></span><span>آراء الْمُتَنَافِسِينَ</span></button>
+  <div id="onlineCountersContent" class="flex flex-wrap items-center justify-center gap-3.5 w-full lg:w-auto transition-all duration-300">
+<!-- مستطيل إجمالي المتنافسين ببرواز طيفي متحرك هادئ -->
         <div class="spectrum-glow-box">
             <div class="spectrum-glow-inner flex items-center gap-2.5 bg-slate-950/95 px-4 py-2.5">
                 <span class="text-xs text-cyan-400 font-semibold">👥 إجمالي المتنافسين:</span>
@@ -9812,5 +9813,185 @@ document.addEventListener('click', (e) => {
 })();
 </script>
 
+
+
+<!-- OPINIONS_MODAL_SYSTEM_START -->
+<div id="opinionsModalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" dir="rtl">
+  <div class="w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-900/95 text-slate-100 shadow-2xl overflow-hidden">
+    <div class="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-4">
+      <div class="leading-snug space-y-0.5">
+        <p class="text-xs sm:text-sm font-bold text-amber-300">﴿قَوْلٌ مَّعْرُوفٌ وَمَغْفِرَةٌ خَيْرٌ مِّن صَدَقَةٍ يَتْبَعُهَا أَذًى ۗ وَاللَّهُ غَنِيٌّ حَلِيمٌ﴾</p>
+        <p class="text-[11px] font-semibold text-emerald-400">سورة البقرة - آية 263</p>
+      </div>
+      <div class="flex items-center gap-2">
+<button type="button" id="closeOpinionsModalBtn" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-slate-300 hover:bg-slate-800 transition cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <div class="max-h-[75vh] overflow-y-auto p-5 space-y-5">
+      <form id="modalOpinionForm" class="space-y-3 rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+        <div id="modalFormRow" class="flex flex-col sm:flex-row gap-3">
+          <input id="modalMessageInput" type="text" maxlength="300" required placeholder="اكتب دعاءً أو كلمة طيبة (10 إلى 300 حرف)..." class="flex-1 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none" />
+          <button id="modalSubmitOpinionBtn" type="submit" class="shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 transition cursor-pointer">نشر</button>
+        </div>
+        <div id="modalOpinionFeedback" class="hidden rounded-lg px-3 py-2 text-xs"></div>
+      </form>
+
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span>أحدث المشاركات</span>
+        <span id="modalOpinionsCount"></span>
+      </div>
+      <div id="modalOpinionsList" class="space-y-3"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const SB_URL = "https://vwostqcwpffpfmummagy.supabase.co";
+  const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ3b3N0cWN3cGZmcGZtdW1tYWd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyOTQwODQsImV4cCI6MjExMDg3MDA4NH0.8CA22mnPDqpK5piJCLYSFAGzdW5F6-yEWIOn9wJuaIA";
+  let sb = null;
+  try {
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      sb = window.__opinionsSb || window.supabase.createClient(SB_URL, SB_KEY);
+      window.__opinionsSb = sb;
+    }
+  } catch (e) {}
+
+  const overlay = document.getElementById("opinionsModalOverlay");
+  const closeBtn = document.getElementById("closeOpinionsModalBtn");
+  const form = document.getElementById("modalOpinionForm");
+  const msgEl = document.getElementById("modalMessageInput");
+  const submitEl = document.getElementById("modalSubmitOpinionBtn");
+  const feedbackEl = document.getElementById("modalOpinionFeedback");
+  const listEl = document.getElementById("modalOpinionsList");
+  const countEl = document.getElementById("modalOpinionsCount");
+
+  function getPageName() {
+    const inputs = Array.from(document.querySelectorAll("input"));
+    for (const inp of inputs) {
+      if (inp.closest && inp.closest("#opinionsModalOverlay")) continue;
+      const meta = `${inp.id || ""} ${inp.name || ""} ${inp.getAttribute("placeholder") || ""}`;
+      if (/reader|name|اسم/i.test(meta)) {
+        const v = (inp.value || "").trim();
+        if (v && v.length <= 40 && !/اكتب اسمك/i.test(v)) return v;
+      }
+    }
+    const els = Array.from(document.querySelectorAll("header *, nav *, [id*=reader i], [id*=name i], [class*=reader i], [class*=name i]"));
+    for (const el of els) {
+      if (el.closest && el.closest("#opinionsModalOverlay")) continue;
+      if (el.children && el.children.length > 0) continue;
+      const txt = (el.textContent || "").trim();
+      const m = txt.match(/القارئ\s*[:：]\s*(.+)/);
+      if (m && m[1]) {
+        const clean = m[1].trim();
+        if (clean && clean.length <= 40 && !/اكتب اسمك/i.test(clean) && !/^\d+$/.test(clean)) {
+          return clean;
+        }
+      }
+    }
+    return "";
+  }
+
+  function setFeedback(text, isErr = true) {
+    feedbackEl.classList.remove("hidden", "bg-rose-500/15", "text-rose-300", "bg-emerald-500/15", "text-emerald-300");
+    feedbackEl.classList.add(isErr ? "bg-rose-500/15" : "bg-emerald-500/15", isErr ? "text-rose-300" : "text-emerald-300");
+    feedbackEl.textContent = text;
+  }
+
+  function checkText(name, raw) {
+    const n = (name || "").trim();
+    const t = (raw || "").trim();
+    if (!n) return "يرجى كتابة اسمك للمشاركة.";
+    if (t.length < 10) return "يرجى كتابة مشاركة لا تقل عن 10 أحرف.";
+    if (t.length > 300) return "الحد الأقصى 300 حرف.";
+    const norm = `${n} ${t}`.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    if (/(https?:\/\/|www\.|t\.me|wa\.me|snapchat|instagram|tiktok|youtube|@[\w._-]+|\b[\w-]+\.(com|net|org|me|xyz|app|site|online|sa|ly)\b|واتس|واتساب|تواصل|جوال|سناب|انستا|تليجرام)/i.test(norm)) {
+      return "يُمنع إدراج الروابط أو أرقام التواصل أو حسابات التواصل.";
+    }
+    if (/(?:\+?\d[\s\-._()/]*){7,}/.test(norm)) {
+      return "يُمنع كتابة أرقام الجوالات.";
+    }
+    return null;
+  }
+
+  async function renderList() {
+    if (!sb) {
+      listEl.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-400">تعذر تهيئة الاتصال بقاعدة البيانات.</div>';
+      return;
+    }
+    listEl.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-400 animate-pulse">جاري تحميل المشاركات...</div>';
+    const { data, error } = await sb.from("opinions").select("*").order("created_at", { ascending: false }).limit(50);
+    if (error) {
+      listEl.innerHTML = `<div class="rounded-xl border border-rose-800/60 bg-rose-950/40 p-3 text-xs text-rose-200">${error.message || "تعذر التحميل"}</div>`;
+      return;
+    }
+    const rows = (Array.isArray(data) ? data : []).filter(x => x.is_hidden !== true);
+    countEl.textContent = `${rows.length} مشاركة`;
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-5 text-center text-xs text-slate-400">لا توجد مشاركات بعد.</div>';
+      return;
+    }
+    listEl.innerHTML = "";
+    rows.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "rounded-2xl border border-slate-700/80 p-4 space-y-2.5 shadow-sm transition"; card.style.background = "linear-gradient(135deg, rgba(30,41,59,0.88), rgba(15,23,42,0.95), rgba(16,185,129,0.08))"; const head = document.createElement("div");
+      head.className = "flex items-center justify-between text-xs";
+      const who = document.createElement("span");
+      who.className = "font-bold text-emerald-300";
+      who.textContent = item.author_name || "مشارك";
+      const body = document.createElement("p");
+      body.className = "text-xs sm:text-sm text-slate-100 whitespace-pre-line leading-relaxed";
+      body.textContent = item.message;
+      const rep = document.createElement("button"); rep.type = "button"; rep.className = "text-[11px] text-slate-400 hover:text-amber-300 cursor-pointer"; rep.textContent = "إبلاغ"; rep.onclick = async () => { rep.disabled = true; rep.textContent = "تم التنبيه"; await sb.rpc("report_opinion", { row_id: item.id }); }; head.append(who, rep);
+      card.append(head, body);
+      listEl.appendChild(card);
+    });
+  }
+
+  window.openOpinionsModal = function() {
+    overlay.classList.remove("hidden");
+    overlay.classList.add("flex");
+    renderList();
+  };
+
+  function closeModal() {
+    overlay.classList.add("hidden");
+    overlay.classList.remove("flex");
+  }
+
+  closeBtn.addEventListener("click", closeModal);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!sb) return;
+    let resolvedName = getPageName();
+    if (!resolvedName) {
+      const entered = window.prompt("اكتب اسمك للمشاركة:");
+      if (entered === null) {
+        setFeedback("تم إلغاء النشر لأن الاسم مطلوب.", true);
+        return;
+      }
+      resolvedName = entered.trim();
+    }
+    const err = checkText(resolvedName, msgEl.value);
+    if (err) { setFeedback(err, true); return; }
+    submitEl.disabled = true;
+    const { error } = await sb.from("opinions").insert([{
+      author_name: resolvedName,
+      category: "dua",
+      message: msgEl.value.trim(),
+      project_slug: "mutanafisoon"
+    }]);
+    submitEl.disabled = false;
+    if (error) { setFeedback(error.message || "تعذر النشر", true); return; }
+    msgEl.value = "";
+    setFeedback("تم نشر مشاركتك بنجاح.", false);
+    renderList();
+  });
+})();
+</script>
+<!-- OPINIONS_MODAL_SYSTEM_END -->
 </body>
 </html>
