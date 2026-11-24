@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="dark overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
@@ -1040,7 +1040,7 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
 .animate-marquee {
     display: inline-block;
     white-space: nowrap;
-    animation: marqueeArabic 25s linear infinite; /* جعلنا المدة 25 ثانية لتكون السرعة بطيئة ومريحة جداً */
+    animation: marqueeArabic 40s linear infinite; /* جعلنا المدة 25 ثانية لتكون السرعة بطيئة ومريحة جداً */
     direction: rtl;
 }
 .marquee-container:hover .animate-marquee {
@@ -1817,6 +1817,21 @@ body.theme-sepia .spectrum-card-wrap:has(#chartTitlePrayer) button {
     background-color: rgba(255, 255, 255, 0.85) !important;
 }
 
+@keyframes logoGoldShinePulse {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+.glowing-logo-wrapper .app-icon-img-box::after {
+  animation: logoGoldShinePulse 2.8s ease-in-out infinite !important;
+}
+
 /* إيقاف جميع الحركات والانتقالات في وضع perf-lite على جميع الثيمات */
 html.perf-lite *,
 html.perf-lite *::before,
@@ -1828,12 +1843,109 @@ html.perf-lite *::after {
   transition-duration: 0s !important;
 }
 
-/* إبقاء حركة بانر الحديث (.animate-marquee) شغالة في كل الثيمات حتى مع perf-lite */
+/* استثناء بانر الحديث وإبقاء حركته شغالة في كل الثيمات */
 html.perf-lite .animate-marquee,
 html.perf-lite .animate-marquee *,
 html.perf-lite .animate-marquee *::before,
 html.perf-lite .animate-marquee *::after {
   animation-name: marqueeArabic !important;
+  animation-duration: 28s !important;
+  animation-timing-function: linear !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+
+/* إبقاء الشعار وإطاره وتوهجه واللمعة الذهبية شغالة تلقائياً بدون ماوس في كل الأوضاع والثيمات */
+html.perf-lite .glowing-logo-wrapper {
+  animation-name: glowBorderHeader !important;
+  animation-duration: 4s !important;
+  animation-timing-function: ease !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+
+html.perf-lite .app-icon-glow::before {
+  animation-name: app-icon-blur-anim !important;
+  animation-duration: 3s !important;
+  animation-timing-function: ease-in-out !important;
+  animation-direction: alternate !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+
+html.perf-lite .glowing-logo-wrapper .app-icon-img-box::after {
+  animation-name: logoGoldShinePulse !important;
+  animation-duration: 2.8s !important;
+  animation-timing-function: ease-in-out !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+
+html.perf-lite .glowing-logo-wrapper *,
+html.perf-lite .glowing-logo-wrapper *::after,
+html.perf-lite .app-icon-glow,
+html.perf-lite .app-icon-glow *,
+html.perf-lite .app-icon-glow *::after,
+html.perf-lite .app-icon-img-box,
+html.perf-lite .app-icon-img-box *,
+html.perf-lite .app-icon-img-box *::before,
+html.perf-lite .app-icon-img-box *::after {
+  animation-play-state: running !important;
+}
+
+/* تشغيل النجوم والشهب في وضع perf-lite على الوضع الداكن فقط */
+html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg::before {
+  animation-name: starsFloatSlow !important;
+  animation-duration: 22s !important;
+  animation-timing-function: ease-in-out !important;
+  animation-direction: alternate !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+
+html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg::after {
+  animation-name: starsFloatTwinkle !important;
+  animation-duration: 14s !important;
+  animation-timing-function: ease-in-out !important;
+  animation-direction: alternate !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+
+html.perf-lite:not(.theme-light):not(.theme-sepia) .shooting-star.star-1 {
+  animation-name: meteorFallToBottomLeft1 !important;
+  animation-duration: 6.5s !important;
+  animation-timing-function: ease-in !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+
+html.perf-lite:not(.theme-light):not(.theme-sepia) .shooting-star.star-2 {
+  animation-name: meteorFallToBottomLeft2 !important;
+  animation-duration: 9s !important;
+  animation-timing-function: ease-in !important;
+  animation-delay: 2.8s !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+
+html.perf-lite:not(.theme-light):not(.theme-sepia) .shooting-star.star-3 {
+  animation-name: meteorFallToBottomRight !important;
+  animation-duration: 11s !important;
+  animation-timing-function: ease-in !important;
+  animation-delay: 5.2s !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+
+html.perf-lite:not(.theme-light):not(.theme-sepia) .shooting-star,
+html.perf-lite:not(.theme-light):not(.theme-sepia) .shooting-star::before,
+html.perf-lite:not(.theme-light):not(.theme-sepia) .shooting-star::after,
+html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg,
+html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *,
+html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::before,
+html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
   animation-play-state: running !important;
 }
 
@@ -2329,6 +2441,12 @@ html.perf-lite .animate-marquee *::after {
     }
 }
 
+/* لون مميز للراوي داخل البانر فقط دون التأثير على الثيمات الأخرى */
+.marquee-container .hadith-narrator {
+  color: #fde68a; /* ذهبي فاتح دافئ واضح على الخلفية الداكنة */
+  opacity: 0.92;
+}
+
     </style>
 
     <div class="max-w-7xl mx-auto space-y-8">
@@ -2562,17 +2680,17 @@ html.perf-lite .animate-marquee *::after {
 </div>
         
 <!-- الشريط المتحرك لفضل الصلاة على النبي ﷺ (بطيء ومن اليمين لليسار) -->
-        <div class="marquee-container w-full bg-slate-900/90 border border-emerald-500/40 rounded-xl py-2 px-3 overflow-hidden shadow-md flex items-center relative mt-3">
-            <div class="flex items-center gap-2 shrink-0 z-10 bg-slate-900 ps-1 pe-3 text-emerald-400 font-bold text-xs border-s border-emerald-500/30">
-                <span>✨ فضل الصلاة على النبي:</span>
-            </div>
-            <div class="overflow-hidden whitespace-nowrap w-full relative py-0.5">
-                <div class="animate-marquee text-xs text-emerald-300 font-semibold cursor-default leading-snug">
-                    <div>قلت: يا رسول الله إني أكثر الصلاة عليك، فكم أجعل لك من صلاتي؟ فقال: «ما شئت»، قلت: الربع؟ قال: «ما شئت، فإن زدت فهو خير لك»، قلت: النصف؟ قال: «ما شئت، فإن زدت فهو خير لك»، قلت: فالثلثين؟ قال: «ما شئت، فإن زدت فهو خير لك»، قلت: أجعل لك صلاتي كلها؟ قال: <span class="text-white font-bold">«إِذاً تُكْفَى هَمَّكَ، وَيُغْفَرُ لَكَ ذَنْبُكَ»</span></div>
-                    <div class="text-[11px] text-emerald-400/90 font-normal mt-0.5">عن أُبَيِّ بن كعب رضي الله عنه — رواه الترمذي</div>
-                </div>
-            </div>
+<div class="marquee-container w-full bg-slate-900/90 border border-emerald-500/40 rounded-xl py-2 px-3 overflow-hidden shadow-md flex items-center relative mt-3">
+    <div class="flex items-center gap-2 shrink-0 z-10 bg-slate-900 ps-1 pe-3 text-emerald-400 font-bold text-xs border-s border-emerald-500/30">
+        <span>✨ فضل الصلاة على النبي:</span>
+    </div>
+    <div class="overflow-hidden whitespace-nowrap w-full relative flex items-center py-1">
+        <div class="animate-marquee inline-flex items-center gap-2 text-xs text-emerald-300 font-semibold cursor-default leading-[1.75]">
+            <span>قلت: يا رسول الله إني أكثر الصلاة عليك، فكم أجعل لك من صلاتي؟ فقال: «ما شئت»، قلت: الربع؟ قال: «ما شئت، فإن زدت فهو خير لك»، قلت: النصف؟ قال: «ما شئت، فإن زدت فهو خير لك»، قلت: فالثلثين؟ قال: «ما شئت، فإن زدت فهو خير لك»، قلت: أجعل لك صلاتي كلها؟ قال: <span class="text-white font-bold">«إِذاً تُكْفَى هَمَّكَ، وَيُغْفَرُ لَكَ ذَنْبُكَ»</span></span>
+            <span class="hadith-narrator text-[11px] font-normal shrink-0">عن أُبَيِّ بن كعب رضي الله عنه — رواه الترمذي</span>
         </div>
+    </div>
+</div>
         <!-- Multi-Track Khatmah Dashboard -->
 <div id="khatmatSection" class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl scroll-mt-24 space-y-6 transition-colors duration-300">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-slate-800">
@@ -9558,16 +9676,11 @@ document.addEventListener('click', (e) => {
     function detectLowPowerDevice() {
         return false;
     }
-        if (isSmallScreen && cores <= 4 && memory <= 3) {
-            return true;
-        }
-        return false;
-    }
 
     function resolveEffectiveMode(mode) {
-        if (mode === "full" || mode === "lite") return mode;
+  if (mode === "full" || mode === "lite") return mode;
   return "full";
-    }
+}
 
     function applyPerfMode(mode, save = true) {
         const selectedMode = VALID_MODES.includes(mode) ? mode : "auto";
@@ -9992,3 +10105,4 @@ document.addEventListener('click', (e) => {
 <!-- OPINIONS_MODAL_SYSTEM_END -->
 </body>
 </html>
+
