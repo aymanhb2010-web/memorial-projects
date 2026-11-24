@@ -52,14 +52,56 @@
         }
     </script>
     <!-- Chart.js & SheetJS & html2canvas -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+
+    <!-- App Icon / Favicon -->
+    <link rel="icon" type="image/png" href="preview.png">
+    <link rel="apple-touch-icon" href="preview.png">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { 
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            50: 'rgb(var(--slate-50) / <alpha-value>)',
+                            100: 'rgb(var(--slate-100) / <alpha-value>)',
+                            200: 'rgb(var(--slate-200) / <alpha-value>)',
+                            300: 'rgb(var(--slate-300) / <alpha-value>)',
+                            400: 'rgb(var(--slate-400) / <alpha-value>)',
+                            500: 'rgb(var(--slate-500) / <alpha-value>)',
+                            600: 'rgb(var(--slate-600) / <alpha-value>)',
+                            700: 'rgb(var(--slate-700) / <alpha-value>)',
+                            800: 'rgb(var(--slate-800) / <alpha-value>)',
+                            900: 'rgb(var(--slate-900) / <alpha-value>)',
+                            950: 'rgb(var(--slate-950) / <alpha-value>)',
+                        },
+                        emerald: {
+                            300: 'rgb(var(--em-300) / <alpha-value>)',
+                            400: 'rgb(var(--em-400) / <alpha-value>)',
+                            500: 'rgb(var(--em-500) / <alpha-value>)',
+                            600: 'rgb(var(--em-600) / <alpha-value>)',
+                            800: 'rgb(var(--em-800) / <alpha-value>)',
+                            900: 'rgb(var(--em-900) / <alpha-value>)',
+                            950: 'rgb(var(--em-950) / <alpha-value>)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
     <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-<style>@keyframes opinionDiagonalSheen{0%{transform:translateX(-160%) skewX(-24deg)}55%,100%{transform:translateX(260%) skewX(-24deg)}}.opinion-gold-sheen::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(252,211,77,.36),transparent);animation:opinionDiagonalSheen 2.8s ease-in-out infinite;pointer-events:none}</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>@keyframes opinionDiagonalSheen{0%{transform:translateX(-160%) skewX(-24deg)}55%,100%{transform:translateX(260%) skewX(-24deg)}}.opinion-gold-sheen::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(252,211,77,.36),transparent);animation:opinionDiagonalSheen 2.8s ease-in-out infinite;pointer-events:none}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
 </head>
 
 <body class="min-h-screen p-4 md:p-8 bg-slate-950 text-slate-100 overflow-x-hidden w-full max-w-[100vw]">
@@ -2402,15 +2444,16 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
 
 /* ===== راحة التمرير في الجوال: إيقاف اللمعات المتحركة الكثيرة أثناء التمرير ===== */
 /* ===== تنظيف وتخفيف الجوال: إبقاء اللمعة على العناصر الأساسية فقط ===== */
+/* ===== تنظيف وتخفيف الجوال: إبقاء اللمعة على العناصر الأساسية فقط وتخفيف blur ===== */
 @media (max-width: 768px) {
-    /* إلغاء اللمعة المتحركة على الشارات الصغيرة الكثيرة لتخفيف الضغط عن الجوال */
+    /* 1. إلغاء اللمعة المتحركة على الشارات الصغيرة الكثيرة لتخفيف الضغط عن الجوال */
     .achievement-pill-shine::after {
         display: none !important;
         animation: none !important;
         will-change: auto !important;
     }
 
-    /* لمعة خفيفة وهادئة على الشارات والأزرار الأساسية فقط */
+    /* 2. لمعة خفيفة وهادئة على الشارات والأزرار الأساسية فقط */
     #murWerdKhatmatBadge,
     #hifzKhatmatBadge,
     #totalKhatmatBadge,
@@ -2438,6 +2481,56 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
         opacity: 0.25 !important;
         animation: badgeLightSweep 7s ease-in-out infinite !important;
         will-change: auto !important;
+    }
+
+    /* 3. إخفاء الطبقات الضبابية الخلفية الكبيرة لتقليل ضغط GPU أثناء التمرير */
+    .spectrum-glow-box::before,
+    .ext-flow-wrap::before,
+    .surah-ext-box::before,
+    .app-icon-glow::before {
+        filter: none !important;
+        opacity: 0 !important;
+        animation: none !important;
+    }
+
+    /* 4. تهدئة سرعة دوران الإطارات الزخرفية الكبيرة وإزالة الظلال الثقيلة على الجوال */
+    .spectrum-glow-box,
+    .spectrum-card-wrap,
+    .surah-rainbow-wrap,
+    .mono-flow-emerald,
+    .mono-flow-cyan,
+    .mono-flow-red,
+    .mono-flow-amber,
+    .ext-flow-emerald,
+    .ext-flow-cyan,
+    .ext-flow-red,
+    .ext-flow-amber,
+    .ext-flow-rainbow,
+    .ext-flow-reading,
+    .rainbow-pill-wrap {
+        animation-duration: 14s !important;
+        box-shadow: none !important;
+    }
+
+    /* 5. تخفيف حجز الذاكرة ونبض الأزرار الصغيرة */
+    .surah-ext-box,
+    .surah-ext-plain,
+    .surah-rainbow-wrap,
+    .smart-close-pulse,
+    .btn-review-now-pulse,
+    button[onclick*="openExpandedChartModal"] span {
+        will-change: auto !important;
+    }
+
+    .smart-close-pulse,
+    .btn-review-now-pulse {
+        animation-duration: 4s !important;
+    }
+
+    /* 6. إزالة backdrop-blur الثقيل عن زر العودة للأعلى في الجوال */
+    #backToTopBtn {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
     }
 }
 
@@ -5711,7 +5804,16 @@ window.setSalawatChartRange = function setSalawatChartRange(range) {
     }
 };
 
-function renderCharts() {
+function renderCharts(...args) {
+  if (typeof Chart === "undefined") {
+    window.addEventListener("load", () => {
+      try { if (typeof Chart !== "undefined") renderCharts(...args); } catch (_) {}
+    }, { once: true });
+    return;
+  }
+  return __renderChartsImpl.apply(this, args);
+}
+function __renderChartsImpl() {
     const htmlEl = document.documentElement;
     const bodyEl = document.body;
     const isSepiaOrLight =
@@ -7190,6 +7292,7 @@ document.addEventListener('keydown', function(e) {
 
 (function syncChartsWithTheme() {
     function refreshChartsSafely() {
+    if (typeof Chart === "undefined") return;
         if (typeof renderCharts === 'function') {
             renderCharts();
             if (typeof window.refreshExpandedChartModalIfOpen === 'function') {
@@ -9917,9 +10020,7 @@ document.addEventListener('click', (e) => {
     }
 
     // إظهار الإشعار بعد تحميل الصفحة بقليل لعدم مزاحمة البداية
-    window.addEventListener("DOMContentLoaded", () => {
-        setTimeout(showReleaseToastIfNew, 500);
-    });
+  // إيقاف الظهور التلقائي للتوست عند التحميل لتحسين LCP على الجوال
 })();
 </script>
 
