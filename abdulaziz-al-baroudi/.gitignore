@@ -1,0 +1,18 @@
+﻿# Local scripts
+*.bat
+*.ps1
+*.cmd
+
+# OS & environment files
+desktop.ini
+Thumbs.db
+.DS_Store
+.env
+.env.*
+
+# Dev & temp files
+node_modules/
+.vscode/
+.idea/
+*.log
+*.tmp
