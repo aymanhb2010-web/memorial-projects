@@ -20,8 +20,8 @@
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
 
     <!-- App Icon / Favicon -->
-    <link rel="icon" type="image/png" href="preview.png">
-    <link rel="apple-touch-icon" href="preview.png">
+    <link rel="icon" type="image/png" href="./preview.png">
+    <link rel="apple-touch-icon" href="./preview.png">
     <link rel="manifest" href="manifest.json">
 
     <!-- Tailwind CSS -->
@@ -116,6 +116,7 @@
             خفيف
         </button>
     </div>
+
 
 </div>
 
@@ -760,6 +761,7 @@ mask-composite: exclude;
     box-shadow: 0 0 22px rgba(16, 185, 129, 0.35), 0 0 28px rgba(168, 85, 247, 0.25);
 }
 
+
 .spectrum-card-inner {
     position: relative;
     z-index: 1;
@@ -1081,7 +1083,7 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
     padding: 2px;
     background: linear-gradient(45deg, #f59e0b, #10b981, #38bdf8, #f59e0b);
     background-size: 300% 300%;
-    animation: glowBorderHeader 4s ease infinite;
+    animation: none;
     box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
 }
 
@@ -1822,19 +1824,8 @@ body.theme-sepia .spectrum-card-wrap:has(#chartTitlePrayer) button {
     background-color: rgba(255, 255, 255, 0.85) !important;
 }
 
-@keyframes logoGoldShinePulse {
-  0%, 100% {
-    opacity: 0.15;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scale(1.12);
-  }
-}
-
 .glowing-logo-wrapper .app-icon-img-box::after {
-  animation: logoGoldShinePulse 2.8s ease-in-out infinite !important;
+  animation: none !important;
 }
 
 /* إيقاف جميع الحركات والانتقالات في وضع perf-lite على جميع الثيمات */
@@ -1862,7 +1853,7 @@ html.perf-lite .animate-marquee *::after {
 
 /* إبقاء الشعار وإطاره وتوهجه واللمعة الذهبية شغالة تلقائياً بدون ماوس في كل الأوضاع والثيمات */
 html.perf-lite .glowing-logo-wrapper {
-  animation-name: glowBorderHeader !important;
+  animation-name: none !important;
   animation-duration: 4s !important;
   animation-timing-function: ease !important;
   animation-iteration-count: infinite !important;
@@ -1879,7 +1870,7 @@ html.perf-lite .app-icon-glow::before {
 }
 
 html.perf-lite .glowing-logo-wrapper .app-icon-img-box::after {
-  animation-name: logoGoldShinePulse !important;
+  animation-name: none !important;
   animation-duration: 2.8s !important;
   animation-timing-function: ease-in-out !important;
   animation-iteration-count: infinite !important;
@@ -1957,7 +1948,8 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
 /* ===== ضبط هيدر بطاقات الشارتات في الجوال لمنع خروج الأزرار ===== */
 @media (max-width: 640px) {
     .spectrum-card-wrap,
-    .spectrum-card-inner {
+    
+.spectrum-card-inner {
         max-width: 100% !important;
         overflow: hidden !important;
     }
@@ -2447,51 +2439,57 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
     }
 
     /* 3. إخفاء الطبقات الضبابية الخلفية الكبيرة لتقليل ضغط GPU أثناء التمرير */
-    .spectrum-glow-box::before,
-    .ext-flow-wrap::before,
-    .surah-ext-box::before,
-    .app-icon-glow::before {
+    html.perf-lite .spectrum-glow-box::before,
+    html.perf-lite .ext-flow-wrap::before,
+    html.perf-lite .surah-ext-box::before {
         filter: none !important;
         opacity: 0 !important;
         animation: none !important;
     }
 
+    .app-icon-glow::before {
+        filter: blur(10px) !important;
+        opacity: 0.95 !important;
+        z-index: 0 !important;
+        animation: app-icon-blur-anim 3s ease-in-out alternate infinite !important;
+    }
+
     /* 4. تهدئة سرعة دوران الإطارات الزخرفية الكبيرة وإزالة الظلال الثقيلة على الجوال */
-    .spectrum-glow-box,
-    .spectrum-card-wrap,
-    .surah-rainbow-wrap,
-    .mono-flow-emerald,
-    .mono-flow-cyan,
-    .mono-flow-red,
-    .mono-flow-amber,
-    .ext-flow-emerald,
-    .ext-flow-cyan,
-    .ext-flow-red,
-    .ext-flow-amber,
-    .ext-flow-rainbow,
-    .ext-flow-reading,
-    .rainbow-pill-wrap {
+    html.perf-lite .spectrum-glow-box,
+    html.perf-lite .spectrum-card-wrap,
+    html.perf-lite .surah-rainbow-wrap,
+    html.perf-lite .mono-flow-emerald,
+    html.perf-lite .mono-flow-cyan,
+    html.perf-lite .mono-flow-red,
+    html.perf-lite .mono-flow-amber,
+    html.perf-lite .ext-flow-emerald,
+    html.perf-lite .ext-flow-cyan,
+    html.perf-lite .ext-flow-red,
+    html.perf-lite .ext-flow-amber,
+    html.perf-lite .ext-flow-rainbow,
+    html.perf-lite .ext-flow-reading,
+    html.perf-lite .rainbow-pill-wrap {
         animation-duration: 14s !important;
         box-shadow: none !important;
     }
 
     /* 5. تخفيف حجز الذاكرة ونبض الأزرار الصغيرة */
-    .surah-ext-box,
-    .surah-ext-plain,
-    .surah-rainbow-wrap,
-    .smart-close-pulse,
-    .btn-review-now-pulse,
-    button[onclick*="openExpandedChartModal"] span {
+    html.perf-lite .surah-ext-box,
+    html.perf-lite .surah-ext-plain,
+    html.perf-lite .surah-rainbow-wrap,
+    html.perf-lite .smart-close-pulse,
+    html.perf-lite .btn-review-now-pulse,
+    html.perf-lite button[onclick*="openExpandedChartModal"] span {
         will-change: auto !important;
     }
 
-    .smart-close-pulse,
-    .btn-review-now-pulse {
+    html.perf-lite .smart-close-pulse,
+    html.perf-lite .btn-review-now-pulse {
         animation-duration: 4s !important;
     }
 
     /* 6. إزالة backdrop-blur الثقيل عن زر العودة للأعلى في الجوال */
-    #backToTopBtn {
+    html.perf-lite #backToTopBtn {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
     }
@@ -2517,7 +2515,7 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
         <div class="flex items-center gap-3 w-full lg:w-auto justify-start">
             <div class="glowing-logo-wrapper app-icon-glow flex-shrink-0">
                 <div class="app-icon-img-box">
-                    <img src="preview.png" alt="Logo AS" class="w-24 h-24 rounded-xl object-cover block">
+                    <img src="./preview.png" alt="Logo AS" class="w-24 h-24 rounded-xl object-cover block">
                 </div>
             </div>
             <div>
@@ -3152,7 +3150,7 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
     <div class="text-center sm:text-right flex flex-col sm:flex-row items-center gap-3 flex-shrink-0 max-w-full">
         <div class="glowing-logo-wrapper app-icon-glow flex-shrink-0">
             <div class="app-icon-img-box">
-                <img src="preview.png" alt="Logo AS" class="w-16 h-16 lg:w-20 lg:h-20 rounded-2xl object-cover block">
+                <img src="./preview.png" alt="Logo AS" class="w-16 h-16 lg:w-20 lg:h-20 rounded-2xl object-cover block">
             </div>
         </div>
         <div class="space-y-1">
@@ -8593,7 +8591,7 @@ ${window.location.href}`;
         <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
             <div style="display: flex; align-items: center; gap: 12px; text-align: right;">
                 <div style="width: 40px; height: 40px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(16,185,129,0.5); flex-shrink: 0; box-shadow: 0 0 10px rgba(16,185,129,0.25);">
-                    <img src="preview.png" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img src="./preview.png" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
                 <div>
                     <p style="font-size: 13px; font-weight: 800; color: #10b981; margin: 0; line-height: 1.3;">مُتَنَافِسُونَ • خدمة القرآن الكريم © 2026</p>
@@ -8641,7 +8639,7 @@ ${window.location.href}`;
         <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
             <div style="display: flex; align-items: center; gap: 12px; text-align: right;">
                 <div style="width: 40px; height: 40px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(16,185,129,0.5); flex-shrink: 0; box-shadow: 0 0 10px rgba(16,185,129,0.25);">
-                    <img src="preview.png" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img src="./preview.png" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
                 <div style="display: flex; flex-direction: column;">
     <p style="font-size: 13px; font-weight: 800; color: #10b981; margin: 0; line-height: 1.3;">2026 © مُتَنَافِسُونَ • خدمة القرآن الكريم</p>
@@ -8676,7 +8674,7 @@ ${window.location.href}`;
         <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
             <div style="display: flex; align-items: center; gap: 12px; text-align: right;">
                 <div style="width: 40px; height: 40px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(16,185,129,0.5); flex-shrink: 0;">
-                    <img src="preview.png" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img src="./preview.png" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
                 <div>
                     <p style="font-size: 13px; font-weight: 800; color: #10b981; margin: 0;">مُتَنَافِسُونَ • خدمة القرآن الكريم © 2026</p>
@@ -10257,6 +10255,14 @@ document.addEventListener('click', (e) => {
 <!-- OPINIONS_MODAL_SYSTEM_END -->
 </body>
 </html>
+
+
+
+
+
+
+
+
 
 
 

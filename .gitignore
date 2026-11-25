@@ -19,3 +19,5 @@ node_modules/
 .idea/
 *.log
 *.tmp
+
+_backup_index_latest/
