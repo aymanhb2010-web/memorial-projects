@@ -1,57 +1,19 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="dark overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مُتَنَافِسُونَ - متابعة القرآن الكريم</title>
+  <meta name="description" content="مُتَنَافِسُونَ — تطبيق لمتابعة حفظ القرآن الكريم والمراجعة والختمات وخريطة السور بواجهة سهلة ومنظمة.">
+  <link rel="canonical" href="https://mohammed-saleh-shalaby.vercel.app/">
 
     <!-- Open Graph / WhatsApp Preview Meta Tags -->
-<meta property="og:title" content="مُتَنَافِسُونَ - صدقة جارية عن: مُحَمَّد صَالِح شَلَبِيّ">
-<meta property="og:description" content="صدقة جارية عن: مُحَمَّد صَالِح شَلَبِيّ - تطبيق متكامل لمتابعة الحفظ والمراجعة.">
-<meta property="og:image" content="https://mohammed-saleh-shalaby.vercel.app/preview.png?v=2">
-<meta property="og:url" content="https://mohammed-saleh-shalaby.vercel.app/">
-<meta property="og:type" content="website">
+    <meta property="og:title" content="مُتَنَافِسُونَ - صدقة جارية عن: مُحَمَّد صَالِح شَلَبِيّ">
+    <meta property="og:description" content="صدقة جارية عن: مُحَمَّد صَالِح شَلَبِيّ - تطبيق متكامل لمتابعة الحفظ والمراجعة باحترافية عالية.">
+    <meta property="og:image" content="https://mohammed-saleh-shalaby.vercel.app/preview.png">
+    <meta property="og:url" content="https://mohammed-saleh-shalaby.vercel.app/">
+    <meta property="og:type" content="website">
 
-    <!-- App Icon / Favicon -->
-    <link rel="icon" type="image/png" href="preview.png">
-    <link rel="apple-touch-icon" href="preview.png">
-    <link rel="manifest" href="manifest.json">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = { 
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        slate: {
-                            50: 'rgb(var(--slate-50) / <alpha-value>)',
-                            100: 'rgb(var(--slate-100) / <alpha-value>)',
-                            200: 'rgb(var(--slate-200) / <alpha-value>)',
-                            300: 'rgb(var(--slate-300) / <alpha-value>)',
-                            400: 'rgb(var(--slate-400) / <alpha-value>)',
-                            500: 'rgb(var(--slate-500) / <alpha-value>)',
-                            600: 'rgb(var(--slate-600) / <alpha-value>)',
-                            700: 'rgb(var(--slate-700) / <alpha-value>)',
-                            800: 'rgb(var(--slate-800) / <alpha-value>)',
-                            900: 'rgb(var(--slate-900) / <alpha-value>)',
-                            950: 'rgb(var(--slate-950) / <alpha-value>)',
-                        },
-                        emerald: {
-                            300: 'rgb(var(--em-300) / <alpha-value>)',
-                            400: 'rgb(var(--em-400) / <alpha-value>)',
-                            500: 'rgb(var(--em-500) / <alpha-value>)',
-                            600: 'rgb(var(--em-600) / <alpha-value>)',
-                            800: 'rgb(var(--em-800) / <alpha-value>)',
-                            900: 'rgb(var(--em-900) / <alpha-value>)',
-                            950: 'rgb(var(--em-950) / <alpha-value>)',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
     <!-- Chart.js & SheetJS & html2canvas -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
@@ -3214,7 +3176,7 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
                 title="عرض سجل التغييرات والإصدارات"
             >
                 <span>الإصدار</span>
-                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.1</span>
+                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.2</span>
                 <span class="text-slate-500">• سجل التغييرات</span>
             </button>
         </div>
@@ -8793,7 +8755,15 @@ ${window.location.href}`;
                             <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-3 h-3 rounded bg-emerald-600 border border-emerald-400 inline-block"></span> مكتملة 100% (<span id="mapCountCompleted">0</span>)</span>
                         </div>
                     </div>
-                    <div id="visualKhatmahGrid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-10 lg:grid-cols-12 gap-2"></div>
+                    <div id="khatmahMapFilterBar" class="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="فلترة سور الخريطة">
+        <button type="button" data-khatmah-filter="all" onclick="setKhatmahMapFilter('all')" class="khatmah-filter-btn px-3 py-1 rounded-lg text-xs font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/50 transition cursor-pointer">الكل (<span id="filterCountAll">114</span>)</button>
+        <button type="button" data-khatmah-filter="completed" onclick="setKhatmahMapFilter('completed')" class="khatmah-filter-btn px-3 py-1 rounded-lg text-xs font-bold border bg-slate-800/80 text-emerald-400 border-slate-700 hover:border-emerald-500/40 transition cursor-pointer">مكتملة (<span id="filterCountCompleted">0</span>)</button>
+        <button type="button" data-khatmah-filter="in_progress" onclick="setKhatmahMapFilter('in_progress')" class="khatmah-filter-btn px-3 py-1 rounded-lg text-xs font-bold border bg-slate-800/80 text-amber-400 border-slate-700 hover:border-amber-500/40 transition cursor-pointer">قيد الإنجاز (<span id="filterCountInProgress">0</span>)</button>
+        <button type="button" data-khatmah-filter="reading_only" onclick="setKhatmahMapFilter('reading_only')" class="khatmah-filter-btn px-3 py-1 rounded-lg text-xs font-bold border bg-slate-800/80 text-sky-400 border-slate-700 hover:border-sky-500/40 transition cursor-pointer">قراءة فقط (<span id="filterCountReadingOnly">0</span>)</button>
+        <button type="button" data-khatmah-filter="overdue" onclick="setKhatmahMapFilter('overdue')" class="khatmah-filter-btn px-3 py-1 rounded-lg text-xs font-bold border bg-slate-800/80 text-red-400 border-slate-700 hover:border-red-500/40 transition cursor-pointer">متأخرة (<span id="filterCountOverdue">0</span>)</button>
+        <button type="button" data-khatmah-filter="unstarted" onclick="setKhatmahMapFilter('unstarted')" class="khatmah-filter-btn px-3 py-1 rounded-lg text-xs font-bold border bg-slate-800/80 text-slate-300 border-slate-700 hover:border-slate-500/40 transition cursor-pointer">غير مبدوءة (<span id="filterCountUnstarted">114</span>)</button>
+      </div>
+      <div id="visualKhatmahGrid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-10 lg:grid-cols-12 gap-2"></div>
                 </section>
 
                 <!-- 2. مُخطِّط الختمة الذكي والورد اليومي -->
@@ -9082,7 +9052,26 @@ ${window.location.href}`;
     }
 
     // 1. خريطة الختمة البصرية (114 سورة)
-    function renderVisualKhatmahMap() {
+    let currentKhatmahMapFilter = 'all';
+
+function updateKhatmahFilterButtonsUI() {
+  const btns = document.querySelectorAll('.khatmah-filter-btn');
+  btns.forEach(btn => {
+    const isActive = btn.getAttribute('data-khatmah-filter') === currentKhatmahMapFilter;
+    btn.classList.toggle('ring-2', isActive);
+    btn.classList.toggle('ring-emerald-400/70', isActive);
+    btn.classList.toggle('bg-emerald-500/20', isActive);
+    btn.classList.toggle('bg-slate-800/80', !isActive);
+  });
+}
+
+function setKhatmahMapFilter(filterKey) {
+  currentKhatmahMapFilter = filterKey || 'all';
+  updateKhatmahFilterButtonsUI();
+  renderVisualKhatmahMap();
+}
+function renderVisualKhatmahMap() {
+  updateKhatmahFilterButtonsUI();
         const grid = document.getElementById('visualKhatmahGrid');
         if (!grid) return;
 
@@ -9186,7 +9175,17 @@ ${window.location.href}`;
                 titlePctText = 'قراءة';
             }
 
-            return `
+            const matchesFilter =
+        currentKhatmahMapFilter === 'all' ||
+        (currentKhatmahMapFilter === 'completed' && isCompleted) ||
+        (currentKhatmahMapFilter === 'in_progress' && isInProgress) ||
+        (currentKhatmahMapFilter === 'reading_only' && isReadingOnly) ||
+        (currentKhatmahMapFilter === 'overdue' && isOverdue) ||
+        (currentKhatmahMapFilter === 'unstarted' && !isCompleted && !isInProgress && !isReadingOnly);
+
+      if (!matchesFilter) return '';
+
+      return `
                 <div class="${wrapClass}">
                     <button onclick="openSurahFromSmartAddons(${surahNum})" class="surah-ext-inner p-2 ${textClass} hover:bg-slate-800/80 border-0 flex flex-col items-center justify-center text-center cursor-pointer transition-colors" title="سورة ${s.name} (${titlePctText})${statusNote} - اضغط للفتح في المصحف">
                         <span class="text-[9px] opacity-60">${surahNum}</span>
@@ -9207,7 +9206,19 @@ ${window.location.href}`;
         if (rEl) rEl.textContent = readingOnlyCount;
         if (oEl) oEl.textContent = overdueCount;
         if (cEl) cEl.textContent = completedCount;
-    }
+      const fAll = document.getElementById('filterCountAll');
+      const fComp = document.getElementById('filterCountCompleted');
+      const fProg = document.getElementById('filterCountInProgress');
+      const fRead = document.getElementById('filterCountReadingOnly');
+      const fOver = document.getElementById('filterCountOverdue');
+      const fUnst = document.getElementById('filterCountUnstarted');
+
+      if (fAll) fAll.textContent = surahsData.length;
+      if (fComp) fComp.textContent = completedCount;
+      if (fProg) fProg.textContent = inProgressCount;
+      if (fRead) fRead.textContent = readingOnlyCount;
+      if (fOver) fOver.textContent = overdueCount;
+      if (fUnst) fUnst.textContent = unstartedCount;    }
 
     // 2. مُخطِّط الختمة الذكي والورد اليومي (يشمل الحفظ والمراجعة والقراءة)
     function saveAndRenderKhatmahPlanner() {
@@ -9770,7 +9781,7 @@ document.addEventListener('click', (e) => {
     }
 })();
 (() => {
-    const APP_VERSION = "v1.5.1";
+    const APP_VERSION = "v1.5.2";
     const STORAGE_KEY = "app_perf_mode";
     const VALID_MODES = ["auto", "full", "lite"];
 
@@ -9904,10 +9915,21 @@ document.addEventListener('click', (e) => {
 <script>
 (() => {
     const SEEN_VERSION_KEY = "app_last_seen_version";
-    const CURRENT_VERSION = window.APP_VERSION || "v1.5.1";
+    const CURRENT_VERSION = window.APP_VERSION || "v1.5.2";
 
     // سجل الإصدارات (أضف الإصدار الأحدث دائماً في الأعلى)
     const RELEASE_NOTES = [
+        {
+          version: "v1.5.2",
+          date: "2026-11-25",
+          title: "فلترة خريطة الختمة بالأرقام الحية وتحديث الكاش",
+          summary: "إضافة شريط فلترة سريع لسور الخريطة البصرية (114 سورة) مع عرض الأرقام الحية لكل حالة وتحديث إصدار كاش التطبيق.",
+          changes: [
+            "• إضافة أزرار فلترة حسب حالة السورة (الكل، مكتملة، قيد الإنجاز، قراءة فقط، متأخرة، غير مبدوءة).",
+            "• ربط كل زر فلترة بعدّاده الحي المطابق لعدادات الحالات أعلى الخريطة وتحديثه تلقائياً.",
+            "• تحديث كاش الخدمة (mutanafisun-pwa-v2) لضمان وصول التحديثات الجديدة بسلاسة."
+          ]
+        },
     {
       version: "v1.5.1",
       date: "2026-11-24",
@@ -10020,6 +10042,11 @@ document.addEventListener('click', (e) => {
         if (toast) toast.classList.remove("hidden");
     }
 
+      if (document.readyState === "complete") {
+        setTimeout(showReleaseToastIfNew, 1200);
+      } else {
+        window.addEventListener("load", () => setTimeout(showReleaseToastIfNew, 1200), { once: true });
+      }
     // إظهار الإشعار بعد تحميل الصفحة بقليل لعدم مزاحمة البداية
   // إيقاف الظهور التلقائي للتوست عند التحميل لتحسين LCP على الجوال
 })();
@@ -10230,4 +10257,11 @@ document.addEventListener('click', (e) => {
 <!-- OPINIONS_MODAL_SYSTEM_END -->
 </body>
 </html>
+
+
+
+
+
+
+
 
