@@ -2521,7 +2521,7 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
             <div>
                 <h1 class="text-2xl font-black text-white flex items-center gap-2">
                     <span id="appTitle" class="text-emerald-400">مُتَنَافِسُونَ</span> 
-                    <span id="appBadge" class="text-xs font-bold text-emerald-400 bg-slate-950 border border-emerald-500/70 px-3 py-1 rounded-xl shadow-[0_0_10px_rgba(16,185,129,0.25)]">القرآن الكريم</span>
+                    <span id="appBadge" class="text-xs font-bold text-emerald-400 bg-slate-950 border border-emerald-500/70 px-3 py-1 rounded-xl shadow-[0_0_10px_rgba(16,185,129,0.25)] whitespace-nowrap shrink-0 w-fit">القرآن الكريم</span>
                 </h1>
                 <p id="appSubtitle" class="text-slate-400 text-xs mt-1.5">متابعة الحفظ والمراجعة باحترافية عالية</p>
             </div>
@@ -2626,13 +2626,13 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
 <!-- 🌟 صندوق إنجازات الْمُتَنَافِسِينَ الجماعية (مصحح لغوياً بدقة تامة) -->
 <div class="max-w-7xl mx-auto w-full bg-slate-950/95 border border-emerald-500/30 rounded-2xl p-4 md:p-5 shadow-2xl my-4 text-center backdrop-blur-md">
     
-    <div class="flex items-center justify-between gap-2 mb-1">
+    <div class="flex items-center justify-between gap-1.5 sm:gap-2 mb-1">
         <button onclick="toggleSectionCollapse('groupAchievementsContent', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار النافذة">➖</button>
-        <div class="flex items-center justify-center gap-2 flex-1">
-            <span class="text-emerald-400 text-base">⚡</span>
-            <h3 class="text-emerald-300 font-black text-base md:text-lg">أخبار الْمُتَنَافِسِينَ • إنجازات جماعية</h3>
+        <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-1 min-w-0">
+            <span class="text-emerald-400 text-sm sm:text-base shrink-0">⚡</span>
+            <h3 class="text-emerald-300 font-black text-[15px] sm:text-base md:text-lg whitespace-nowrap leading-tight">أخبار الْمُتَنَافِسِينَ • إنجازات جماعية</h3>
         </div>
-        <div class="w-8"></div>
+        <div class="w-8 shrink-0"></div>
     </div>
     <p class="text-[11px] text-slate-400 mb-4">حصيلة سباق الخير والذكر لجميع زوار ومُتَنَافِسِي التطبيق لحظةً بلحظة</p>
 
@@ -2754,7 +2754,7 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
             <button onclick="toggleSectionCollapse('tracksGridContent', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار النافذة">➖</button>
             <div>
                 <h3 id="trackTitle" class="font-bold text-white text-base flex items-center gap-2">
-                    <span>🎯</span> مسارات الختمات الثنائية المستقلة (حفظ، ومراجعة وشاملة)
+                    <span>🎯</span> مسارات الختمات الثلاث
                 </h3>
                 <p id="trackSubtitle" class="text-xs text-slate-400 mt-0.5">متابعة دقيقة ومفتوحة بلا حدود لكل مسار قرآني على حدة</p>
             </div>
@@ -2859,8 +2859,8 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div class="flex items-center gap-3">
             <button onclick="toggleSectionCollapse('statsCardsGrid', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار الإحصائيات">➖</button>
-            <h3 class="font-bold text-white text-base flex items-center gap-2">
-                <span>📊</span> ملخص الإحصائيات والحروف والحسنات
+            <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 whitespace-nowrap">
+                <span>📊</span> ملخص الإحصائيات
             </h3>
         </div>
     </div>
@@ -2923,15 +2923,19 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
 </div>
 
         <!-- Khatmah Equivalent Cards -->
-<div id="surahCardsSection" class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-3">
-                    <button onclick="toggleSectionCollapse('khatmahCardsContainer', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار البطاقات">➖</button>
-                    <h3 class="font-bold text-white text-base flex items-center gap-2">
-                        <span>📖</span> بطاقات إنجاز السور والصلاة على النبي ﷺ
+<div id="surahCardsSection" class="bg-slate-900 border border-slate-800 p-3.5 sm:p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-2.5 sm:space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 sm:pb-3 gap-2">
+                <button onclick="toggleSectionCollapse('khatmahCardsContainer', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار البطاقات">➖</button>
+                <div class="flex-1 min-w-0 flex justify-center">
+                    <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-1.5 leading-none text-center">
+                        <span class="shrink-0">📖</span>
+                        <span class="flex flex-col items-center gap-0.5 leading-none">
+                            <span>بطاقات السور</span>
+                            <span class="text-xs sm:text-sm text-emerald-300 font-semibold">الصلاة على النبي ﷺ</span>
+                        </span>
                     </h3>
                 </div>
-                <span id="khatmahCardsCountBadge" class="bg-slate-800 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full">0 بطاقات</span>
+                <span id="khatmahCardsCountBadge" class="bg-slate-800 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full shrink-0">0 بطاقات</span>
             </div>
             <div id="khatmahCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 transition-all duration-300"></div>
         </div>
@@ -2940,8 +2944,8 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
         <div id="entryFormSection" class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300">
             <div class="flex items-center gap-3 mb-4">
                 <button onclick="toggleSectionCollapse('entryForm', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار نموذج التسجيل">➖</button>
-                <h2 id="formTitle" class="text-lg font-bold text-white flex items-center gap-2">
-                    <span>✍️</span> تسجيل إنجاز متقدم (للأيام السابقة)
+                <h2 id="formTitle" class="text-base sm:text-lg font-bold text-white flex items-center gap-2 whitespace-nowrap">
+                    <span>✍️</span> تسجيل إنجاز متقدم
                 </h2>
             </div>
             <form id="entryForm" onsubmit="addEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4 items-end transition-all duration-300">
@@ -2993,8 +2997,8 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div class="flex items-center gap-3">
                     <button onclick="toggleSectionCollapse('chartsGridContent', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار الرسوم البيانية">➖</button>
-                    <h3 class="font-bold text-white text-base flex items-center gap-2">
-                        <span>📈</span> الرسوم البيانية لمتابعة الحفظ والمراجعة والقراءة والصلاة على النبي ﷺ
+                    <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 whitespace-nowrap">
+                        <span>📈</span> الرسوم البيانية
                     </h3>
                 </div>
             </div>
@@ -3332,19 +3336,20 @@ html.perf-lite:not(.theme-light):not(.theme-sepia) #starfieldBg *::after {
         <div id="quranModalCard" class="w-full h-full bg-slate-900 flex flex-col m-0 p-0 overflow-hidden relative">
 
             <!-- عنوان النافذة وأزرار التحكم مدمجة بإحكام لمنع أي فراغ -->
-            <div id="quranTopHeader" class="flex justify-between items-center px-4 py-3 border-b border-slate-800 bg-slate-950 flex-shrink-0">
-                <h3 id="modalQuranTitle" class="font-bold text-base md:text-lg text-amber-100 flex items-center gap-2 m-0">
-                    <span>📖</span><span>المصحف الشريف (المقروء والمسموع والتفسير)</span>
+            <div id="quranTopHeader" class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-slate-800 bg-slate-950 flex-shrink-0">
+                <h3 id="modalQuranTitle" class="font-bold text-sm sm:text-base md:text-lg text-amber-100 flex items-center justify-center sm:justify-start gap-2 m-0 text-center sm:text-right">
+                    <span class="shrink-0">📖</span>
+                    <span>القرآن الكريم</span>
                 </h3>
                 
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center justify-center sm:justify-end gap-1.5 sm:gap-2">
                     <!-- زر طي/إظهار شريط الأدوات والصوت -->
-                    <button onclick="toggleQuranSubHeader()" id="btnToggleSubHeader" class="bg-emerald-900/50 hover:bg-emerald-900 text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 transition-all">
+                    <button type="button" onclick="toggleQuranSubHeader()" id="btnToggleSubHeader" class="bg-emerald-900/50 hover:bg-emerald-900 text-emerald-300 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 transition-all">
                         <span>▼</span><span>إخفاء الأدوات</span>
                     </button>
-                    <button onclick="toggleFullscreenQuran()" id="btnFullscreenToggle" class="bg-emerald-900/50 text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-semibold">ملء الشاشة ⛶</button>
-                    <button onclick="shareApp()" class="bg-indigo-900/50 text-indigo-300 px-3 py-1.5 rounded-xl text-xs font-semibold">نشر التطبيق 🚀</button>
-                    <button onclick="toggleQuranModal()" class="smart-close-pulse bg-slate-900/90 font-bold px-3 py-1.5 rounded-xl text-xs transition cursor-pointer">إغلاق ✕</button>
+                    <button type="button" onclick="toggleFullscreenQuran()" id="btnFullscreenToggle" class="bg-emerald-900/50 hover:bg-emerald-900 text-emerald-300 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all">ملء الشاشة ⛶</button>
+                    <button type="button" onclick="shareApp()" class="bg-indigo-900/50 hover:bg-indigo-900 text-indigo-300 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all">نشر التطبيق 🚀</button>
+                    <button type="button" onclick="toggleQuranModal()" class="smart-close-pulse bg-slate-900/90 font-bold px-2.5 sm:px-3 py-1.5 rounded-xl text-xs whitespace-nowrap shrink-0 transition cursor-pointer">إغلاق ✕</button>
                 </div>
             </div>
             
@@ -8738,8 +8743,8 @@ ${window.location.href}`;
                         <div>
                             <div class="smart-title-glow-emerald inline-block mb-1">
                                 <div class="smart-title-glow-inner bg-slate-950 px-3.5 py-1.5">
-                                    <h3 class="font-black text-base md:text-lg text-emerald-400 flex items-center gap-2">
-                                        <span>🗺️</span> 1. خريطة الختمة البصرية (114 سورة)
+                                    <h3 class="font-black text-sm sm:text-base md:text-lg text-emerald-400 flex items-center gap-2 whitespace-nowrap">
+                                        <span>🗺️</span> 1. خريطة الختمة البصرية
                                     </h3>
                                 </div>
                             </div>
@@ -8769,9 +8774,9 @@ ${window.location.href}`;
                     <div class="border-b border-slate-800 pb-3">
                         <div class="smart-title-glow-cyan inline-block mb-1">
                             <div class="smart-title-glow-inner bg-slate-950 px-3.5 py-1.5">
-                                <h3 class="font-black text-base md:text-lg text-cyan-400 flex items-center gap-2">
-                                    <span>📅</span> 2. مُخطِّط الختمة الذكي والورد اليومي
-                                </h3>
+                                <h3 class="font-black text-sm sm:text-base md:text-lg text-cyan-400 flex items-center gap-2 whitespace-nowrap">
+    <span>📅</span> 2. مُخطِّط الختمة والورد اليومي
+</h3>
                             </div>
                         </div>
                         <p class="text-xs text-slate-400 mt-1">حدّد المدة المستهدفة للختمة وسيحسب النظام وردك اليومي وإنجاز اليوم تلقائياً من سجلاتك</p>
@@ -8825,8 +8830,8 @@ ${window.location.href}`;
         <div>
             <div class="smart-title-glow-red inline-block mb-1">
                 <div class="smart-title-glow-inner bg-slate-950 px-3.5 py-1.5">
-                    <h3 class="font-black text-base md:text-lg text-red-400 flex items-center gap-2">
-                        <span>🔔</span> 3. تنبيه «مراجعة المتفلت» (أكثر من <span id="mutafallitTitleDaysLabel">14</span> يوماً)
+                    <h3 class="font-black text-sm sm:text-base md:text-lg text-red-400 flex items-center gap-2 whitespace-nowrap">
+                        <span>🔔</span> 3. تنبيه المتفلت (<span id="mutafallitTitleDaysLabel">14</span> ي)
                     </h3>
                 </div>
             </div>
