@@ -9830,24 +9830,25 @@ document.addEventListener('click', (e) => {
 
     // اكتشاف الجهاز الضعيف أو تفضيل تقليل الحركة تلقائياً
     function detectLowPowerDevice() {
-        try {
-            const reducedMotion =
-                window.matchMedia &&
-                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            const cores = navigator.hardwareConcurrency || 4;
-            const memory = navigator.deviceMemory || 4;
-            const isSmallScreen = window.innerWidth <= 768;
+    try {
+        const cores = navigator.hardwareConcurrency || 8;
+        const memory = navigator.deviceMemory || 8;
+        const isSmallScreen = window.innerWidth <= 768;
 
-            return Boolean(
-                reducedMotion ||
-                cores <= 2 ||
-                memory <= 2 ||
-                (isSmallScreen && cores <= 4 && memory <= 3)
-            );
-        } catch (_) {
+        // إذا كان الجهاز قوياً (رام عالي أو أنوية متعددة) اجعله كاملاً افتراضياً في وضع auto
+        if (memory >= 8 || cores >= 6) {
             return false;
         }
+
+        return Boolean(
+            cores <= 2 ||
+            memory <= 2 ||
+            (isSmallScreen && cores <= 4 && memory <= 3)
+        );
+    } catch (_) {
+        return false;
     }
+}
 
     function resolveEffectiveMode(mode) {
         if (mode === "full" || mode === "lite") return mode;
