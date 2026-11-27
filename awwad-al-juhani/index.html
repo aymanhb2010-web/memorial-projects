@@ -2280,26 +2280,6 @@ html.perf-lite #totalKhatmatBadge::after {
 }
 
 /* ===== لمعة داخلية وحركة إطار ناعمة للشارات الصغيرة وزر مشاركة اللوحة ===== */
-@keyframes achievementPillFlow {
-    0%, 100% {
-        outline: 1px solid rgba(255, 255, 255, 0.14);
-        outline-offset: 0px;
-    }
-    50% {
-        outline: 1px solid rgba(255, 255, 255, 0.36);
-        outline-offset: 1px;
-    }
-}
-
-.achievement-pill-shine,
-#btnShareLeaderboard {
-    position: relative !important;
-    overflow: hidden !important;
-    animation: achievementPillFlow 3.4s ease-in-out infinite !important;
-    will-change: outline-offset;
-}
-
-.achievement-pill-shine::after,
 #btnShareLeaderboard::after {
     content: "" !important;
     position: absolute !important;
@@ -2441,15 +2421,6 @@ html.perf-lite #totalKhatmatBadge::after {
     }
 }
 
-#backToTopBtn:not(.pointer-events-none) svg {
-    animation: arrowUpFloatOnly 1.5s ease-in-out infinite;
-    will-change: transform;
-}
-
-.perf-lite #backToTopBtn svg,
-body.perf-lite #backToTopBtn svg {
-    animation: none;
-}
 /* تغيير خلفية شارة القراءة داخل الجدول في الثيم الفاتح والورقي */
 html.theme-light #entriesTableBody .bg-sky-950,
 html.theme-light #entriesTableBody .bg-sky-900,
@@ -3940,6 +3911,27 @@ if (document.readyState === 'loading') {
         }
     }
 }
+      document.addEventListener("fullscreenchange", function () {
+        const btnToggle = document.getElementById("btnFullscreenToggle");
+        if (btnToggle) {
+          btnToggle.innerHTML = document.fullscreenElement ? "&#9974; &#1573;&#1606;&#1607;&#1575;&#1569; &#1605;&#1604;&#1569; &#1575;&#1604;&#1588;&#1575;&#1588;&#1577;" : "&#9974; &#1605;&#1604;&#1569; &#1575;&#1604;&#1588;&#1575;&#1588;&#1577;";
+        }
+        if (!document.fullscreenElement) {
+          document.body.style.pointerEvents = "";
+          document.documentElement.style.pointerEvents = "";
+          document.body.style.overflow = "auto";
+          const qModal = document.getElementById("quranModal");
+          const actionBars = document.getElementById("mainActionButtonsBar");
+          if (qModal && !qModal.classList.contains("hidden")) {
+            if (typeof toggleQuranModal === "function") {
+              toggleQuranModal();
+            } else {
+              qModal.classList.add("hidden");
+              if (actionBars) actionBars.style.display = "";
+            }
+          }
+        }
+      });
 
         function toggleQuranModal() {
     const modal = document.getElementById('quranModal');
@@ -4623,15 +4615,50 @@ if (document.readyState === 'loading') {
     }
 }
 
+window.dedupeLeaderboardPlayers = function(list) {
+  if (!Array.isArray(list)) return [];
+  const norm = (s) => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+  const myIdVal = (typeof state !== "undefined" && state && state.myId) ? String(state.myId) : "";
+  const map = new Map();
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const rawName = String(item.name || "").trim();
+    const key = norm(rawName);
+    if (!key) continue;
+    const prev = map.get(key);
+    if (!prev) {
+      map.set(key, Object.assign({}, item, { name: rawName }));
+    } else {
+      const pPts = Number(prev.points || 0);
+      const cPts = Number(item.points || 0);
+      const keepPrevId = (myIdVal && String(prev.id || "") === myIdVal) ? prev.id : null;
+      const keepCurId  = (myIdVal && String(item.id || "") === myIdVal) ? item.id : null;
+      const best = cPts >= pPts ? Object.assign({}, prev, item, { name: rawName || prev.name }) : Object.assign({}, item, prev, { name: prev.name || rawName });
+      best.id = keepPrevId || keepCurId || best.id;
+      best.points = Math.max(pPts, cPts);
+      best.verses = Math.max(Number(prev.verses || 0), Number(item.verses || 0));
+      best.readingVerses = Math.max(Number(prev.readingVerses || 0), Number(item.readingVerses || 0));
+      best.salawat = Math.max(Number(prev.salawat || 0), Number(item.salawat || 0));
+      best.reviewSurahs = Math.max(Number(prev.reviewSurahs || 0), Number(item.reviewSurahs || 0));
+      best.khatmat = Math.max(Number(prev.khatmat || 0), Number(item.khatmat || 0));
+      map.set(key, best);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
+};
         function updateLeaderboardModalGreeting() {
             const el = document.getElementById('modalLbGreetingText');
             if (!el) return;
             const rawName = (localStorage.getItem('quran_username') || document.getElementById('usernameInput')?.value || '').trim();
             const state = window.latestLeaderboardState || { players: [], myId: localStorage.getItem('mutanafisun_user_id') };
-            const players = state.players || [];
-            const myIdx = players.findIndex(p => p.id === state.myId);
-            const myRank = myIdx !== -1 ? myIdx + 1 : (players.length + 1);
-            const myPoints = myIdx !== -1 ? (players[myIdx].points || 0) : 0;
+            const players = window.dedupeLeaderboardPlayers(state.players || []);
+    const __normName = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const __uiName = (localStorage.getItem('quran_username') || '').trim();
+    let myIdx = players.findIndex(p => state.myId && p.id === state.myId);
+    if (myIdx === -1 && __uiName) { myIdx = players.findIndex(p => __normName(p.name) === __normName(__uiName)); }
+    const myPlayer = myIdx !== -1 ? players[myIdx] : null;
+    const myPoints = myPlayer ? Number(myPlayer.points || 0) : 0;
+    const myRank = myIdx !== -1 ? myIdx + 1 : (players.length + 1);
             el.innerHTML = buildLeaderboardGreetingHTML(rawName, myRank, myPoints, false);
         }
 
@@ -6230,7 +6257,7 @@ function shadeHexOrRgba(colorStr, percent) {
         const allDaysPoints = [];
 
         for (let d = new Date(startDate.getTime()); d <= endDate; d.setDate(d.getDate() + 1)) {
-            const dateStr = formatLocalDate(d);
+        const dateStr = formatLocalDate(d);
             const dayEntries = hifzRawEntries.filter(e => String(e.date).slice(0, 10) === dateStr);
 
             if (dayEntries.length > 0) {
@@ -6315,6 +6342,8 @@ function shadeHexOrRgba(colorStr, percent) {
         const maxHifzVal = Math.max(0, ...hValues);
         const isSinglePoint = hLabels.length === 1;
 
+        const existingHifz = Chart.getChart('hifzChart') || (typeof hifzCtx !== 'undefined' ? Chart.getChart(hifzCtx) : null);
+        if (existingHifz) existingHifz.destroy();
         hifzChartInstance = new Chart(ctxH.getContext('2d'), {
             type: 'line',
             data: {
@@ -6386,7 +6415,7 @@ function shadeHexOrRgba(colorStr, percent) {
                             maxRotation: 40,
                             minRotation: 35,
                             callback: function(value, index) {
-                                const dateStr = this.getLabelForValue(value);
+                const dateStr = (typeof hLabels !== 'undefined' && hLabels[index] !== undefined) ? hLabels[index] : value;
                                 const labelName = subLabels[index] || '';
                                 return labelName && !labelName.startsWith('(') ? `${dateStr} (${labelName.replace(' ⭐', '')})` : dateStr;
                             }
@@ -7240,28 +7269,30 @@ document.addEventListener('keydown', function(e) {
 });
 
 (function syncChartsWithTheme() {
+    let __chartsRefreshTimer = null;
     function refreshChartsSafely() {
-    if (typeof Chart === "undefined") return;
+      if (typeof Chart === "undefined") return;
+      if (__chartsRefreshTimer) clearTimeout(__chartsRefreshTimer);
+      __chartsRefreshTimer = setTimeout(() => {
+        __chartsRefreshTimer = null;
         if (typeof renderCharts === 'function') {
-            renderCharts();
-            if (typeof window.refreshExpandedChartModalIfOpen === 'function') {
-                window.refreshExpandedChartModalIfOpen();
-            }
+          renderCharts();
+          if (typeof window.refreshExpandedChartModalIfOpen === 'function') {
+            window.refreshExpandedChartModalIfOpen();
+          }
         }
+      }, 120);
     }
-
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-            setTimeout(refreshChartsSafely, 50);
-        });
-    } else {
+      document.addEventListener('DOMContentLoaded', () => {
         setTimeout(refreshChartsSafely, 50);
+      });
+    } else {
+      setTimeout(refreshChartsSafely, 50);
     }
-
     window.addEventListener('load', () => {
-        setTimeout(refreshChartsSafely, 100);
+      setTimeout(refreshChartsSafely, 100);
     });
-
     const observer = new MutationObserver(() => {
         refreshChartsSafely();
     });
@@ -7483,26 +7514,31 @@ function loadAthanOffset() {
     }
 }
 
-        function fetchPrayerTimes() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(position => {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-                    const today = new Date();
-                    const dateStr = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
-
-                    fetch(`https://api.aladhan.com/v1/timings/${dateStr}?latitude=${lat}&longitude=${lon}&method=4`)
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data && data.data) {
-                                window.currentPrayerTimes = data.data.timings;
-                                startCountdownTimer();
-                            }
-                        })
-                        .catch(err => console.log('خطأ في جلب المواقيت:', err));
-                });
-            }
-        }
+    function fetchPrayerTimes() {
+      const infoEl = document.getElementById('nextPrayerInfo');
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          const today = new Date();
+          const dateStr = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
+          fetch(`https://api.aladhan.com/v1/timings/${dateStr}?latitude=${lat}&longitude=${lon}&method=4`)
+            .then(response => response.json())
+            .then(data => {
+              if (data && data.data) {
+                window.currentPrayerTimes = data.data.timings;
+                startCountdownTimer();
+              }
+            })
+            .catch(err => console.log('خطأ في جلب مواقيت الصلاة:', err));
+        }, err => {
+          if (infoEl) infoEl.textContent = 'تعذر تحديد الموقع الجغرافي لمواقيت الصلاة (يرجى السماح بالوصول للموقع)';
+          console.warn('تم رفض أو تعذر تحديد الموقع الجغرافي لمواقيت الصلاة:', err);
+        });
+      } else if (infoEl) {
+        infoEl.textContent = 'المتصفح لا يدعم تحديد الموقع الجغرافي لمواقيت الصلاة';
+      }
+    }
 
         function startCountdownTimer() {
             if (countdownInterval) clearInterval(countdownInterval);
@@ -7677,19 +7713,36 @@ function loadAthanOffset() {
                 alert('متصفحك لا يدعم مستشعر البوصلة.');
             }
         }
+    const htmlElement = document.documentElement;
 
-        function startListeningCompass() {
-            window.addEventListener('deviceorientation', (event) => {
-                let compass = event.alpha || (event.webkitCompassHeading ? 360 - event.webkitCompassHeading : 0);
-                let pointer = document.getElementById('qiblaCompassPointer');
-                if (pointer) {
-                    let rotation = qiblaHeading - compass;
-                    pointer.style.transform = `rotate(${rotation}deg)`;
-                }
-            }, true);
-            
-            document.getElementById('qiblaStatusText').innerText = `تم التفعيل بنجاح - اتجاه القبلة: ${qiblaHeading}°`;
+    const themeName = localStorage.getItem('mutanafisun_app_theme') || 'dark';
+        htmlElement.classList.add('theme-' + themeName);
+if (themeName === 'dark') {
+    document.body.style.backgroundColor = '#020617';
+    document.body.style.color = '#f8fafc';
+} else if (themeName === 'light') {
+    document.body.style.backgroundColor = '#f8fafc';
+    document.body.style.color = '#0f172a';
+} else if (themeName === 'sepia') {
+    document.body.style.backgroundColor = '#f4ecd8';
+    document.body.style.color = '#3f2e1e';
+}
+
+    window._compassOrientationHandler = (event) => {
+        let compass = event.alpha || (event.webkitCompassHeading ? 360 - event.webkitCompassHeading : 0);
+        let pointer = document.getElementById('qiblaCompassPointer');
+        if (pointer) {
+            let rotation = qiblaHeading - compass;
+            pointer.style.transform = `rotate(${rotation}deg)`;
         }
+    };
+
+    window.addEventListener('deviceorientation', window._compassOrientationHandler, true);
+
+    const statusEl = document.getElementById('qiblaStatusText');
+    if (statusEl) {
+        statusEl.innerText = `تم تفعيل البوصلة - اتجاه القبلة: ${qiblaHeading}°`;
+    }
 
         // نظام الثيمات الشامل للتطبيق
 // نظام الثيمات الشامل والتلقائي للبطاقات والنصوص
@@ -7992,7 +8045,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.syncUserLeaderboard = function(userStats) {
         if (!userStats) return;
-        const savedName = (localStorage.getItem("quran_username") || "").trim();
+        const rawSavedName = (localStorage.getItem("quran_username") || "").trim();
+        const savedName = /^\d+$/.test(rawSavedName) ? "" : rawSavedName;
         const verses = userStats.verses || 0;
         const readingVerses = userStats.readingVerses || 0;
         const salawat = userStats.salawat || 0;
@@ -8075,7 +8129,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // بناء قائمة العشرة الأوائل (Top 10)
         if (listEl) {
-            const top10 = players.slice(0, 10);
+        const normName = (n) => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const mergedMap = new Map();
+        for (const p of (Array.isArray(players) ? players : [])) {
+          const key = normName(p && p.name) || String((p && p.id) || '');
+          if (!key) continue;
+          const isCurrent = p && p.id === myMutanafisId;
+          if (!mergedMap.has(key)) {
+            mergedMap.set(key, { ...p });
+          } else {
+            const prev = mergedMap.get(key);
+            const prevIsCurrent = prev && prev.id === myMutanafisId;
+            const best = isCurrent ? { ...prev, ...p, id: p.id } : (prevIsCurrent ? { ...p, ...prev, id: prev.id } : ((Number(p.points || 0) >= Number(prev.points || 0)) ? { ...prev, ...p } : { ...p, ...prev }));
+            best.points = Math.max(Number(prev.points || 0), Number(p.points || 0));
+            best.verses = Math.max(Number(prev.verses || 0), Number(p.verses || 0));
+            best.readingVerses = Math.max(Number(prev.readingVerses || 0), Number(p.readingVerses || 0));
+            best.reviewSurahs = Math.max(Number(prev.reviewSurahs || 0), Number(p.reviewSurahs || 0));
+            best.khatmat = Math.max(Number(prev.khatmat || 0), Number(p.khatmat || 0));
+            mergedMap.set(key, best);
+          }
+        }
+        const uniquePlayers = Array.from(mergedMap.values()).sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
+        const top10 = dedupeLeaderboardPlayers(uniquePlayers).slice(0, 10);
             if (top10.length === 0) {
                 listEl.innerHTML = `<div class="text-center text-slate-400 py-8 text-xs">لا توجد نقاط مسجلة بعد.. ابدأ الآن وتصدّر القائمة! 🚀</div>`;
                 return;
@@ -8381,21 +8456,55 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.shareLeaderboardAchievement = async function() {
+    function dedupeLeaderboardPlayers(list) {
+if (!Array.isArray(list)) return [];
+const norm = (s) => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+const myIdVal = (typeof state !== "undefined" && state && state.myId) ? String(state.myId) : "";
+const map = new Map();
+for (const item of list) {
+if (!item || typeof item !== "object") continue;
+const rawName = String(item.name || "").trim();
+const key = norm(rawName);
+if (!key) continue;
+const prev = map.get(key);
+if (!prev) {
+  map.set(key, Object.assign({}, item, { name: rawName }));
+} else {
+  const pPts = Number(prev.points || 0);
+  const cPts = Number(item.points || 0);
+  const keepPrevId = (myIdVal && String(prev.id || "") === myIdVal) ? prev.id : null;
+  const keepCurId  = (myIdVal && String(item.id || "") === myIdVal) ? item.id : null;
+  const best = cPts >= pPts ? Object.assign({}, prev, item, { name: rawName || prev.name }) : Object.assign({}, item, prev, { name: prev.name || rawName });
+  best.id = keepPrevId || keepCurId || best.id;
+  best.points = Math.max(pPts, cPts);
+  best.verses = Math.max(Number(prev.verses || 0), Number(item.verses || 0));
+  best.readingVerses = Math.max(Number(prev.readingVerses || 0), Number(item.readingVerses || 0));
+  best.salawat = Math.max(Number(prev.salawat || 0), Number(item.salawat || 0));
+  best.reviewSurahs = Math.max(Number(prev.reviewSurahs || 0), Number(item.reviewSurahs || 0));
+  best.khatmat = Math.max(Number(prev.khatmat || 0), Number(item.khatmat || 0));
+  map.set(key, best);
+}
+}
+return Array.from(map.values()).sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
+}
+window.shareLeaderboardAchievement = async function() {
         try {
             const btn = document.getElementById('btnShareLeaderboard');
             const origHtml = btn ? btn.innerHTML : '';
             if (btn) btn.innerHTML = '<span>⏳</span><span>جاري تجهيز بطاقة الشرف...</span>';
 
             const state = window.latestLeaderboardState || { players: [], myId: myMutanafisId };
-            const players = state.players || [];
+            const players = window.dedupeLeaderboardPlayers(state.players || []);
             const fmt = (n) => typeof formatLargeNumber === 'function' ? formatLargeNumber(n) : Number(n || 0).toLocaleString('en-US');
 
-            const myIdx = players.findIndex(p => p.id === state.myId);
+    const __normName = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const __uiName = (localStorage.getItem('quran_username') || '').trim();
+    let myIdx = players.findIndex(p => state.myId && p.id === state.myId);
+    if (myIdx === -1 && __uiName) { myIdx = players.findIndex(p => __normName(p.name) === __normName(__uiName)); }
             const myPlayer = myIdx !== -1 ? players[myIdx] : null;
             const myRank = myIdx !== -1 ? myIdx + 1 : (players.length + 1);
             const myName = (localStorage.getItem('quran_username') || (myPlayer && myPlayer.name) || 'متنافس').trim();
-            const myPoints = myPlayer ? myPlayer.points : 0;
+    const myPoints = myPlayer ? Number(myPlayer.points || 0) : 0;
 
             function getBadgeStyle(rank) {
                 if (rank === 1) {
@@ -8441,7 +8550,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const rowsContainer = document.getElementById('tplLbRowsContainer');
             if (rowsContainer) {
-                const topList = players.slice(0, 10);
+                const topList = dedupeLeaderboardPlayers(players).slice(0, 10);
                 if (topList.length === 0) {
                     rowsContainer.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:20px; font-size:13px;">سباق الخير مفتوح للجميع.. بادر بتسجيل وردك اليوم! 🌟</div>`;
                 } else {
@@ -8998,7 +9107,8 @@ ${window.location.href}`;
     function openSurahFromSmartAddons(surahNum) {
         const smartModal = document.getElementById('smartAddonsModal');
         if (smartModal && !smartModal.classList.contains('hidden')) {
-            smartModal.classList.add('hidden');
+      if (typeof toggleSmartAddonsModal === 'function') { toggleSmartAddonsModal(); } else { smartModal.classList.add('hidden'); }
+      document.body.style.overflow = '';
         }
         const quranModal = document.getElementById('quranModal');
         if (quranModal && quranModal.classList.contains('hidden')) {
