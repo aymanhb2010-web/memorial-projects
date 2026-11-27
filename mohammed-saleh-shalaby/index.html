@@ -4535,40 +4535,40 @@ if (document.readyState === 'loading') {
 }
 
         function updateReaderBadgeUI(nameVal) {
-            const badge = document.getElementById('userCurrentReaderBadge');
-            if (badge) {
-                badge.textContent = (nameVal && nameVal.trim() !== '') ? nameVal.trim() : 'لم يُسجل اسم بعد';
+    const badge = document.getElementById('userCurrentReaderBadge');
+    if (badge) {
+        badge.textContent = (nameVal && nameVal.trim() !== '') ? nameVal.trim() : 'لم يُسجل اسم بعد';
+    }
+    if (typeof updateLeaderboardModalGreeting === 'function') {
+        updateLeaderboardModalGreeting();
+    }
+}
+
+function ensureReaderName() {
+    const nameInput = document.getElementById('usernameInput');
+    const currentName = nameInput ? nameInput.value.trim() : (localStorage.getItem('quran_username') || '').trim();
+
+    if (!currentName) {
+        alert('فضلاً اكتب اسمك أو لقبك في خانة (القارئ) بالأعلى أولاً ليظهر إنجازك في لوحة المتنافسين!');
+        if (nameInput) {
+            const qModal = document.getElementById('quranModal');
+            if (qModal && !qModal.classList.contains('hidden')) {
+                toggleQuranModal();
             }
-            if (typeof updateLeaderboardModalGreeting === 'function') {
-                updateLeaderboardModalGreeting();
-            }
+            nameInput.focus();
+            nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            nameInput.parentElement?.classList.add('ring-2', 'ring-amber-400');
+            setTimeout(() => nameInput.parentElement?.classList.remove('ring-2', 'ring-amber-400'), 3500);
         }
+        return false;
+    }
+    username = currentName;
+    localStorage.setItem('quran_username', currentName);
+    updateReaderBadgeUI(currentName);
+    return currentName;
+}
 
-        function ensureReaderName() {
-            const nameInput = document.getElementById('usernameInput');
-            const currentName = nameInput ? nameInput.value.trim() : (localStorage.getItem('quran_username') || '').trim();
-
-            if (!currentName) {
-                alert('فضلاً اكتب اسمك أو لقبك في خانة (القارئ) بالأعلى أولاً ليظهر إنجازك في لوحة المتنافسين!');
-                if (nameInput) {
-                    const qModal = document.getElementById('quranModal');
-                    if (qModal && !qModal.classList.contains('hidden')) {
-                        toggleQuranModal();
-                    }
-                    nameInput.focus();
-                    nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    nameInput.parentElement?.classList.add('ring-2', 'ring-amber-400');
-                    setTimeout(() => nameInput.parentElement?.classList.remove('ring-2', 'ring-amber-400'), 3500);
-                }
-                return false;
-            }
-            username = currentName;
-            localStorage.setItem('quran_username', currentName);
-            updateReaderBadgeUI(currentName);
-            return currentName;
-        }
-
-        function buildLeaderboardGreetingHTML(rawName, rank, points, isExportCard) {
+function buildLeaderboardGreetingHTML(rawName, rank, points, isExportCard) {
     const safeName = String(rawName || '').trim().replace(/[&<>"']/g, m => ({
         '&': '&amp;',
         '<': '&lt;',
@@ -4577,21 +4577,24 @@ if (document.readyState === 'loading') {
         "'": '&#39;'
     })[m]);
 
+    const lineHeightRule = isExportCard ? 'line-height: 1.75;' : 'line-height: 1.85 !important;';
+    const bodyDivStyle = `style="${lineHeightRule}"`;
+
     const hadithStyle = isExportCard
         ? 'color:#fde68a; font-weight:700;'
         : 'color:#fde68a !important; font-weight:700;';
     const narratorStyle = isExportCard
-        ? 'color:#cbd5e1; font-size:11px;'
-        : 'color:#cbd5e1 !important; font-size:11px;';
+        ? 'color:#cbd5e1; font-size:11px; line-height: 1.65;'
+        : 'color:#cbd5e1 !important; font-size:11px; line-height: 1.65 !important;';
     const nameStyle = isExportCard
-        ? 'color:#fbbf24; font-weight:900;'
-        : 'color:#fbbf24 !important; font-weight:900;';
+        ? 'color:#fbbf24; font-weight:900; margin: 0 3px;'
+        : 'color:#fbbf24 !important; font-weight:900; margin: 0 3px;';
     const rankStyle = isExportCard
-        ? 'color:#fef3c7; font-weight:900;'
-        : 'color:#fef3c7 !important; font-weight:900;';
+        ? 'color:#fef3c7; font-weight:900; margin: 0 3px;'
+        : 'color:#fef3c7 !important; font-weight:900; margin: 0 3px;';
 
     const hadithTextOnly = `قال رسول الله ﷺ: <span style="${hadithStyle}">«إِنَّ لِلَّهِ أَهْلِينَ مِنَ النَّاسِ»</span>، قَالُوا: يَا رَسُولَ اللَّهِ، مَنْ هُمْ؟ قَالَ: <span style="${hadithStyle}">«هُمْ أَهْلُ الْقُرْآنِ، أَهْلُ اللَّهِ وَخَاصَّتُهُ»</span>`;
-    const hadithSourceLine = `<div style="${narratorStyle} margin-top:6px; padding-top:4px; border-top:1px solid rgba(253, 230, 138, 0.2); font-weight:600;">عن أنس بن مالك رضي الله عنه — رواه ابن ماجه</div>`;
+    const hadithSourceLine = `<div style="${narratorStyle} margin-top:8px; padding-top:6px; border-top:1px solid rgba(253, 230, 138, 0.2); font-weight:600;">عن أنس بن مالك رضي الله عنه — رواه ابن ماجه</div>`;
 
     const nameHighlight = `<span style="${nameStyle}">${safeName || 'متنافس'}</span>`;
 
@@ -4604,14 +4607,14 @@ if (document.readyState === 'loading') {
     const rankHighlight = `<strong style="${rankStyle}">${rankLabel}</strong>`;
 
     if (points > 0 && rank === 1) {
-        return `<div>💎 هنيئاً لك الصدارة و${rankHighlight} يا ${nameHighlight}! همّةٌ تعانق السماء وسبّاقٌ إلى الخيرات؛ ${hadithTextOnly}، اثبت على القمة وضاعف وردك ليظل القرآن شفيعاً لك ونوراً في الدنيا والآخرة.</div>${hadithSourceLine}`;
+        return `<div ${bodyDivStyle}>💎 هنيئاً لك الصدارة و ${rankHighlight} يا ${nameHighlight} ! همّةٌ تعانق السماء وسبّاقٌ إلى الخيرات؛ ${hadithTextOnly} ، اثبت على القمة وضاعف وردك ليظل القرآن شفيعاً لك ونوراً في الدنيا والآخرة.</div>${hadithSourceLine}`;
     } else if (points > 0 && (rank === 2 || rank === 3)) {
-        return `<div>🔥 أحسنت يا ${nameHighlight}، أنت في ${rankHighlight} وعلى بُعد خطوات يسيرة من الصدارة! شكر الله سعيك وبارك في همّتك مع كتابه؛ ${hadithTextOnly}، شدّ العزم وزد وردك اليوم لتنتزع المركز الأول!</div>${hadithSourceLine}`;
+        return `<div ${bodyDivStyle}>🔥 أحسنت يا ${nameHighlight} ، أنت في ${rankHighlight} وعلى بُعد خطوات يسيرة من الصدارة! شكر الله سعيك وبارك في همّتك مع كتابه؛ ${hadithTextOnly} ، شدّ العزم وزد وردك اليوم لتنتزع المركز الأول!</div>${hadithSourceLine}`;
     } else if (points > 0 && rank >= 4 && rank <= 10) {
-        return `<div>🌟 بوركت همّتك يا ${nameHighlight} بحلولك في ${rankHighlight} ضمن نخبة العشرة الأوائل! وجودك في لوحة الشرف دليل حرصك ومجاهدتك مع القرآن الكريم؛ ${hadithTextOnly}، واصل المسير ونافس بقوة نحو المراكز الأولى!</div>${hadithSourceLine}`;
+        return `<div ${bodyDivStyle}>🌟 بوركت همّتك يا ${nameHighlight} بحلولك في ${rankHighlight} ضمن نخبة العشرة الأوائل! وجودك في لوحة الشرف دليل حرصك ومجاهدتك مع القرآن الكريم؛ ${hadithTextOnly} ، واصل المسير ونافس بقوة نحو المراكز الأولى!</div>${hadithSourceLine}`;
     } else {
-        const namePart = safeName ? ` يا ${nameHighlight}` : '';
-        return `<div>🌱 مرحباً بك في سباق الخير${namePart}! كل آية تقرؤها وسورة تراجعها ترفعك درجات وتقرّبك من لوحة الشرف؛ ${hadithTextOnly}، ابدأ الآن وسجّل وردك لتنافس على المراكز العشرة الأولى!</div>${hadithSourceLine}`;
+        const namePart = safeName ? ` يا ${nameHighlight} ` : ' ';
+        return `<div ${bodyDivStyle}>🌱 مرحباً بك في سباق الخير${namePart}! كل آية تقرؤها وسورة تراجعها ترفعك درجات وتقرّبك من لوحة الشرف؛ ${hadithTextOnly} ، ابدأ الآن وسجّل وردك لتنافس على المراكز العشرة الأولى!</div>${hadithSourceLine}`;
     }
 }
 
@@ -7925,21 +7928,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     onValue(connectedRef, (snap) => {
         if (snap.val() === true) {
-            const mySessionRef = push(onlineUsersRef);
+        const isDevOwner = (localStorage.getItem('mutanafisun_dev_owner') === '1') || ['127.0.0.1','localhost'].includes(location.hostname);
+        const mySessionRef = isDevOwner ? ref(db, 'stats/online/dev_owner_session') : push(onlineUsersRef);
             onDisconnect(mySessionRef).remove();
             set(mySessionRef, true);
         }
     });
 
     onValue(onlineUsersRef, (snap) => {
-        const count = snap.exists() ? Object.keys(snap.val()).length : 1;
+        const rawKeys = snap.exists() ? Object.keys(snap.val()) : [];
+        const filteredKeys = rawKeys.filter(k => k !== 'dev_owner_session');
+        const count = filteredKeys.length;
         const onlineEl = document.getElementById("onlineMutanafisunCount");
         if (onlineEl) onlineEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(count) : count.toLocaleString('en-US');
     });
 
     // 2. عداد إجمالي المتنافسين
     const totalVisitorsRef = ref(db, "stats/total_visitors");
-    const isNewVisitor = !localStorage.getItem("mutanafisun_v2_counted");
+    const isDevOwner = (localStorage.getItem('mutanafisun_dev_owner') === '1') || ['127.0.0.1','localhost'].includes(location.hostname);
+    const isNewVisitor = !isDevOwner && !localStorage.getItem('mutanafisun_v2_counted');
 
     if (isNewVisitor) {
         runTransaction(totalVisitorsRef, (currentValue) => {
