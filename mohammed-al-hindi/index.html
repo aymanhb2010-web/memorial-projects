@@ -64,7 +64,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+
+
+  #badgesContainer [class*="title"],
+  #badgesContainer h3,
+  #badgesContainer h4 {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    line-height: 1.4 !important;
+  }
+</style>
 <style>@keyframes opinionDiagonalSheen{0%{transform:translateX(-160%) skewX(-24deg)}55%,100%{transform:translateX(260%) skewX(-24deg)}}.opinion-gold-sheen::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(252,211,77,.36),transparent);animation:opinionDiagonalSheen 2.8s ease-in-out infinite;pointer-events:none}
+
 @keyframes arrowUpFloatOnly {
     0%, 100% {
         transform: translateY(1.5px);
@@ -73,6 +86,8 @@
         transform: translateY(-2.5px);
     }
 }
+
+
 
 #backToTopBtn:not(.pointer-events-none) svg {
     animation: arrowUpFloatOnly 1.5s ease-in-out infinite;
@@ -2790,16 +2805,17 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
         </div>
 
         <!-- Gamification Badges -->
-<div id="badgesSection" class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-4">
+<div id="badgesSection" class="bg-slate-900 border border-slate-800 p-3.5 sm:p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-4">
     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 min-w-0">
             <button onclick="toggleSectionCollapse('badgesContainer', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار الأوسمة">➖</button>
-            <h3 class="font-bold text-white text-base flex items-center gap-2">
-                <span>🏅</span> أوسمة التميز والهمة القرآنية
+            <h3 class="font-bold text-white text-sm sm:text-base flex items-center gap-2 leading-snug">
+                <span class="shrink-0">🏅</span>
+                <span>أوسمة التميز والهمة القرآنية</span>
             </h3>
         </div>
     </div>
-    <div id="badgesContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-4 transition-all duration-300"></div>
+    <div id="badgesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 transition-all duration-300"></div>
 </div>
 
         
@@ -4196,44 +4212,45 @@ if (document.readyState === 'loading') {
                     }
                     
                     html += `<div id="quranTextContainer" class="text-justify md:text-center leading-[2.5] md:leading-[3] font-['Amiri_Quran',serif] transition-all duration-300" style="font-family: 'Amiri Quran', serif; direction: rtl; font-size: ${quranFontSize}px;">`;
-                    
-                    ayahs.forEach((ayah, index) => {
-                        let text = ayah.text;
-                        if (surahNumber != 1 && ayah.numberInSurah === 1) {
-                            text = text.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ /, '');
-                            text = text.replace(/^بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ /, '');
-                        }
 
-                        const isBookmarked = (savedBookmarkSurah == surahNumber && savedBookmarkAyah == ayah.numberInSurah);
-                        const markerColor = isBookmarked ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-800 border-emerald-500/30 text-emerald-400';
+ayahs.forEach((ayah, index) => {
+    let text = ayah.text;
+    if (surahNumber != 1 && surahNumber != 9 && ayah.numberInSurah === 1) {
+        text = text
+            .replace(/^\s*ب[\u064b-\u065f\u0670\u0640\u06d6-\u06ed]*س[\u064b-\u065f\u0670\u0640\u06d6-\u06ed]*م[\u064b-\u065f\u0670\u0640\u06d6-\u06ed]*\s+(?:\S+\s+){2}\S+\s*/u, '')
+            .trimStart();
+    }
 
-                        const words = text.trim().split(/\s+/);
-                        let visiblePart = text;
-                        let hiddenPart = '';
-                        if (words.length > 3) {
-                            const splitIdx = Math.max(2, Math.ceil(words.length * 0.45));
-                            visiblePart = words.slice(0, splitIdx).join(' ');
-                            hiddenPart = words.slice(splitIdx).join(' ');
-                        } else if (words.length > 1) {
-                            visiblePart = words[0];
-                            hiddenPart = words.slice(1).join(' ');
-                        }
-                        const ayahHtmlRendered = hiddenPart
-                            ? `<span class="ayah-visible-part">${visiblePart}</span> <span class="ayah-hidden-part" data-revealed="false" onclick="event.stopPropagation(); handleChallengePartClick(this, ${index})">${hiddenPart}</span>`
-                            : `${text}`;
+    const isBookmarked = (savedBookmarkSurah == surahNumber && savedBookmarkAyah == ayah.numberInSurah);
+    const markerColor = isBookmarked ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-800 border-emerald-500/30 text-emerald-400';
 
-                        html += `<span id="ayah-text-${index}" class="ayah-text cursor-pointer" onclick="playAyahByIndex(${index})" title="اضغط للاستماع">
-                                    ${ayahHtmlRendered} 
-                                 </span>
-                                 <span class="text-lg mx-1 px-2 border rounded-full inline-block min-w-[35px] text-center font-['Cairo'] shadow-sm cursor-pointer hover:scale-110 transition-transform ${markerColor}" onclick="toggleBookmark(${surahNumber}, ${ayah.numberInSurah})" title="${t.btnBookmark || 'إضافة/إزالة علامة توقف'}">
-                                    ${ayah.numberInSurah}
-                                 </span> `;
+    const words = text.trim().split(/\s+/);
+    let visiblePart = text;
+    let hiddenPart = '';
+    if (words.length > 3) {
+        const splitIdx = Math.max(2, Math.ceil(words.length * 0.45));
+        visiblePart = words.slice(0, splitIdx).join(' ');
+        hiddenPart = words.slice(splitIdx).join(' ');
+    } else if (words.length > 1) {
+        visiblePart = words[0];
+        hiddenPart = words.slice(1).join(' ');
+    }
+    const ayahHtmlRendered = hiddenPart
+        ? `<span class="ayah-visible-part">${visiblePart}</span> <span class="ayah-hidden-part" data-revealed="false" onclick="event.stopPropagation(); handleChallengePartClick(this, ${index})">${hiddenPart}</span>`
+        : `${text}`;
 
-                        if (tafsirData && tafsirData.code === 200) {
-                            const tafsirTextStr = tafsirData.data.ayahs[index].text;
-                            html += `<div class="block text-sm md:text-base text-slate-300 mt-4 mb-8 p-4 bg-slate-800/80 rounded-2xl font-['Cairo'] leading-relaxed border-r-4 border-amber-600 shadow-inner text-right w-full" style="font-size: ${Math.max(16, quranFontSize - 10)}px;">${tafsirTextStr}</div>`;
-                        }
-                    });
+    html += `<span id="ayah-text-${index}" class="ayah-text cursor-pointer" onclick="playAyahByIndex(${index})" title="اضغط للاستماع">
+                ${ayahHtmlRendered} 
+             </span>
+             <span class="text-lg mx-1 px-2 border rounded-full inline-block min-w-[35px] text-center font-['Cairo'] shadow-sm cursor-pointer hover:scale-110 transition-transform ${markerColor}" onclick="toggleBookmark(${surahNumber}, ${ayah.numberInSurah})" title="${t.btnBookmark || 'إضافة/إزالة علامة توقف'}">
+                ${ayah.numberInSurah}
+             </span> `;
+
+    if (tafsirData && tafsirData.code === 200) {
+        const tafsirTextStr = tafsirData.data.ayahs[index].text;
+        html += `<div class="block text-sm md:text-base text-slate-300 mt-4 mb-8 p-4 bg-slate-800/80 rounded-2xl font-['Cairo'] leading-relaxed border-r-4 border-amber-600 shadow-inner text-right w-full" style="font-size: ${Math.max(16, quranFontSize - 10)}px;">${tafsirTextStr}</div>`;
+    }
+});
                     
                     html += `</div>`;
                     container.innerHTML = html;
@@ -4676,15 +4693,54 @@ window.dedupeLeaderboardPlayers = function(list) {
         }
 
         function saveUsername() {
-            username = document.getElementById('usernameInput')?.value || '';
-            localStorage.setItem('quran_username', username);
-            updateReaderBadgeUI(username);
-            renderKhatmahCards();
-            renderBadges();
-            if (typeof window.syncUserLeaderboard === 'function' && window.latestUserStats) {
-                window.syncUserLeaderboard(window.latestUserStats);
-            }
+    const inputEl = document.getElementById('usernameInput');
+    username = inputEl?.value || '';
+    localStorage.setItem('quran_username', username);
+    updateReaderBadgeUI(username);
+    renderKhatmahCards();
+    renderBadges();
+
+    const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const currentNorm = norm(username);
+    const state = window.latestLeaderboardState || { players: [], myId: '' };
+    const myId = state.myId || localStorage.getItem('mutanafisun_user_id') || '';
+
+    const ownNamesRaw = JSON.parse(localStorage.getItem('mutanafisun_own_names') || '[]');
+    const ownNamesNorm = new Set(ownNamesRaw.map(norm).filter(Boolean));
+    if (currentNorm) {
+        ownNamesNorm.add(currentNorm);
+        localStorage.setItem('mutanafisun_own_names', JSON.stringify([...ownNamesNorm]));
+    }
+
+    let hintEl = document.getElementById('usernameDuplicateHint');
+    const hostContainer = inputEl?.closest('.name-shine-wrap') || inputEl?.parentElement;
+    if (!hintEl && hostContainer) {
+        hintEl = document.createElement('div');
+        hintEl.id = 'usernameDuplicateHint';
+        hintEl.className = 'block w-full basis-full text-[11px] text-amber-300 bg-amber-950/60 border border-amber-500/30 rounded-lg px-2.5 py-1 mt-1.5 hidden';
+        hostContainer.insertAdjacentElement('afterend', hintEl);
+    }
+
+    if (hintEl) {
+        const isTakenByOther = Boolean(currentNorm)
+            && !ownNamesNorm.has(currentNorm)
+            && Array.isArray(state.players)
+            && state.players.some(
+                (p) => p && norm(p.name) === currentNorm && (!myId || p.id !== myId)
+            );
+        if (isTakenByOther) {
+            hintEl.textContent = 'تنبيه: هذا الاسم مستخدم حالياً في لوحة الشرف؛ يُفضّل إضافة اسم ثنائي أو لقب لتمييز حسابك.';
+            hintEl.classList.remove('hidden');
+        } else {
+            hintEl.textContent = '';
+            hintEl.classList.add('hidden');
         }
+    }
+
+    if (typeof window.syncUserLeaderboard === 'function' && window.latestUserStats) {
+        window.syncUserLeaderboard(window.latestUserStats);
+    }
+}
 
         function applyTheme() {
             document.documentElement.classList.add('dark');
@@ -5190,27 +5246,25 @@ window.dedupeLeaderboardPlayers = function(list) {
                 { title: "قاريء الهمة", desc: `إنجاز ${totalPctAll}% من القرآن`, icon: '⭐' },
                 { title: "حافظ السور", desc: `${uniqueCompletedHifz} سورة حفظ مكتملة`, icon: '🏆' },
                 { title: "حافظ الأجزاء", desc: `${completedJuz} من 30 جزءاً`, icon: '📖' },
-                { title: "مكثر التلاوة", desc: `مستوى ${recitationLevel} (${formatLargeNumber(totalVersesAll)} آية)`, icon: '🌟' },
-                { title: "الصلاة على النبي", desc: `${formatLargeNumber(totalSalat)} صلاة مسجلة 💖`, icon: '<span class="text-emerald-400 text-5xl font-extrabold leading-none">ﷺ</span>' },
+                { title: "مكثر التلاوة", desc: `مستوى ${recitationLevel} · ${formatLargeNumber(totalVersesAll)} آية`, icon: '🌟' },
+                { title: "الصلاة على النبي", desc: `${formatLargeNumber(totalSalat)} صلاة مسجلة 💖`, icon: '<span class="text-emerald-400 text-3xl sm:text-4xl font-extrabold leading-none">ﷺ</span>' },
                 { title: "همة الطاعات", desc: `${activeDays} يوم استمرارية`, icon: '🔥' },
                 { title: "سفير الخير", desc: "تطبيق مُتَنَافِسُونَ المعتمد", icon: '👑' }
             ];
 
-            const isOddLast = badges.length % 2 === 1;
-            container.innerHTML = badges.map((b, idx) => {
-                const spanClass = (isOddLast && idx === badges.length - 1) ? ' col-span-2' : '';
-                return `
-                <div class="spectrum-card-wrap h-full${spanClass}">
+            container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 transition-all duration-300';
+
+            container.innerHTML = badges.map((b) => `
+                <div class="spectrum-card-wrap h-full">
                     <div class="spectrum-card-inner bg-slate-950/95 p-3.5 sm:p-4 h-full flex items-center gap-3 transition">
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl bg-slate-900/80 border border-slate-800/80 flex items-center justify-center text-2xl sm:text-3xl overflow-hidden">${b.icon}</div>
+                        <div class="w-11 h-11 sm:w-14 sm:h-14 shrink-0 rounded-xl bg-slate-900/80 border border-slate-800/80 flex items-center justify-center text-xl sm:text-3xl overflow-hidden">${b.icon}</div>
                         <div class="min-w-0 flex-1">
-                            <h4 class="stat-unified-title font-bold text-emerald-400 text-xs sm:text-sm leading-snug">${b.title}</h4>
-                            <p class="stat-unified-number text-[11px] sm:text-xs font-bold text-amber-400 mt-1 leading-snug break-words">${b.desc}</p>
+                            <h4 class="stat-unified-title font-bold text-emerald-400 text-sm leading-snug break-words">${b.title}</h4>
+                            <p class="stat-unified-number text-xs font-bold text-amber-400 mt-1 leading-snug break-words">${b.desc}</p>
                         </div>
                     </div>
                 </div>
-            `;
-            }).join('');
+            `).join('');
         }
 
         function toggleCardExpansion(cardEl) {
@@ -5623,61 +5677,62 @@ window.dedupeLeaderboardPlayers = function(list) {
             }
 
             filteredEntries.slice().reverse().forEach((item) => {
-                const origIndex = entries.indexOf(item);
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-800/50 transition';
+    const origIndex = entries.indexOf(item);
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-slate-800/50 transition';
 
-                if (item.type === 'صلاة على النبي') {
-                    tr.innerHTML = `
-                        <td class="p-4 text-center">${item.date}</td>
-                        <td class="p-4 text-center"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold border bg-emerald-950 text-emerald-300 border-emerald-800">${item.type} ﷺ</span></td>
-                        <td class="p-4 text-center font-bold text-white" colspan="5">
-                            الصلاة على النبي <span class="text-emerald-400">ﷺ</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400 font-extrabold">${formatLargeNumber(item.count)}</span> مرة
-                        </td>
-                        <td class="p-4 text-center space-x-2 space-x-reverse">
-                            <button onclick="editEntry(${origIndex})" class="text-cyan-400 hover:text-cyan-500 bg-cyan-950/40 px-2.5 py-1 rounded-lg border border-cyan-900 text-xs transition">${t.btnEdit || 'تعديل'}</button>
-                            <button onclick="deleteEntry(${origIndex})" class="text-red-400 hover:text-red-500 bg-red-950/40 px-2.5 py-1 rounded-lg border border-red-900 text-xs transition">${t.btnDelete || 'حذف'}</button>
-                        </td>
-                    `;
-                } else {
-                    let rawF = item.from !== undefined ? parseInt(item.from) : 1;
-                    let rawT = item.to !== undefined ? parseInt(item.to) : 7;
-                    
-                    let displayFrom = Math.min(rawF, rawT);
-                    let displayTo = Math.max(rawF, rawT);
-                    if (displayFrom === displayTo && displayFrom > 1) displayFrom = 1;
+    if (item.type === 'صلاة على النبي') {
+        const cleanSalatLabel = String(item.type || '').replace(/ﷺ/g, '').trim();
+        tr.innerHTML = `
+            <td class="p-4 text-center whitespace-nowrap">${item.date}</td>
+            <td class="p-4 text-center"><span class="inline-flex items-center justify-center gap-1 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-semibold border bg-emerald-950 text-emerald-300 border-emerald-800">${cleanSalatLabel} <span class="text-emerald-400">ﷺ</span></span></td>
+            <td class="p-4 text-center font-bold text-white whitespace-nowrap" colspan="5">
+                ${cleanSalatLabel} <span class="text-emerald-400">ﷺ</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400 font-extrabold">${formatLargeNumber(item.count)}</span> مرة
+            </td>
+            <td class="p-4 text-center whitespace-nowrap space-x-2 space-x-reverse">
+                <button onclick="editEntry(${origIndex})" class="text-cyan-400 hover:text-cyan-500 bg-cyan-950/40 px-2.5 py-1 rounded-lg border border-cyan-900 text-xs transition">${t.btnEdit || 'تعديل'}</button>
+                <button onclick="deleteEntry(${origIndex})" class="text-red-400 hover:text-red-500 bg-red-950/40 px-2.5 py-1 rounded-lg border border-red-900 text-xs transition">${t.btnDelete || 'حذف'}</button>
+            </td>
+        `;
+    } else {
+        let rawF = item.from !== undefined ? parseInt(item.from) : 1;
+        let rawT = item.to !== undefined ? parseInt(item.to) : 7;
 
-                    let countDisplay = Math.abs((displayTo - displayFrom) + 1);
-                    const sObj = surahsData.find(s => s.name === item.surah);
-                    if (sObj && countDisplay > sObj.total) countDisplay = sObj.total;
+        let displayFrom = Math.min(rawF, rawT);
+        let displayTo = Math.max(rawF, rawT);
+        if (displayFrom === displayTo && displayFrom > 1) displayFrom = 1;
 
-                    const formattedPages = (countDisplay / 6).toFixed(1);
-                    
-                    let localizedType = item.type;
-                    if(item.type === 'مراجعة') localizedType = t.optReview;
-                    if(item.type === 'حفظ') localizedType = t.optHifz;
-                    if(item.type === 'قراءة') localizedType = '📖 قراءة';
+        let countDisplay = Math.abs((displayTo - displayFrom) + 1);
+        const sObj = surahsData.find(s => s.name === item.surah);
+        if (sObj && countDisplay > sObj.total) countDisplay = sObj.total;
 
-                    let badgeColor = 'bg-indigo-950 text-indigo-300 border-indigo-800';
-                    if(item.type === 'مراجعة') badgeColor = 'bg-amber-950 text-amber-300 border-amber-800';
-                    if(item.type === 'قراءة') badgeColor = 'bg-sky-950 text-sky-300 border-sky-700';
+        const formattedPages = (countDisplay / 6).toFixed(1);
 
-                    tr.innerHTML = `
-                        <td class="p-4 text-center">${item.date}</td>
-                        <td class="p-4 text-center"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${badgeColor}">${localizedType}</span></td>
-                        <td class="p-4 text-center font-bold text-white">${item.surah}</td>
-                        <td class="p-4 text-center">${displayFrom}</td>
-                        <td class="p-4 text-center">${displayTo}</td>
-                        <td class="p-4 text-center font-semibold text-emerald-400">${formatLargeNumber(countDisplay)}</td>
-                        <td class="p-4 text-center text-cyan-400">${formattedPages}</td>
-                        <td class="p-4 text-center space-x-2 space-x-reverse">
-                            <button onclick="editEntry(${origIndex})" class="text-cyan-400 hover:text-cyan-500 bg-cyan-950/40 px-2.5 py-1 rounded-lg border border-cyan-900 text-xs transition">${t.btnEdit}</button>
-                            <button onclick="deleteEntry(${origIndex})" class="text-red-400 hover:text-red-500 bg-red-950/40 px-2.5 py-1 rounded-lg border border-red-900 text-xs transition">${t.btnDelete}</button>
-                        </td>
-                    `;
-                }
-                tbody.appendChild(tr);
-            });
+        let localizedType = item.type;
+        if (item.type === 'مراجعة') localizedType = t.optReview;
+        if (item.type === 'حفظ') localizedType = t.optHifz;
+        if (item.type === 'قراءة') localizedType = '📖 قراءة';
+
+        let badgeColor = 'bg-indigo-950 text-indigo-300 border-indigo-800';
+        if (item.type === 'مراجعة') badgeColor = 'bg-amber-950 text-amber-300 border-amber-800';
+        if (item.type === 'قراءة') badgeColor = 'bg-sky-950 text-sky-300 border-sky-700';
+
+        tr.innerHTML = `
+            <td class="p-4 text-center whitespace-nowrap">${item.date}</td>
+            <td class="p-4 text-center"><span class="inline-flex items-center justify-center gap-1 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-semibold border ${badgeColor}">${localizedType}</span></td>
+            <td class="p-4 text-center font-bold text-white whitespace-nowrap">${item.surah}</td>
+            <td class="p-4 text-center whitespace-nowrap">${displayFrom}</td>
+            <td class="p-4 text-center whitespace-nowrap">${displayTo}</td>
+            <td class="p-4 text-center font-semibold text-emerald-400 whitespace-nowrap">${formatLargeNumber(countDisplay)}</td>
+            <td class="p-4 text-center text-cyan-400 whitespace-nowrap">${formattedPages}</td>
+            <td class="p-4 text-center whitespace-nowrap space-x-2 space-x-reverse">
+                <button onclick="editEntry(${origIndex})" class="text-cyan-400 hover:text-cyan-500 bg-cyan-950/40 px-2.5 py-1 rounded-lg border border-cyan-900 text-xs transition">${t.btnEdit}</button>
+                <button onclick="deleteEntry(${origIndex})" class="text-red-400 hover:text-red-500 bg-red-950/40 px-2.5 py-1 rounded-lg border border-red-900 text-xs transition">${t.btnDelete}</button>
+            </td>
+        `;
+    }
+    tbody.appendChild(tr);
+});
         }
 
         let hifzChartRange = 'all';
