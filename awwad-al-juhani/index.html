@@ -2487,7 +2487,8 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
                 <h1 class="text-2xl font-black text-white flex items-center gap-2">
                     <span id="appTitle" class="text-emerald-400">مُتَنَافِسُونَ</span> 
                     <span id="appBadge" class="text-xs font-bold text-emerald-400 bg-slate-950 border border-emerald-500/70 px-3 py-1 rounded-xl shadow-[0_0_10px_rgba(16,185,129,0.25)] whitespace-nowrap shrink-0 w-fit">القرآن الكريم</span>
-                </h1>
+
+                <span id="giftBadge" class="text-xs font-bold text-amber-300 bg-amber-950/50 border border-amber-400/50 px-3 py-1 rounded-xl whitespace-nowrap shrink-0 w-fit hidden">\u0625\u0647\u062f\u0627\u0621 \u0625\u0644\u0649 \u0639\u0628\u062f\u0627\u0644\u0644\u0647 \u062d\u0633\u0646 \u0639\u0633\u064a\u0631\u064a</span>                </h1>
                 <p id="appSubtitle" class="text-slate-400 text-xs mt-1.5">متابعة الحفظ والمراجعة باحترافية عالية</p>
             </div>
         </div>
@@ -10486,5 +10487,283 @@ document.addEventListener('click', (e) => {
 </script>
 <!-- OPINIONS_MODAL_SYSTEM_END -->
 <script src="./telegram-report-config.js"></script>
-</body>
+<script>
+(function () {
+  const GIFT_STORAGE_KEY = 'mutanafisoon_gift_recipient';
+  const DEFAULT_GIFT_NAME = '';
+
+  function applyGiftRecipient() {
+    const badge = document.getElementById('giftBadge');
+    if (!badge) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const hasGiftParam = params.has('gift');
+    const rawGift = hasGiftParam ? (params.get('gift') || '').trim() : '';
+
+    let recipient = '';
+    if (hasGiftParam) {
+      if (!rawGift || rawGift === '0' || rawGift.toLowerCase() === 'none' || rawGift.toLowerCase() === 'off') {
+        localStorage.removeItem(GIFT_STORAGE_KEY);
+        recipient = '';
+      } else {
+        recipient = rawGift;
+        localStorage.setItem(GIFT_STORAGE_KEY, recipient);
+      }
+    } else {
+      const saved = (localStorage.getItem(GIFT_STORAGE_KEY) || '').trim();
+      recipient = saved || DEFAULT_GIFT_NAME;
+    }
+
+    const subtitleEl = Array.from(document.querySelectorAll('p, div, span')).find(el => {
+      const t = (el.textContent || '').trim();
+      return t.includes('\u0645\u062a\u0627\u0628\u0639\u0629 \u0627\u0644\u062d\u0641\u0638 \u0648\u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629');
+    });
+    if (subtitleEl && subtitleEl.parentElement && badge.parentElement !== subtitleEl.parentElement) {
+      subtitleEl.parentElement.insertBefore(badge, subtitleEl);
+    }
+
+    const perfBar = document.getElementById('perfModeSwitcher');
+    const perfContainer = perfBar ? (perfBar.closest('div.flex, div.grid, header, section') || perfBar.parentElement) : null;
+    if (perfContainer && perfContainer.parentElement && badge.parentElement !== perfContainer.parentElement) {
+      perfContainer.insertAdjacentElement('afterend', badge);
+    }
+
+    if (recipient) {
+      badge.className = 'w-full flex justify-center mt-1.5 mb-1';
+      badge.innerHTML = '<div class="inline-flex flex-col items-center justify-center text-amber-300 bg-amber-950/60 border border-amber-400/50 px-3 py-1 rounded-xl max-w-full w-fit"><div class="inline-flex items-center justify-center gap-1 text-[11px] font-bold leading-snug whitespace-nowrap"><span>\u{1F381}</span><span>\u0625\u0647\u062f\u0627\u0621</span></div><div id="giftRecipientText" class="text-xs font-bold text-center leading-snug break-words max-w-[260px] sm:max-w-none"></div></div>';
+      const nameEl = document.getElementById('giftRecipientText');
+      if (nameEl) nameEl.textContent = recipient;
+      badge.classList.remove('hidden');
+    } else {
+      badge.innerHTML = '';
+      badge.classList.add('hidden');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyGiftRecipient);
+  } else {
+    applyGiftRecipient();
+  }
+})();
+</script>
+System.Text.RegularExpressions.MatchEvaluator
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="giftGeneratorScript">
+(function(){
+  function ensureGiftModal(){
+    if(document.getElementById('giftGeneratorModal')) return;
+    const d=document.createElement('div');
+    d.id='giftGeneratorModal';
+    d.className='fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4';
+    d.innerHTML='<div class="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/40 p-5 text-slate-100 space-y-3" dir="rtl"><div class="flex justify-between items-center border-b border-slate-800 pb-2"><span class="font-bold text-amber-300 text-sm">\u{1F381} \u0625\u0647\u062f\u0627\u0621 \u0631\u0627\u0628\u0637 \u0627\u0644\u062a\u0637\u0628\u064a\u0642</span><button type="button" id="closeGiftGenBtn" class="text-slate-400 hover:text-white px-2">\u00d7</button></div><input id="giftRecipientInput" type="text" placeholder="\u0627\u0643\u062a\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0647\u062f\u0649 \u0625\u0644\u064a\u0647" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"/><input id="giftGeneratedUrl" type="text" readonly class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-amber-300"/><div class="flex gap-2"><button type="button" id="copyGiftUrlBtn" class="flex-1 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs py-2">\u0646\u0633\u062e \u0627\u0644\u0631\u0627\u0628\u0637</button><a id="openGiftUrlLink" href="#" target="_blank" class="rounded-xl bg-slate-800 text-amber-300 font-bold text-xs py-2 px-3">\u0641\u062a\u062d</a></div></div>';
+    document.body.appendChild(d);
+    const inp=document.getElementById('giftRecipientInput'), out=document.getElementById('giftGeneratedUrl'), lnk=document.getElementById('openGiftUrlLink'), cp=document.getElementById('copyGiftUrlBtn'), cl=document.getElementById('closeGiftGenBtn');
+    const upd=()=>{ const b=location.origin+location.pathname, v=(inp.value||'').trim(), u=v?(b+'?gift='+encodeURIComponent(v)):b; out.value=u; lnk.href=u; };
+    inp.addEventListener('input', upd); upd();
+    cp.addEventListener('click', ()=>{ navigator.clipboard?.writeText(out.value).catch(()=>{}); cp.textContent='\u062a\u0645 \u0627\u0644\u0646\u0633\u062e \u2713'; setTimeout(()=>cp.textContent='\u0646\u0633\u062e \u0627\u0644\u0631\u0627\u0628\u0637',1500); });
+    cl.addEventListener('click', ()=>{ d.classList.add('hidden'); d.classList.remove('flex'); });
+    d.addEventListener('click', e=>{ if(e.target===d){ d.classList.add('hidden'); d.classList.remove('flex'); } });
+  }
+  window.openGiftGeneratorModal=function(n){ ensureGiftModal(); const d=document.getElementById('giftGeneratorModal'), inp=document.getElementById('giftRecipientInput'); if(typeof n==='string'&&n.trim()){ inp.value=n.trim(); inp.dispatchEvent(new Event('input')); } d.classList.remove('hidden'); d.classList.add('flex'); setTimeout(()=>inp?.focus(),50); };
+})();
+</script>
+
+
+
+
+
+
+<script id="giftButtonInjector">
+(function(){
+  function placeInTopBar(){
+    if(document.getElementById('openGiftAppBtn')) return true;
+    const all = Array.from(document.querySelectorAll('button, a, span, div'));
+    const anchorEl = all.find(el => {
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      return (
+        t.includes('\u0627\u0644\u0625\u0636\u0627\u0641\u0627\u062a \u0627\u0644\u0630\u0643\u064a\u0629') ||
+        t.includes('\u062c\u0648\u0644\u0629 \u062a\u0639\u0631\u064a\u0641\u064a\u0629') ||
+        t.includes('\u062e\u062f\u0645\u0627\u062a \u0627\u0644\u0645\u062a\u0646\u0627\u0641\u0633\u0648\u0646') ||
+        t.includes('\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637')
+      ) && t.length <= 45 && el.querySelectorAll('button, a').length === 0;
+    });
+    if(!anchorEl) return false;
+    const btnAnchor = anchorEl.closest('button, a') || anchorEl;
+    if(!btnAnchor || !btnAnchor.parentElement) return false;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'openGiftAppBtn';
+    btn.className = 'inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-950/85 hover:bg-amber-900 text-amber-300 border border-amber-400/50 px-3 py-1.5 text-xs font-bold transition cursor-pointer whitespace-nowrap';
+    btn.innerHTML = '<span>\u{1F381}</span><span>\u0625\u0647\u062f\u0627\u0621 \u0627\u0644\u062a\u0637\u0628\u064a\u0642</span>';
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      if(typeof window.openGiftGeneratorModal === 'function') {
+        window.openGiftGeneratorModal();
+      }
+    });
+
+    btnAnchor.insertAdjacentElement('afterend', btn);
+    return true;
+  }
+
+  function startTopInjection(){
+    if(placeInTopBar()) return;
+    const mo = new MutationObserver(function(){
+      if(placeInTopBar()) mo.disconnect();
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    let ticks = 0;
+    const iv = setInterval(function(){
+      ticks++;
+      if(placeInTopBar() || ticks >= 30) clearInterval(iv);
+    }, 200);
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startTopInjection);
+  else startTopInjection();
+})();
+</script>
+
+
+
+
+
+<script id="giftModalHadith">
+(function(){
+  function ensureGiftButtonWorks(){
+    const btn = document.getElementById('openGiftAppBtn');
+    if(btn && !btn.dataset.giftBound){
+      btn.dataset.giftBound = '1';
+      btn.addEventListener('click', function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        if(typeof window.openGiftGeneratorModal === 'function'){
+          window.openGiftGeneratorModal();
+        } else {
+          const modal = document.getElementById('giftGeneratorModal');
+          if(modal) modal.classList.remove('hidden');
+        }
+      }, true);
+    }
+  }
+
+  function applyModalHadithOnce(){
+    const nodes = Array.from(document.querySelectorAll('div, span, h2, h3, p'));
+    const titleEl = nodes.find(el => {
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      return t.includes('\u0625\u0647\u062f\u0627\u0621 \u0631\u0627\u0628\u0637 \u0627\u0644\u062a\u0637\u0628\u064a\u0642') && t.length <= 45 && el.querySelectorAll('input').length === 0;
+    });
+    if(!titleEl) return false;
+
+    const modalCard = titleEl.closest('div[class*="max-w"], div[class*="rounded-2xl"], div[class*="rounded-3xl"]') || titleEl.parentElement;
+    if(!modalCard) return false;
+
+    let topBox = document.getElementById('giftHadithTopHeader');
+    if(!topBox){
+      topBox = document.createElement('div');
+      topBox.id = 'giftHadithTopHeader';
+      topBox.className = 'mb-3 pb-2.5 border-b border-amber-400/20 text-center pointer-events-none';
+      topBox.innerHTML = '<div class="text-sm font-bold text-amber-300">\u00ab\u062a\u064e\u0647\u064e\u0627\u062f\u064e\u0648\u0652\u0627 \u062a\u064e\u062d\u064e\u0627\u0628\u064f\u0651\u0648\u0627\u06bb</div><div class="text-[11px] font-medium text-emerald-400 mt-0.5">\u0627\u0644\u0631\u0627\u0648\u064a: \u0623\u0628\u0648 \u0647\u0631\u064a\u0631\u0629 \u0631\u0636\u064a \u0627\u0644\u0644\u0647 \u0639\u0646\u0647</div>';
+      modalCard.insertBefore(topBox, modalCard.firstElementChild);
+    }
+    return true;
+  }
+
+  let tries = 0;
+  const iv = setInterval(function(){
+    tries++;
+    ensureGiftButtonWorks();
+    const done = applyModalHadithOnce();
+    if((done && tries >= 5) || tries >= 25) clearInterval(iv);
+  }, 250);
+})();
+</script>
+
+
+<script id="giftClearBtnInjector">
+(function(){
+  function hasActiveGift(){
+    const params = new URLSearchParams(window.location.search);
+    if(params.get('gift')) return true;
+    try {
+      return Object.keys(localStorage).some(k => k.toLowerCase().includes('gift') && localStorage.getItem(k));
+    } catch(_) {
+      return false;
+    }
+  }
+
+  function clearGiftAndReload(){
+    try {
+      Object.keys(localStorage).forEach(k => {
+        if(k.toLowerCase().includes('gift')) localStorage.removeItem(k);
+      });
+    } catch(_) {}
+    const url = new URL(window.location.href);
+    url.searchParams.delete('gift');
+    window.location.replace(url.toString());
+  }
+
+  function removeOldBadgeClearBtn(){
+    const oldBadgeBtn = document.getElementById('clearGiftBadgeBtn');
+    if(oldBadgeBtn) oldBadgeBtn.remove();
+  }
+
+  function findLowerButtonsContainer(){
+    const buttons = Array.from(document.querySelectorAll('button'));
+    const resetBtn = buttons.find(b => {
+      const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      return t.includes('\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637') || t.includes('\u062a\u0635\u062f\u064a\u0631') || t.includes('\u0627\u0633\u062a\u064a\u0631\u0627\u062f');
+    });
+    return resetBtn ? resetBtn.parentElement : null;
+  }
+
+  function placeClearInLowerBar(){
+    removeOldBadgeClearBtn();
+    if(!hasActiveGift()) return false;
+    if(document.getElementById('clearGiftLowerBtn')) return true;
+
+    const container = findLowerButtonsContainer();
+    if(!container) return false;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'clearGiftLowerBtn';
+    btn.className = 'inline-flex items-center justify-center gap-1 rounded-xl border border-red-400/35 bg-red-950/60 hover:bg-red-900/75 px-3 py-1.5 text-xs font-medium text-red-200 transition cursor-pointer whitespace-nowrap';
+    btn.textContent = '\u00d7 \u0645\u0633\u062d \u0627\u0644\u0625\u0647\u062f\u0627\u0621';
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      clearGiftAndReload();
+    });
+
+    container.appendChild(btn);
+    return true;
+  }
+
+  let tries = 0;
+  const iv = setInterval(function(){
+    tries++;
+    const done = placeClearInLowerBar();
+    if(done && tries >= 5) clearInterval(iv);
+    if(tries >= 35) clearInterval(iv);
+  }, 250);
+})();
+</script>
+
