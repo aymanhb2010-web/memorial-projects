@@ -8,8 +8,8 @@
   <link rel="canonical" href="https://ruqayah-quran.vercel.app/">
 
     <!-- Open Graph / WhatsApp Preview Meta Tags -->
-    <meta property="og:title" content="مُتَنَافِسُونَ - صدقة جارية عن: رُقَيَّة">
-    <meta property="og:description" content="صدقة جارية عن: رُقَيَّة - تطبيق متكامل لمتابعة الحفظ والمراجعة باحترافية عالية.">
+    <meta property="og:title" content="متنافسون - صدقة جارية عن : رُقَيَّة">">">
+    <meta property="og:description" content="تطبيق متنافسون لمتابعة الأعمال والعبادات - صدقة جارية عن : رُقَيَّة">">.">
     <meta property="og:image" content="https://ruqayah-quran.vercel.app/preview.png">
     <meta property="og:url" content="https://ruqayah-quran.vercel.app/">
     <meta property="og:type" content="website">
@@ -3145,7 +3145,7 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
                 title="عرض سجل التغييرات والإصدارات"
             >
                 <span>الإصدار</span>
-                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.2</span>
+                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.3</span>
                 <span class="text-slate-500">• سجل التغييرات</span>
             </button>
         </div>
@@ -4405,13 +4405,13 @@ ayahs.forEach((ayah, index) => {
             const shareData = {
                 title: 'تطبيق مُتَنَافِسُونَ للقرآن الكريم',
                 text: 'تطبيق رائع لمتابعة حفظ ومراجعة القرآن الكريم باحترافية عالية. جربه الآن واستمتع بالأجر والمنافسة في الخيرات!',
-                url: window.location.href
+                url: 'https://114surah.com/'
             };
             try {
                 if (navigator.share) {
                     await navigator.share(shareData);
                 } else {
-                    await navigator.clipboard.writeText(window.location.href);
+                    await navigator.clipboard.writeText('https://114surah.com/');
                     alert('📋 تم نسخ رابط التطبيق بنجاح! يمكنك مشاركته مع أحبابك.');
                 }
             } catch (err) {
@@ -9995,7 +9995,7 @@ document.addEventListener('click', (e) => {
     }
 })();
 (() => {
-    const APP_VERSION = "v1.5.2";
+    const APP_VERSION = "v1.5.3";
     const STORAGE_KEY = "app_perf_mode";
     const VALID_MODES = ["auto", "full", "lite"];
 
@@ -10146,20 +10146,20 @@ document.addEventListener('click', (e) => {
 <script>
 (() => {
     const SEEN_VERSION_KEY = "app_last_seen_version";
-    const CURRENT_VERSION = window.APP_VERSION || "v1.5.2";
+    const CURRENT_VERSION = window.APP_VERSION || "v1.5.3";
 
     // سجل الإصدارات (أضف الإصدار الأحدث دائماً في الأعلى)
     const RELEASE_NOTES = [
         {
-          version: "v1.5.2",
-          date: "2026-11-25",
-          title: "فلترة خريطة الختمة بالأرقام الحية وتحديث الكاش",
-          summary: "إضافة شريط فلترة سريع لسور الخريطة البصرية (114 سورة) مع عرض الأرقام الحية لكل حالة وتحديث إصدار كاش التطبيق.",
-          changes: [
-            "• إضافة أزرار فلترة حسب حالة السورة (الكل، مكتملة، قيد الإنجاز، قراءة فقط، متأخرة، غير مبدوءة).",
-            "• ربط كل زر فلترة بعدّاده الحي المطابق لعدادات الحالات أعلى الخريطة وتحديثه تلقائياً.",
-            "• تحديث كاش الخدمة (mutanafisun-pwa-v2) لضمان وصول التحديثات الجديدة بسلاسة."
-          ]
+          version: "v1.5.3",
+            date: "2026-11-28",
+            title: "ميزة الإهداء وحذف الإهداء وتثبيت رابط المشاركة",
+            summary: "إضافة ميزة الإهداء وحذف الإهداء وتثبيت رابط المشاركة الأساسي وتحديث الكاش إلى v1.5.3.",
+            changes: [
+                "إضافة ميزة الإهداء وإمكانية حذف الإهداء بسهولة.",
+                "تثبيت رابط المشاركة الأساسي وتوحيد إصدار v1.5.3.",
+                "تحديث كاش التطبيق إلى mutanafisun-pwa-v1.5.3.",
+            ],
         },
     {
       version: "v1.5.1",
@@ -10547,7 +10547,6 @@ document.addEventListener('click', (e) => {
   }
 })();
 </script>
-System.Text.RegularExpressions.MatchEvaluator
 </html>
 
 
@@ -10766,4 +10765,7 @@ System.Text.RegularExpressions.MatchEvaluator
   }, 250);
 })();
 </script>
+
+
+
 

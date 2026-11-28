@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'mutanafisun-pwa-v2';
+﻿const CACHE_NAME = 'mutanafisun-pwa-v1.5.3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -36,3 +36,5 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(event.request))
   );
 });
+
+
