@@ -1,13 +1,13 @@
-{
+﻿{
   "name": "مُتنافسون - متابعة القرآن الكريم  صدقة جارية عن :  مُحَمَّد الهِنْدِيّ",
   "short_name": "مُتنافسون",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "/preview.png",
+      "src": "./preview.png",
       "sizes": "512x512",
       "type": "image/png"
     }
