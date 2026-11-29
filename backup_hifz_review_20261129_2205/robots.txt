@@ -1,0 +1,5 @@
+﻿User-agent: *
+Allow: /
+Disallow: /0011.html
+
+Sitemap: https://114surah.com/sitemap.xml
