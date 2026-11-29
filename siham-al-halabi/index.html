@@ -2509,6 +2509,9 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
                 <input type="text" id="usernameInput" oninput="saveUsername()" placeholder="اكتب اسمك هنا..." class="bg-transparent text-slate-200 font-bold text-xs focus:outline-none w-24 placeholder-slate-500">
             </div>
         </div>
+        <button type="button" id="btnHisnMuslim" onclick="typeof toggleHisnModal==='function'?toggleHisnModal():(typeof openHisnModal==='function'&&openHisnModal())" class="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-bold text-rose-300 bg-rose-950/70 border border-rose-400/85 rounded-xl animate-pulse-red hover:bg-rose-900/70 hover:border-rose-300 transition-colors gap-1.5">
+            <span>🕌</span><span>حصن المسلم</span>
+        </button>
         <button onclick="toggleQuranModal()" id="btnOpenQuran" class="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-bold text-emerald-400 bg-slate-950 border border-emerald-500/70 rounded-xl animate-pulse-emerald hover:bg-slate-800 transition-colors gap-1.5">
             <span>📖</span><span>تصفح المصحف</span>
         </button>
@@ -3332,6 +3335,7 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
     <span class="smart-addons-sparkle" aria-hidden="true">✨</span>
     <span id="mushafSmartDot" class="smart-addons-dot" aria-hidden="true"></span>
 </button>
+<button type="button" id="btnMushafMutashabihat" onclick="window.openMushafMutashabihat && window.openMushafMutashabihat()" class="bg-amber-900/40 border-2 border-amber-600/80 text-amber-300 px-3 py-1.5 rounded-xl font-bold hover:bg-amber-800/60 transition shadow-sm text-xs sm:text-sm shrink-0 cursor-pointer" title="المتشابهات القرآنية">المتشابهات</button>
 
     <select id="quranReaderSurahSelect" onchange="fetchSurah(this.value)" class="bg-slate-700 border border-emerald-500/50 text-emerald-400 font-bold rounded-xl px-3 py-1.5 focus:outline-none shadow-sm cursor-pointer text-xs sm:text-sm max-w-[140px] md:max-w-xs min-w-0"></select>
 
@@ -10764,3 +10768,2329 @@ document.addEventListener('click', (e) => {
 
 
 
+
+<!-- HISN_AL_MUSLIM_MODULE_START -->
+<style>
+  #hisnModalBackdrop { backdrop-filter: blur(6px); }
+  .hisn-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+  .hisn-scroll::-webkit-scrollbar-thumb { background: rgba(251, 113, 133, 0.45); border-radius: 9999px; }
+  .hisn-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.65); }
+</style>
+
+<div id="hisnModalBackdrop" class="fixed inset-0 z-[9999] hidden bg-slate-950/80 p-3 sm:p-6 overflow-y-auto" dir="rtl" aria-hidden="true">
+  <div class="mx-auto max-w-4xl rounded-2xl border border-rose-400/40 bg-slate-900 text-slate-100 shadow-2xl overflow-hidden my-2">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/90 px-4 sm:px-6 py-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block h-2.5 w-2.5 rounded-full bg-rose-400"></span>
+          <h2 class="text-lg sm:text-xl font-bold text-rose-300">حصن المسلم — الأذكار والأحاديث الصحيحة</h2>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">أحاديث ثابتة في الصحيحين (البخاري ومسلم / متفق عليه) مع توثيق الراوي والمصدر والتخريج</p>
+      </div>
+      <button type="button" id="hisnCloseBtn" class="rounded-xl border border-slate-700 bg-slate-800 hover:bg-rose-900/60 px-3.5 py-2 text-sm font-medium text-slate-200 transition cursor-pointer">
+        إغلاق ✕
+      </button>
+    </div>
+
+    <div class="p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <input type="text" id="hisnSearchInput" placeholder="ابحث بكلمة أو قسم أو راوٍ (مثال: أذكار المساء، النوم، الاستغفار، شداد بن أوس...)"
+            class="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-rose-400 focus:outline-none" />
+        </div>
+        <button type="button" id="hisnResetFiltersBtn" class="rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 px-4 py-2.5 text-xs sm:text-sm text-amber-300 transition cursor-pointer">
+          إعادة ضبط الفلاتر
+        </button>
+      </div>
+
+      <div>
+        <div class="mb-2 flex items-center justify-between text-xs text-slate-400">
+          <span>فهرس الأقسام والتصفية السريعة:</span>
+          <span id="hisnCountLabel" class="text-rose-300 font-medium"></span>
+        </div>
+        <div id="hisnSectionsBar" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="hisnIndexQuickJump" class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+        <div class="text-xs font-semibold text-amber-300 mb-2">الفهرس المرتب للأذكار (انتقال مباشر):</div>
+        <div id="hisnIndexLinks" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+
+      <div id="hisnListContainer" class="hisn-scroll max-h-[56vh] overflow-y-auto space-y-3 pr-1"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const HISN_DATA = [
+    {
+      id: "sabah-1",
+      section: "أذكار الصباح",
+      title: "سيد الاستغفار",
+      text: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.",
+      narrator: "شداد بن أوس رضي الله عنه",
+      source: "صحيح البخاري (6306)",
+      repeat: 1
+    },
+    {
+      id: "sabah-2",
+      section: "أذكار الصباح",
+      title: "دعاء الصباح بالربوبية والإسلام والتوحيد",
+      text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.",
+      narrator: "عبد الله بن مسعود رضي الله عنه",
+      source: "صحيح مسلم (2723)",
+      repeat: 1
+    },
+    {
+      id: "sabah-3",
+      section: "أذكار الصباح",
+      title: "التعوذ بكلمات الله التامات من شر ما خلق",
+      text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.",
+      narrator: "أبو هريرة رضي الله عنه",
+      source: "صحيح مسلم (2708)",
+      repeat: 3
+    },
+    {
+      id: "masaa-1",
+      section: "أذكار المساء",
+      title: "دعاء المساء بالربوبية والملك والحمد",
+      text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.",
+      narrator: "عبد الله بن مسعود رضي الله عنه",
+      source: "صحيح مسلم (2723)",
+      repeat: 1
+    },
+    {
+      id: "masaa-2",
+      section: "أذكار المساء",
+      title: "اللهم بك أمسينا وبك أصبحنا",
+      text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.",
+      narrator: "أبو هريرة رضي الله عنه",
+      source: "صحيح مسلم (2723) / أخرجه البخاري في الأدب المفرد بسند صحيح",
+      repeat: 1
+    },
+    {
+      id: "masaa-3",
+      section: "أذكار المساء",
+      title: "الاستغفار والتوبة في المساء",
+      text: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ.",
+      narrator: "أبو سعيد الخدري أو ابن مسعود رضي الله عنهما",
+      source: "أصل الاستغفار ثابت في صحيح مسلم (2702) وصحيح البخاري",
+      repeat: 3
+    },
+    {
+      id: "nawm-1",
+      section: "أذكار النوم",
+      title: "باسمك اللهم أموت وأحيا",
+      text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.",
+      narrator: "حذيفة بن اليمان رضي الله عنه",
+      source: "صحيح البخاري (6314)",
+      repeat: 1
+    },
+    {
+      id: "nawm-2",
+      section: "أذكار النوم",
+      title: "دعاء وضع الجنب على الفراش",
+      text: "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ.",
+      narrator: "البراء بن عازب رضي الله عنه",
+      source: "متفق عليه: صحيح البخاري (247) وصحيح مسلم (2710)",
+      repeat: 1
+    },
+    {
+      id: "nawm-3",
+      section: "أذكار النوم",
+      title: "التسبيح والتحميد والتكبير عند المنام",
+      text: "سُبْحَانَ اللَّهِ (33) وَالْحَمْدُ لِلَّهِ (33) وَاللَّهُ أَكْبَرُ (34).",
+      narrator: "علي بن أبي طالب رضي الله عنه",
+      source: "متفق عليه: صحيح البخاري (6318) وصحيح مسلم (2727)",
+      repeat: 1
+    },
+    {
+      id: "istighaz-1",
+      section: "أذكار الاستيقاظ",
+      title: "الحمد لله الذي أحيانا بعدما أماتنا",
+      text: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.",
+      narrator: "حذيفة بن اليمان رضي الله عنه",
+      source: "صحيح البخاري (6312)",
+      repeat: 1
+    },
+    {
+      id: "salah-1",
+      section: "أذكار بعد الصلاة",
+      title: "الاستغفار والسلام بعد الصلاة",
+      text: "أَسْتَغْفِرُ اللَّهَ (ثلاثاً)، اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.",
+      narrator: "ثوبان مولى رسول الله ﷺ رضي الله عنه",
+      source: "صحيح مسلم (591)",
+      repeat: 1
+    },
+    {
+      id: "salah-2",
+      section: "أذكار بعد الصلاة",
+      title: "التهليل والتسبيح والتحميد والتكبير دبر كل صلاة",
+      text: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ.",
+      narrator: "المغيرة بن شعبة رضي الله عنه",
+      source: "متفق عليه: صحيح البخاري (844) وصحيح مسلم (593)",
+      repeat: 1
+    },
+    {
+      id: "aam-1",
+      section: "أذكار عامة",
+      title: "سبحان الله وبحمده سبحان الله العظيم",
+      text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ.",
+      narrator: "أبو هريرة رضي الله عنه",
+      source: "متفق عليه: صحيح البخاري (6406) وصحيح مسلم (2694)",
+      repeat: 1
+    },
+    {
+      id: "aam-2",
+      section: "أذكار عامة",
+      title: "لا حول ولا قوة إلا بالله",
+      text: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.",
+      narrator: "أبو موسى الأشعري رضي الله عنه",
+      source: "متفق عليه: صحيح البخاري (6384) وصحيح مسلم (2704)",
+      repeat: 1
+    },
+    {
+      id: "aam-3",
+      section: "أذكار عامة",
+      title: "لا إله إلا الله وحده لا شريك له له الملك وله الحمد وهو على كل شيء قدير",
+      text: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+      narrator: "أبو هريرة رضي الله عنه",
+      source: "متفق عليه: صحيح البخاري (3293) وصحيح مسلم (2693)",
+      repeat: 1
+    }
+  ];
+
+  const SECTIONS = [
+    "الكل",
+    "أذكار الصباح",
+    "أذكار المساء",
+    "أذكار النوم",
+    "أذكار الاستيقاظ",
+    "أذكار بعد الصلاة",
+    "أذكار عامة"
+  ];
+
+  let activeSection = "الكل";
+  let searchQuery = "";
+  const counters = {};
+
+  function openHisnModal(initialSection) {
+    if (initialSection && SECTIONS.includes(initialSection)) {
+      activeSection = initialSection;
+    }
+    const backdrop = document.getElementById("hisnModalBackdrop");
+    if (!backdrop) return;
+    backdrop.classList.remove("hidden");
+    backdrop.style.display = "block";
+    backdrop.setAttribute("aria-hidden", "false");
+    renderSectionsBar();
+    renderIndexLinks();
+    renderItems();
+    const input = document.getElementById("hisnSearchInput");
+    if (input) setTimeout(() => input.focus(), 50);
+  }
+
+  function closeHisnModal() {
+    const backdrop = document.getElementById("hisnModalBackdrop");
+    if (!backdrop) return;
+    backdrop.classList.add("hidden");
+    backdrop.style.display = "none";
+    backdrop.setAttribute("aria-hidden", "true");
+  }
+
+  function toggleHisnModal(initialSection) {
+    const backdrop = document.getElementById("hisnModalBackdrop");
+    if (!backdrop) return;
+    if (backdrop.classList.contains("hidden") || backdrop.style.display === "none") {
+      openHisnModal(initialSection);
+    } else {
+      closeHisnModal();
+    }
+  }
+
+  window.openHisnModal = openHisnModal;
+  window.closeHisnModal = closeHisnModal;
+  window.toggleHisnModal = toggleHisnModal;
+
+  function wireExistingHisnButton() {
+    const btn = document.getElementById("btnHisnMuslim");
+    if (!btn || btn.dataset.hisnFullWired === "1") return;
+    btn.dataset.hisnFullWired = "1";
+    btn.removeAttribute("onclick");
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      toggleHisnModal("الكل");
+    });
+  }
+
+  function renderSectionsBar() {
+    const bar = document.getElementById("hisnSectionsBar");
+    if (!bar) return;
+    bar.innerHTML = "";
+    SECTIONS.forEach(sec => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = sec;
+      const isActive = activeSection === sec;
+      b.className = isActive
+        ? "rounded-lg bg-rose-500 text-slate-950 font-bold px-3 py-1.5 text-xs transition cursor-pointer"
+        : "rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 px-3 py-1.5 text-xs transition cursor-pointer";
+      b.addEventListener("click", () => {
+        activeSection = sec;
+        renderSectionsBar();
+        renderIndexLinks();
+        renderItems();
+      });
+      bar.appendChild(b);
+    });
+  }
+
+  function getFilteredItems() {
+    const q = searchQuery.trim().toLowerCase();
+    return HISN_DATA.filter(item => {
+      const secMatch = activeSection === "الكل" || item.section === activeSection;
+      if (!secMatch) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.section.toLowerCase().includes(q) ||
+        item.text.toLowerCase().includes(q) ||
+        item.narrator.toLowerCase().includes(q) ||
+        item.source.toLowerCase().includes(q)
+      );
+    });
+  }
+
+  function renderIndexLinks() {
+    const idxBox = document.getElementById("hisnIndexLinks");
+    if (!idxBox) return;
+    const list = getFilteredItems();
+    idxBox.innerHTML = "";
+    if (!list.length) {
+      idxBox.innerHTML = '<span class="text-slate-500">لا توجد عناصر في الفهرس للبحث الحالي</span>';
+      return;
+    }
+    list.forEach((item, i) => {
+      const a = document.createElement("a");
+      a.href = "#hisn-card-" + item.id;
+      a.textContent = (i + 1) + ". " + item.title;
+      a.className = "rounded-md border border-slate-700/80 bg-slate-900 hover:border-rose-400/60 px-2.5 py-1 text-slate-300 hover:text-rose-300 transition";
+      a.addEventListener("click", e => {
+        const targetCard = document.getElementById("hisn-card-" + item.id);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          targetCard.classList.add("ring-2", "ring-amber-300/70");
+          setTimeout(() => targetCard.classList.remove("ring-2", "ring-amber-300/70"), 1200);
+        }
+      });
+      idxBox.appendChild(a);
+    });
+  }
+
+  function renderItems() {
+    const container = document.getElementById("hisnListContainer");
+    const countLabel = document.getElementById("hisnCountLabel");
+    if (!container) return;
+    const list = getFilteredItems();
+    if (countLabel) countLabel.textContent = "عدد النتائج: " + list.length;
+
+    if (!list.length) {
+      container.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/70 p-6 text-center text-sm text-slate-400">لا توجد أذكار مطابقة للبحث أو القسم المحدد.</div>';
+      return;
+    }
+
+    container.innerHTML = "";
+    list.forEach((item, idx) => {
+      const currentCount = counters[item.id] || 0;
+      const card = document.createElement("div");
+      card.id = "hisn-card-" + item.id;
+      card.className = "rounded-xl border border-slate-800 bg-slate-950/75 p-4 space-y-2.5 transition";
+
+      const topRow = document.createElement("div");
+      topRow.className = "flex flex-wrap items-center justify-between gap-2";
+      topRow.innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-rose-500/20 px-2 text-xs font-bold text-rose-300">${idx + 1}</span>
+          <h3 class="font-bold text-sm sm:text-base text-amber-300">${item.title}</h3>
+        </div>
+        <span class="rounded-md bg-slate-800 px-2.5 py-1 text-[11px] text-rose-300">${item.section}</span>
+      `;
+
+      const textEl = document.createElement("p");
+      textEl.className = "text-sm sm:text-base leading-relaxed text-slate-100 whitespace-pre-line";
+      textEl.textContent = item.text;
+
+      const footerRow = document.createElement("div");
+      footerRow.className = "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs";
+
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "flex flex-wrap items-center gap-2 text-slate-400";
+      metaDiv.innerHTML = `
+        <span>الراوي: <strong class="text-slate-200 font-medium">${item.narrator}</strong></span>
+        <span>•</span>
+        <span>المصدر: <strong class="text-slate-200 font-medium">${item.source}</strong></span>
+        <span>•</span>
+        <span>العدد المأثور: <strong class="text-amber-300">${item.repeat}</strong></span>
+      `;
+
+      const counterBtn = document.createElement("button");
+      counterBtn.type = "button";
+      counterBtn.className = "rounded-lg border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 px-3 py-1 text-xs font-semibold text-rose-300 transition cursor-pointer";
+      counterBtn.textContent = "عدّاد التكرار: " + currentCount + (item.repeat > 1 ? " / " + item.repeat : "");
+      counterBtn.addEventListener("click", () => {
+        counters[item.id] = (counters[item.id] || 0) + 1;
+        counterBtn.textContent = "عدّاد التكرار: " + counters[item.id] + (item.repeat > 1 ? " / " + item.repeat : "");
+      });
+
+      footerRow.appendChild(metaDiv);
+      footerRow.appendChild(counterBtn);
+
+      card.appendChild(topRow);
+      card.appendChild(textEl);
+      card.appendChild(footerRow);
+      container.appendChild(card);
+    });
+  }
+
+  function initHisnModule() {
+    wireExistingHisnButton();
+    const closeBtn = document.getElementById("hisnCloseBtn");
+    const backdrop = document.getElementById("hisnModalBackdrop");
+    const searchInput = document.getElementById("hisnSearchInput");
+    const resetBtn = document.getElementById("hisnResetFiltersBtn");
+
+    if (closeBtn && !closeBtn.dataset.bound) {
+      closeBtn.dataset.bound = "1";
+      closeBtn.addEventListener("click", closeHisnModal);
+    }
+    if (backdrop && !backdrop.dataset.bound) {
+      backdrop.dataset.bound = "1";
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) closeHisnModal();
+      });
+    }
+    if (searchInput && !searchInput.dataset.bound) {
+      searchInput.dataset.bound = "1";
+      searchInput.addEventListener("input", e => {
+        searchQuery = e.target.value || "";
+        renderIndexLinks();
+        renderItems();
+      });
+    }
+    if (resetBtn && !resetBtn.dataset.bound) {
+      resetBtn.dataset.bound = "1";
+      resetBtn.addEventListener("click", () => {
+        activeSection = "الكل";
+        searchQuery = "";
+        if (searchInput) searchInput.value = "";
+        renderSectionsBar();
+        renderIndexLinks();
+        renderItems();
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", initHisnModule);
+  window.addEventListener("load", initHisnModule);
+  const wireTimer = setInterval(wireExistingHisnButton, 250);
+  setTimeout(() => { clearInterval(wireTimer); wireExistingHisnButton(); }, 8000);
+})();
+</script>
+<!-- HISN_AL_MUSLIM_MODULE_END -->
+<!-- MUSHAF_MUTASHABIHAT_MODULE_START -->
+<div id="mushafMutashabihatModal" style="z-index: 2147483647;" class="fixed inset-0 hidden bg-slate-950/85 p-3 sm:p-6 overflow-y-auto" dir="rtl" aria-hidden="true">
+  <div class="mx-auto max-w-5xl rounded-2xl border border-emerald-500/40 bg-slate-900 text-slate-100 shadow-2xl overflow-hidden my-2">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/90 px-4 sm:px-6 py-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-emerald-300">صفحة المتشابهات في المصحف</h2>
+        <p class="mt-1 text-xs text-slate-400">ضوابط وفروق لفظية مستفادة من مناهج كتب المتشابهات التراثية الموثوقة (صياغة تلخيصية تعليمية)</p>
+      </div>
+      <button type="button" id="mutashabihatCloseBtn" class="rounded-xl border border-slate-700 bg-slate-800 hover:bg-rose-900/60 px-3.5 py-2 text-sm font-medium text-slate-200 transition cursor-pointer">
+        إغلاق ✕
+      </button>
+    </div>
+
+    <div class="p-4 sm:p-6 space-y-4">
+      <div>
+        <div class="text-xs font-semibold text-emerald-300 mb-2">الكتاب المعتمد:</div>
+        <div id="mutashabihatBooksBar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input type="text" id="mutashabihatSearchInput" placeholder="ابحث بلفظ أو فرق أو سورة..."
+          class="sm:col-span-2 rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-400 focus:outline-none" />
+        <select id="mutashabihatSurahFilter" class="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none">
+          <option value="الكل">كل السور (114)</option>
+        </select>
+        <select id="mutashabihatTypeFilter" class="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none">
+          <option value="الكل">كل أنواع الفروق</option>
+          <option value="تقديم وتأخير">تقديم وتأخير</option>
+          <option value="زيادة أو نقص لفظ">زيادة أو نقص لفظ</option>
+          <option value="اختلاف حرف أو صيغة">اختلاف حرف أو صيغة</option>
+          <option value="اختلاف السياق والختام">اختلاف السياق والختام</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <span id="mutashabihatActiveBookNote" class="text-emerald-300 font-medium"></span>
+        <span id="mutashabihatCountLabel" class="text-slate-300"></span>
+      </div>
+
+      <div id="mutashabihatToast" class="hidden rounded-xl border border-emerald-500/35 bg-emerald-950/50 px-3.5 py-2 text-xs text-emerald-200"></div>
+
+            <div id="mutashabihatCardsContainer" class="max-h-[58vh] overflow-y-auto space-y-4 pr-1"></div>
+      <div class="rounded-xl border border-slate-800 bg-slate-950/90 px-4 py-2.5 text-[11px] text-slate-400 leading-relaxed">
+        <strong class="text-emerald-300">توضيح المصدر والأمانة العلمية:</strong> الضوابط والشروحات المعروضة هي <span class="text-slate-200">صياغة تلخيصية تعليمية</span> مستفادة من مناهج الكتب التراثية المعتمدة في علم المتشابهات (<em>البرهان</em> للكرماني ت 505هـ، و<em>درة التنزيل</em> للإسكافي ت 420هـ، و<em>كشف المعاني</em> لابن جماعة ت 733هـ — وجميعها متون تراثية في الملكية العامة)، وليست نقلاً حرفياً لنصوصها.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const BOOKS = [
+    { id: "karmani", name: "البرهان في متشابه القرآن — الكرماني (ت 505هـ)", note: "المرجع: البرهان في متشابه القرآن للكرماني — يعتني ببيان المتشابه وتوجيه الفروق." },
+    { id: "iskafi", name: "درة التنزيل وغرة التأويل — الإسكافي (ت 420هـ)", note: "المرجع: درة التنزيل وغرة التأويل للخطيب الإسكافي — يبرز اللطائف والفرق السياقي." },
+    { id: "zawawi", name: "كشف المعاني في المتشابه — ابن جماعة (ت 733هـ)", note: "المرجع التراثي: كشف المعاني في المتشابه من المثاني لابن جماعة (ت 733هـ) — يعتني بضبط الفروق وتوجيهها." },
+    { id: "all", name: "جميع الكتب المختارة", note: "مقارنة شاملة لتوجيهات الكتب الثلاثة المعتمدة لكل موضع متشابه." }
+  ];
+
+  const ALL_SURAHS = [
+    "الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس",
+    "هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه",
+    "الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم",
+    "لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر",
+    "فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق",
+    "الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة",
+    "الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج",
+    "نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس",
+    "التكوير","الإنفطار","المطففين","الإنشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد",
+    "الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات",
+    "القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر",
+    "المسد","الإخلاص","الفلق","الناس"
+  ];
+
+  const ITEMS = [
+    {
+      id: "m-1", surah: "البقرة", surahNum: 2, ayahNum: 62, verseRef: "البقرة: 62", type: "تقديم وتأخير",
+      diffSummary: "تقديم «والنصارى» على «الصابئين» في البقرة، وعكسه في المائدة، مع اختلاف السياق في الحج.",
+      primaryExcerpt: "موضع البقرة يذكر الأصناف بنسق محدد ضمن سياق بني إسرائيل، بينما تختلف المواضع النظيرة في ترتيب الألفاظ أو الإعراب.",
+      parallels: [
+        { ref: "المائدة: 69", detail: "تقديم «الصابئون» على «النصارى» مع مراعاة موقعها الإعرابي في الجملة." },
+        { ref: "الحج: 17", detail: "ورود ذكر الطوائف في سياق الفصل بين الفرق يوم القيامة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مواقع اجتماع هذه الألفاظ في السور الثلاث ويُنبّه على اختلاف ترتيبها ومواقعها لضبط القارئ.",
+        iskafi: "الإسكافي: يوجّه اختلاف الترتيب بحسب السياق والسباق ومراعاة انسجام الكلام مع ما قبله وما بعده.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع البقرة بتقديم النصارى على الصابئين، وموضع المائدة بعكس الترتيب لعدم الخلط بينهما."
+      }
+    },
+    {
+      id: "m-2", surah: "البقرة", surahNum: 2, ayahNum: 35, verseRef: "البقرة: 35", type: "اختلاف حرف أو صيغة",
+      diffSummary: "العطف بالواو «وكلا» في البقرة مقابل الفاء «فكلا» في الأعراف مع اختلاف القيد اللاحق.",
+      primaryExcerpt: "في البقرة جاء الأمر بالأكل مقيداً بصفة «رغداً»، وفي الأعراف جاء بصيغة تفيد الترتيب والاتساع في الموضع.",
+      parallels: [
+        { ref: "الأعراف: 19", detail: "ورودها بالفاء «فكلا» مع عبارة «من حيث شئتما» في سياق قصة آدم وزوجه." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن الفرق بين لفظي الموضعين في البقرة والأعراف ويُنبّه على خصوصية كل عبارة في سورتها.",
+        iskafi: "الإسكافي: يوضح دلالة حرف العطف ومعنى القيد اللفظي في كل سورة بما يخدم المعنى العام للقصة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): ضابط الحفظ أن البقرة بالواو مع «رغداً»، والأعراف بالفاء مع «من حيث شئتما»."
+      }
+    },
+    {
+      id: "m-3", surah: "آل عمران", surahNum: 3, ayahNum: 126, verseRef: "آل عمران: 126", type: "زيادة أو نقص لفظ",
+      diffSummary: "اقتران «وما النصر إلا من عند الله» في آل عمران بلفظ «العزيز الحكيم» في سياق التثبيت.",
+      primaryExcerpt: "يربط الموضع بين جعل البشرى وتطمئن القلوب وبين نسبة النصر الكامل إلى الله وحده.",
+      parallels: [
+        { ref: "الأنفال: 10", detail: "ورود المعنى ذاته في سياق غزوة بدر مع اقترانها بذكر عزة الله وحكمته." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مواضع ورود هذه الجملة في القرآن ويُوضّح الفروق اللفظية بين سياقي آل عمران والأنفال.",
+        iskafi: "الإسكافي: يبرز المعنى البلاغي لحصر النصر في إرادة الله وتثبيت النفوس عند المواجهة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): ينبّه الحافظ إلى التمييز بين سياق آل عمران وسياق الأنفال حتى لا يلتبس حفظ الآيتين."
+      }
+    },
+    {
+      id: "m-4", surah: "النساء", surahNum: 4, ayahNum: 58, verseRef: "النساء: 58", type: "اختلاف السياق والختام",
+      diffSummary: "الجمع بين أداء الأمانات إلى أهلها والحكم بالعدل في سياق الأحكام العامة في سورة النساء.",
+      primaryExcerpt: "يؤكد الموضع على رعاية الحقوق والأمانات قبل الفصل بين الناس بالقضاء والحكم.",
+      parallels: [
+        { ref: "المائدة: 42", detail: "سياق الحكم بين الناس بالقسط في قضايا التحاكم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن اختصاص موضع النساء بجمع الأمانات والحكم بالعدل ضمن نسق الآيات المدنية.",
+        iskafi: "الإسكافي: يبرز تلازم الأمانة والعدل في استقامة المعاملات وحفظ حقوق الناس.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ افتتاح الموضع بـ«إن الله يأمركم أن تؤدوا الأمانات إلى أهلها» في سورة النساء."
+      }
+    },
+    {
+      id: "m-5", surah: "المائدة", surahNum: 5, ayahNum: 69, verseRef: "المائدة: 69", type: "تقديم وتأخير",
+      diffSummary: "تقديم «والصابئون» على «النصارى» في المائدة مقارنة بتقديم «والنصارى» على «الصابئين» في البقرة.",
+      primaryExcerpt: "يأتي الموضع في سياق بيان حال أهل الكتاب ومن آمن منهم بالله واليوم الآخر وعمل صالحاً.",
+      parallels: [
+        { ref: "البقرة: 62", detail: "تقديم «والنصارى» على «الصابئين» في سياق مختلف." },
+        { ref: "الحج: 17", detail: "ذكر الطوائف في سياق الفصل بينها يوم القيامة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين ترتيب الطوائف في المائدة والبقرة والحج ويُنبّه على اختلاف مواقعها.",
+        iskafi: "الإسكافي: يوجّه مراعاة اللفظ والنسق الكلامي في المائدة بحسب سياق الآية.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): ضابط المراجعة أن في المائدة «والصابئون والنصارى»، وفي البقرة عكسه."
+      }
+    },
+    {
+      id: "m-6", surah: "الأنعام", surahNum: 6, ayahNum: 151, verseRef: "الأنعام: 151", type: "اختلاف السياق والختام",
+      diffSummary: "سياق النواهي الكبرى في الأنعام وما يقابلها من الوصايا في الإسراء مع اختلاف بعض الألفاظ والخواتيم.",
+      primaryExcerpt: "يجمع الموضع جملة من الأوامر والنواهي الجامعة في سياق واحد مترابط.",
+      parallels: [
+        { ref: "الإسراء: 23–37", detail: "تناول جملة من الوصايا المشابهة في المعنى مع اختلاف الصياغة وتفصيل بعض الأحكام." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين نسق الوصايا في الأنعام ونسقها في الإسراء ويُبيّن مواطن التوافق والاختلاف.",
+        iskafi: "الإسكافي: يوضح أثر اختلاف السياق العام لكل سورة في اختيار الألفاظ وترتيب المعاني.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط الفروق الدقيقة بين مواضع النهي عن قتل الأولاد والوصايا المتقاربة لتثبيت الحفظ."
+      }
+    },
+    {
+      id: "m-7", surah: "الأعراف", surahNum: 7, ayahNum: 19, verseRef: "الأعراف: 19", type: "اختلاف حرف أو صيغة",
+      diffSummary: "مجيئها بالفاء «فكلا» مع عبارة «من حيث شئتما» في الأعراف مقابل «وكلا منها رغداً» في البقرة.",
+      primaryExcerpt: "يرد الموضع في سياق إسكان آدم وزوجه الجنة والنهي عن قرب الشجرة في سورة الأعراف.",
+      parallels: [
+        { ref: "البقرة: 35", detail: "ورودها بواو العطف «وكلا منها رغداً»." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سبب مجيئها بالفاء «فكلا» هنا و«من حيث شئتما» تمييزاً لها عن البقرة.",
+        iskafi: "الإسكافي: يوضح معنى التعقيب والترتيب في سياق قصة آدم في الأعراف.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): ضابط الحفظ أن في الأعراف «فكلا من حيث شئتما»، وفي البقرة «وكلا منها رغداً»."
+      }
+    },
+    {
+      id: "m-8", surah: "الأنفال", surahNum: 8, ayahNum: 10, verseRef: "الأنفال: 10", type: "زيادة أو نقص لفظ",
+      diffSummary: "اقتران «وما النصر إلا من عند الله» في الأنفال بختام «إن الله عزيز حكيم» مباشرة في سياق بدر.",
+      primaryExcerpt: "يبين أن النصر بيد الله وحده لا بكثرة العدد أو العدة في مواطن المواجهة.",
+      parallels: [
+        { ref: "آل عمران: 126", detail: "ورود المعنى ذاته في سياق التثبيت والوعد بالبشرى." }
+      ],
+      notes: {
+        karmani: "الكرماني: يقارن بين لفظ الآية في الأنفال ولفظها في آل عمران وبيان الفروق بينهما.",
+        iskafi: "الإسكافي: يبرز ختم الآية بـ«إن الله عزيز حكيم» لمناسبة سياق بدر والنصر.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): ينبّه الحافظ إلى عدم خلط خاتمة الأنفال مع نسق آل عمران."
+      }
+    },
+    {
+      id: "m-9", surah: "التوبة", surahNum: 9, ayahNum: 100, verseRef: "التوبة: 100", type: "زيادة أو نقص لفظ",
+      diffSummary: "ورود «تجري تحتها الأنهار» دون «من» في هذا الموضع من سورة التوبة.",
+      primaryExcerpt: "يأتي في سياق الثناء على السابقين الأولين من المهاجرين والأنصار والذين اتبعوهم بإحسان.",
+      parallels: [
+        { ref: "التوبة: 72", detail: "موضع آخر في سورة التوبة ضمن وعد المؤمنين والمؤمنات." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مواضع «تحتها الأنهار» و«من تحتها الأنهار» في سورة التوبة وغيرها.",
+        iskafi: "الإسكافي: يوضح تناسب اللفظ مع سياق الثناء والجزاء في الآية.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ أن في التوبة 100 جاءت «تجري تحتها الأنهار» بلا «من»."
+      }
+    },
+    {
+      id: "m-10", surah: "يونس", surahNum: 10, ayahNum: 10, verseRef: "يونس: 10", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح دعوى أهل الجنة بـ«سبحانك اللهم» وتحيتهم «سلام» وختام دعواهم بالحمد لله رب العالمين.",
+      primaryExcerpt: "يصور حال أهل الجنة في نعيمهم ودوام تسبيحهم وحمدهم لربهم.",
+      parallels: [
+        { ref: "الأعراف: 43", detail: "سياق نزع الغل من صدور أهل الجنة وحمدهم لله الذي هداهم لهذا." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن خصائص سياق دعاء أهل الجنة في سورة يونس ومقارنتها بغيرها.",
+        iskafi: "الإسكافي: يبرز افتتاح دعواهم بالتسبيح وختامها بالحمد لله رب العالمين.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ أن لفظ «دعواهم فيها سبحانك اللهم» في سورة يونس."
+      }
+    },
+    {
+      id: "m-11", surah: "هود", surahNum: 11, ayahNum: 11, verseRef: "هود: 11", type: "اختلاف السياق والختام",
+      diffSummary: "استثناء الذين صبروا وعملوا الصالحات فوعدوا بمغفرة وأجر كبير بعد بيان تقلب الإنسان.",
+      primaryExcerpt: "يبرز أثر الصبر والعمل الصالح في نيل المغفرة والأجر الكبير عند تغير الأحوال.",
+      parallels: [
+        { ref: "هود: 9–10", detail: "الآيات المتقدمة في سياق حال الإنسان عند زوال النعمة أو حصولها." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن تكرر هذا الاستثناء في سياق هود وتناسبه مع أحوال الإنسان.",
+        iskafi: "الإسكافي: يوضح الجمع بين الصبر والعمل الصالح في هذا الموضع.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ خاتمة الآية بـ«لهم مغفرة وأجر كبير» في هود: 11."
+      }
+    },
+    {
+      id: "m-12", surah: "يوسف", surahNum: 12, ayahNum: 87, verseRef: "يوسف: 87", type: "اختلاف حرف أو صيغة",
+      diffSummary: "النهي عن اليأس من «روح الله» في سورة يوسف مقابل «رحمة ربه» في سورة الحجر.",
+      primaryExcerpt: "يأتي في وصية يعقوب عليه السلام لبنيه بالبحث عن يوسف وأخيه وعدم القنوط.",
+      parallels: [
+        { ref: "الحجر: 56", detail: "قول إبراهيم عليه السلام: «ومن يقنط من رحمة ربه إلا الضالون»." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن صيغة «روح الله» في يوسف مقابل «رحمة ربه» في الحجر.",
+        iskafi: "الإسكافي: يوضح سياق يعقوب عليه السلام في البحث عن يوسف وأخيه.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ أن في يوسف «من روح الله»، وفي الحجر «من رحمة ربه»."
+      }
+    },
+    {
+      id: "m-13", surah: "الحجر", surahNum: 15, ayahNum: 9, verseRef: "الحجر: 9", type: "زيادة أو نقص لفظ",
+      diffSummary: "تأكيد حفظ الذكر بلفظ «إنا نحن نزلنا الذكر وإنا له لحافظون» في سورة الحجر.",
+      primaryExcerpt: "يقرر حفظ الله للقرآن الكريم صوناً له من التبديل والتحريف.",
+      parallels: [
+        { ref: "النحل: 44", detail: "إنزال الذكر ليبين للناس ما نزل إليهم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن تأكيد الحفظ في سورة الحجر ومناسبته للقرآن الكريم.",
+        iskafi: "الإسكافي: يبرز قوة التوكيد في «إنا نحن نزلنا الذكر وإنا له لحافظون».",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ أن هذا اللفظ خاص بسورة الحجر في الآية التاسعة."
+      }
+    },
+    {
+      id: "m-14", surah: "النحل", surahNum: 16, ayahNum: 97, verseRef: "النحل: 97", type: "اختلاف السياق والختام",
+      diffSummary: "وعد الحياة الطيبة لمن عمل صالحاً من ذكر أو أنثى وهو مؤمن مع زيادة الأجر بأحسن ما كانوا يعملون.",
+      primaryExcerpt: "يجمع بين طمأنينة الحياة الطيبة في الدنيا وجزاء العمل الصالح بأحسنه.",
+      parallels: [
+        { ref: "غافر: 40", detail: "جزاء من عمل سيئة فلا يجزى إلا مثلها ومن عمل صالحاً من ذكر أو أنثى وهو مؤمن." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين وعد «حياة طيبة» في النحل وبين نظائرها في سياق العمل الصالح.",
+        iskafi: "الإسكافي: يبرز عموم الوعد بالجزاء الحسن لكل مؤمن ومؤمنة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ أن «فلنحيينه حياة طيبة» في النحل: 97."
+      }
+    },
+    {
+      id: "m-15", surah: "الإسراء", surahNum: 17, ayahNum: 1, verseRef: "الإسراء: 1", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح الإسراء بـ«سبحان الذي أسرى بعبده ليلاً من المسجد الحرام إلى المسجد الأقصى».",
+      primaryExcerpt: "يفتتح السورة بتنزيه الله وتعظيم شأن الإسراء وربط المسجدين.",
+      parallels: [
+        { ref: "الإسراء: 31", detail: "سياق النهي عن قتل الأولاد خشية إملاق في سورة الإسراء." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن افتتاح السورة بـ«سبحان الذي أسرى» وعظمة هذا الحدث.",
+        iskafi: "الإسكافي: يوضح تنزيه الله وتعظيم شأن الإسراء بالمسجد الأقصى.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ افتتاح الإسراء بـ«سبحان الذي أسرى بعبده ليلاً»."
+      }
+    }    ,
+    {
+      id: "m-16", surah: "الكهف", surahNum: 18, ayahNum: 1, verseRef: "الكهف: 1", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح سورة الكهف بالحمد لله الذي أنزل على عبده الكتاب ولم يجعل له عوجاً قيماً.",
+      primaryExcerpt: "يأتي الافتتاح في سياق تعظيم القرآن وبيان استقامته لينذر بأساً شديداً ويبشر المؤمنين.",
+      parallels: [
+        { ref: "سبأ: 1", detail: "افتتاح سورة سبأ بالحمد لله الذي له ما في السماوات وما في الأرض." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن افتتاح الكهف بـ«ولم يجعل له عوجاً قيماً» وارتباطه بإنذار الكفار وبشارة المؤمنين.",
+        iskafi: "الإسكافي: يوضح معنى «قيماً» بعد نفي العوج لتقرير كمال الهداية واستقامة المنهج.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ أن «ولم يجعل له عوجاً قيماً» في أول سورة الكهف."
+      }
+    },
+    {
+      id: "m-17", surah: "مريم", surahNum: 19, ayahNum: 2, verseRef: "مريم: 2", type: "اختلاف السياق والختام",
+      diffSummary: "ذكر رحمة ربك لعبده زكريا في سياق النداء الخفي والضعف الظاهر.",
+      primaryExcerpt: "يبرز الموضع شمول رحمة الله في إجابة دعاء زكريا عليه السلام رغم كبر السن.",
+      parallels: [
+        { ref: "الأنبياء: 89", detail: "دعاء زكريا عليه السلام: «رب لا تذرني فرداً وأنت خير الوارثين»." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن نسق قصة زكريا في سورة مريم ومقارنتها بموضعها في سورة الأنبياء.",
+        iskafi: "الإسكافي: يوضح دلالة إضافة «الرحمة» إلى «ربك» في مستهل قصة زكريا في مريم.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ افتتاح القصة في مريم بـ«ذكر رحمة ربك عبده زكريا»."
+      }
+    },
+    {
+      id: "m-18", surah: "طه", surahNum: 20, ayahNum: 114, verseRef: "طه: 114", type: "زيادة أو نقص لفظ",
+      diffSummary: "توجيه النبي صلى الله عليه وسلم بسؤال الزيادة في العلم بلفظ «وقل رب زدني علماً».",
+      primaryExcerpt: "يؤكد شرف العلم وطلب الزيادة فيه بعد استقرار القرآن وتبين الهدى.",
+      parallels: [
+        { ref: "القيامة: 16", detail: "توجيه المتابعة والترتيل في تلقي الوحي وعدم العجلة به." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن خصوصية هذا الدعاء في سورة طه وموقعه بعد بيان شأن القرآن.",
+        iskafi: "الإسكافي: يبرز أن الله لم يأمر نبيه بالاستزادة من شيء سوى العلم لرفعة قدره.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ أن «وقل رب زدني علماً» في سورة طه في الآية الرابعة عشرة بعد المئة."
+      }
+    },
+    {
+      id: "m-19", surah: "الأنبياء", surahNum: 21, ayahNum: 87, verseRef: "الأنبياء: 87", type: "اختلاف السياق والختام",
+      diffSummary: "نداء ذي النون في الظلمات وتسليمه وإقراره بالظلم للنفس مع رجاء الإجابة.",
+      primaryExcerpt: "يجمع بين التوحيد والاعتراف بالتقصير في سياق تفريج الكروب عن الأنبياء.",
+      parallels: [
+        { ref: "الصافات: 139–148", detail: "تفصيل قصة يونس عليه السلام في الالتقام والنبذ بالعراء." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين إيجاز قصة ذي النون في الأنبياء وبسطها في الصافات.",
+        iskafi: "الإسكافي: يوضح أثر التسبيح والاعتراف في نجاة ذي النون من الغم.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ لفظ «لا إله إلا أنت سبحانك إني كنت من الظالمين» في الأنبياء: 87."
+      }
+    },
+    {
+      id: "m-20", surah: "الحج", surahNum: 22, ayahNum: 17, verseRef: "الحج: 17", type: "تقديم وتأخير",
+      diffSummary: "ذكر الأصناف المتعددة في سياق الفصل يوم القيامة وأن الله على كل شيء شهيد.",
+      primaryExcerpt: "يأتي في سياق الخصومة والفصل بين المؤمنين وسائر الطوائف يوم القيامة.",
+      parallels: [
+        { ref: "البقرة: 62", detail: "ذكر الأصناف في سياق الجزاء والعمل الصالح." },
+        { ref: "المائدة: 69", detail: "ذكر الأصناف في سياق أهل الكتاب والصابئين." }
+      ],
+      notes: {
+        karmani: "الكرماني: يجمع بين مواضع ذكر هذه الطوائف في الحج والبقرة والمائدة ويبيّن فرق السياق.",
+        iskafi: "الإسكافي: يوجّه ختم الآية بـ«إن الله على كل شيء شهيد» لمناسبة الفصل يوم القيامة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ خاتمة موضع الحج «إن الله على كل شيء شهيد»."
+      }
+    },
+    {
+      id: "m-21", surah: "المؤمنون", surahNum: 23, ayahNum: 1, verseRef: "المؤمنون: 1", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح سورة المؤمنون بحكم الفلاح للمؤمنين الموصوفين بالخشوع في صلاتهم.",
+      primaryExcerpt: "يفتتح السورة بتقرير فلاح المؤمنين وذكر أول صفاتهم العملية وهي الخشوع.",
+      parallels: [
+        { ref: "البقرة: 5", detail: "ختام أوصاف المتقين بـ«وأولئك هم المفلحون»." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن افتتاح المؤمنون بـ«قد أفلح المؤمنون» وترتيب الصفات بعدها.",
+        iskafi: "الإسكافي: يوضح تقديم الخشوع في الصلاة لكونه عماد الصلة بالله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع المؤمنون «قد أفلح المؤمنون الذين هم في صلاتهم خاشعون»."
+      }
+    },
+    {
+      id: "m-22", surah: "النور", surahNum: 24, ayahNum: 35, verseRef: "النور: 35", type: "اختلاف السياق والختام",
+      diffSummary: "تمثيل نور الله في قلب المؤمن وهدايته بالمشكاة والمصباح والزجاجة والشجرة المباركة.",
+      primaryExcerpt: "يضرب المثل لنور الهداية والوحي ووضوحه في النفوس المستعدة له.",
+      parallels: [
+        { ref: "النور: 40", detail: "مقابلة نور الإيمان بظلمات الكفر المتراكمة في البحر." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن ألفاظ المثل في آية النور وترابطها في بيان الهداية.",
+        iskafi: "الإسكافي: يبرز دقة التشبيهات في تقريب معاني الهداية والعلم إلى الأذهان.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ تسلسل أوصاف المصباح والزجاجة والزيتونة في النور: 35."
+      }
+    },
+    {
+      id: "m-23", surah: "الفرقان", surahNum: 25, ayahNum: 63, verseRef: "الفرقان: 63", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح صفات عباد الرحمن بالمشية على الأرض هوناً ومقابلة الجاهلين بالسلام.",
+      primaryExcerpt: "يبدأ بيان صفات عباد الرحمن بالسكينة والوقار وحسن المعاملة.",
+      parallels: [
+        { ref: "الفرقان: 74–75", detail: "ختام صفات عباد الرحمن بسؤال ذرية قرة أعين وجعلهم للمتقين إماماً." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن بداية أوصاف عباد الرحمن في سورة الفرقان وتدرجها.",
+        iskafi: "الإسكافي: يوضح معنى «هوناً» في المشي وأثره في صفاء السمت والتواضع.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع صفات عباد الرحمن في الفرقان: 63."
+      }
+    },
+    {
+      id: "m-24", surah: "الشعراء", surahNum: 26, ayahNum: 80, verseRef: "الشعراء: 80", type: "اختلاف حرف أو صيغة",
+      diffSummary: "نسبة الشفاء إلى الله وحده في قول إبراهيم عليه السلام «وإذا مرضت فهو يشفين».",
+      primaryExcerpt: "يظهر أدب الدعاء والبيان في نسبة الخير والهداية والشفاء إلى الله تعالى.",
+      parallels: [
+        { ref: "الشعراء: 78–79", detail: "نسبة الخلق والهداية والإطعام والسقي إلى الله في السياق نفسه." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن دقة التعبير في آيات إبراهيم في الشعراء وتناسب ألفاظها.",
+        iskafi: "الإسكافي: يوضح لطيفة إسناد المرض إلى العبارة العامة وإسناد الشفاء صراحة إلى الله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ لفظ «وإذا مرضت فهو يشفين» في سورة الشعراء: 80."
+      }
+    },
+    {
+      id: "m-25", surah: "النمل", surahNum: 27, ayahNum: 30, verseRef: "النمل: 30", type: "اختلاف السياق والختام",
+      diffSummary: "إشارة بلقيس إلى أن الكتاب من سليمان وافتتاحه بـ«بسم الله الرحمن الرحيم».",
+      primaryExcerpt: "يبرز مكانة البسملة في مطلع الرسالة وتأثيرها في نفس ملكة سبأ.",
+      parallels: [
+        { ref: "النمل: 29", detail: "قولها: «يا أيها الملأ إني ألقي إلي كتاب كريم»." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن ذكر البسملة في سورة النمل ضمن قصة سليمان والهدهد وسبأ.",
+        iskafi: "الإسكافي: يوضح وصفها الكتاب بـ«الكريم» لما اشتمل عليه من التسمية والدعوة إلى الله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع «إنه من سليمان وإنه بسم الله الرحمن الرحيم» في النمل: 30."
+      }
+    },
+    {
+      id: "m-26", surah: "القصص", surahNum: 28, ayahNum: 77, verseRef: "القصص: 77", type: "اختلاف السياق والختام",
+      diffSummary: "الجمع بين ابتغاء الدار الآخرة فيما آتاه الله وعدم نسيان النصيب من الدنيا مع الإحسان.",
+      primaryExcerpt: "يوازن بين السعي للآخرة والانتفاع المباح بالدنيا دون إفساد أو طغيان.",
+      parallels: [
+        { ref: "البقرة: 201", detail: "الدعاء بالجمع بين حسنة الدنيا وحسنة الآخرة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن موضع هذه الوصية في قصة قارون في سورة القصص.",
+        iskafi: "الإسكافي: يوضح ترتيب المراتب في الآية وتقديم طلب الآخرة مع مراعاة النصيب.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ لفظ «وابتغ فيما آتاك الله الدار الآخرة» في القصص: 77."
+      }
+    },
+    {
+      id: "m-27", surah: "العنكبوت", surahNum: 29, ayahNum: 69, verseRef: "العنكبوت: 69", type: "اختلاف السياق والختام",
+      diffSummary: "ختام سورة العنكبوت بالوعد بالهداية للذين جاهدوا في الله وأن الله لمع المحسنين.",
+      primaryExcerpt: "يربط بين المجاهدة الصادقة في سبيل الله وبين فتح سبل الهداية والتوفيق.",
+      parallels: [
+        { ref: "العنكبوت: 6", detail: "قاعدة المجاهدة في السورة: «ومن جاهد فإنما يجاهد لنفسه»." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن ارتباط ختام العنكبوت ببداياتها في الابتلاء والمجاهدة.",
+        iskafi: "الإسكافي: يوضح جمع الختام بين هداية المجاهدين ومعية الله للمحسنين.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ خاتمة العنكبوت «والذين جاهدوا فينا لنهدينهم سبلنا»."
+      }
+    },
+    {
+      id: "m-28", surah: "الروم", surahNum: 30, ayahNum: 30, verseRef: "الروم: 30", type: "اختلاف السياق والختام",
+      diffSummary: "إقامة الوجه للدين حنيفاً وفطرة الله التي فطر الناس عليها ولا تبديل لخلق الله.",
+      primaryExcerpt: "يقرر ثبات الفطرة السليمة واستقامة التوجه إلى الدين القيم.",
+      parallels: [
+        { ref: "البينة: 5", detail: "الأمر بعبادة الله مخلصين له الدين حنفاء." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق الفطرة وإقامة الوجه للدين في سورة الروم.",
+        iskafi: "الإسكافي: يوضح معنى «فطرة الله» ونفي التبديل لخلق الله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع «فطرة الله التي فطر الناس عليها» في الروم: 30."
+      }
+    },
+    {
+      id: "m-29", surah: "لقمان", surahNum: 31, ayahNum: 13, verseRef: "لقمان: 13", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح وصية لقمان لابنه بالنهي عن الشرك وبيان أنه لظلم عظيم.",
+      primaryExcerpt: "يبدأ الحكيم وعظ ابنه بتصحيح العقيدة وتنزيه الله عن الشرك.",
+      parallels: [
+        { ref: "النساء: 48", detail: "بيان خطورة الشرك بالله وأنه لا يغفر." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن افتتاح وصايا لقمان بالنهي عن الشرك في سورة لقمان.",
+        iskafi: "الإسكافي: يوضح وصف الشرك بـ«لظلم عظيم» لمنافاة حقيقة العبودية والعدل.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «وإذ قال لقمان لابنه وهو يعظه يا بني لا تشرك بالله» في لقمان: 13."
+      }
+    },
+    {
+      id: "m-30", surah: "السجدة", surahNum: 32, ayahNum: 16, verseRef: "السجدة: 16", type: "اختلاف السياق والختام",
+      diffSummary: "تجافي جنوبهم عن المضاجع ودعاء ربهم خوفاً وطمعاً ومما رزقهم ينفقون.",
+      primaryExcerpt: "يصف قيام الليل والابتهال إلى الله خوفاً من عقابه وطمعاً في رحمته.",
+      parallels: [
+        { ref: "الذاريات: 17–18", detail: "وصف قلة الهجوع بالليل والاستغفار بالأسحار." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق صفات المتقين في سورة السجدة ومقارنتها بالذاريات.",
+        iskafi: "الإسكافي: يوضح الجمع بين الخوف والطمع في الدعاء والإنفاق مما رزقهم الله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «تتجافى جنوبهم عن المضاجع» في السجدة: 16."
+      }
+    },
+    {
+      id: "m-31", surah: "الأحزاب", surahNum: 33, ayahNum: 21, verseRef: "الأحزاب: 21", type: "اختلاف السياق والختام",
+      diffSummary: "تقرير الأسوة الحسنة في رسول الله صلى الله عليه وسلم لمن كان يرجو الله واليوم الآخر وذكر الله كثيراً.",
+      primaryExcerpt: "يؤسس للاقتداء بالنبي صلى الله عليه وسلم في الثبات والصدق وكثرة الذكر.",
+      parallels: [
+        { ref: "الممتحنة: 4", detail: "ذكر الأسوة الحسنة في إبراهيم والذين معه." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن موضع الأسوة الحسنة في النبي صلى الله عليه وسلم في سورة الأحزاب.",
+        iskafi: "الإسكافي: يوضح اشتراط رجاء الله واليوم الآخر وكثرة الذكر لتمام الاقتداء.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «لقد كان لكم في رسول الله أسوة حسنة» في الأحزاب: 21."
+      }
+    },
+    {
+      id: "m-32", surah: "سبأ", surahNum: 34, ayahNum: 1, verseRef: "سبأ: 1", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح سورة سبأ بالحمد لله الذي له ما في السماوات وما في الأرض وله الحمد في الآخرة.",
+      primaryExcerpt: "يقرر عموم ملك الله وحمده في الأولى والآخرة وهو الحكيم الخبير.",
+      parallels: [
+        { ref: "الكهف: 1", detail: "افتتاح الكهف بالحمد لله على إنزال الكتاب." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن افتتاح سبأ بالحمد لله وشموليته للدنيا والآخرة.",
+        iskafi: "الإسكافي: يوضح ختم الآية بـ«وهو الحكيم الخبير» لمناسبة تدبير الملك والخبرة بالخلائق.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع سورة سبأ «الحمد لله الذي له ما في السماوات وما في الأرض»."
+      }
+    },
+    {
+      id: "m-33", surah: "فاطر", surahNum: 35, ayahNum: 1, verseRef: "فاطر: 1", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح فاطر بالحمد لله فاطر السماوات والأرض وجاعل الملائكة رسلاً أولي أجنحة.",
+      primaryExcerpt: "يبرز كمال القدرة الإلهية في الإبداع والخلق وتسخير الرسل من الملائكة.",
+      parallels: [
+        { ref: "سبأ: 1", detail: "افتتاح سورة سبأ بالحمد لله الذي له ما في السماوات والأرض." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن خصوصية افتتاح فاطر بلفظ «فاطر السماوات والأرض».",
+        iskafi: "الإسكافي: يوضح زيادة «يزيد في الخلق ما يشاء» في ختام الآية الأولى من فاطر.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع فاطر «الحمد لله فاطر السماوات والأرض»."
+      }
+    },
+    {
+      id: "m-34", surah: "يس", surahNum: 36, ayahNum: 82, verseRef: "يس: 82", type: "اختلاف حرف أو صيغة",
+      diffSummary: "نفاذ أمر الله إذا أراد شيئاً بأن يقول له «كن فيكون» في سورة يس.",
+      primaryExcerpt: "يؤكد كمال القدرة وسرعة استجابة المخلوقات لمشيئة الله وأمره.",
+      parallels: [
+        { ref: "البقرة: 117", detail: "ورود «إنما أمره إذا أراد شيئاً أن يقول له كن فيكون» في سياق البديع." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مواضع «إنما أمره إذا أراد شيئاً أن يقول له كن فيكون» في القرآن.",
+        iskafi: "الإسكافي: يوضح مناسبة الآية في سورة يس للرد على من أنكر الإحياء بعد الموت.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع يس في الآية الثانية والثمانين."
+      }
+    },
+    {
+      id: "m-35", surah: "الصافات", surahNum: 37, ayahNum: 102, verseRef: "الصافات: 102", type: "اختلاف السياق والختام",
+      diffSummary: "رؤيا إبراهيم عليه السلام في المنام ومشاورته لابنه إسماعيل وتسليمهما لأمر الله.",
+      primaryExcerpt: "يبرز كمال التسليم والانقياد لأمر الله عند أعظم اختبار.",
+      parallels: [
+        { ref: "الصافات: 107", detail: "فداء الذبيح بذبح عظيم بعد صدق الرؤيا." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن نسق قصة الذبيح في سورة الصافات وألفاظها.",
+        iskafi: "الإسكافي: يوضح جواب الابن «يا أبت افعل ما تؤمر ستجدني إن شاء الله من الصابرين».",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الصافات: 102."
+      }
+    },
+    {
+      id: "m-36", surah: "ص", surahNum: 38, ayahNum: 26, verseRef: "ص: 26", type: "اختلاف السياق والختام",
+      diffSummary: "وصية داود عليه السلام بالحكم بالحق بين الناس وعدم اتباع الهوى عن سبيل الله.",
+      primaryExcerpt: "يقرر أساس القضاء العادل والتحذير من اتباع الهوى المضل.",
+      parallels: [
+        { ref: "النساء: 58", detail: "الأمر بالحكم بالعدل بين الناس." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق استخلاف داود في الأرض ووصيته بالحكم بالحق في سورة ص.",
+        iskafi: "الإسكافي: يوضح ارتباط التحذير من الهوى بالثبات على صراط الله المستقيم.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «فاحكم بين الناس بالحق ولا تتبع الهوى» في ص: 26."
+      }
+    },
+    {
+      id: "m-37", surah: "الزمر", surahNum: 39, ayahNum: 53, verseRef: "الزمر: 53", type: "اختلاف السياق والختام",
+      diffSummary: "النداء لعباد الله المسرفين على أنفسهم بعدم القنوط من رحمة الله فإن الله يغفر الذنوب جميعاً.",
+      primaryExcerpt: "يفتح باب الرجاء والتوبة لكل مسرف مهما عظمت ذنوبه.",
+      parallels: [
+        { ref: "الزمر: 54", detail: "الأمر بالإنابة إلى الرب والاستسلام له قبل مجيء العذاب." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن إضافة «عبادي» إلى الله في هذا النداء الجامع للرجاء في سورة الزمر.",
+        iskafi: "الإسكافي: يوضح أثر خطاب المسرفين بلفظ «عبادي» في إزالة اليأس وبعث الأمل.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «قل يا عبادي الذين أسرفوا على أنفسهم لا تقنطوا من رحمة الله» في الزمر: 53."
+      }
+    },
+    {
+      id: "m-38", surah: "غافر", surahNum: 40, ayahNum: 44, verseRef: "غافر: 44", type: "اختلاف السياق والختام",
+      diffSummary: "قول مؤمن آل فرعون «وأفوض أمري إلى الله إن الله بصير بالعباد».",
+      primaryExcerpt: "يبرز كمال التوكل والتفويض إلى الله عند المجاهرة بالحق وسط المخاطر.",
+      parallels: [
+        { ref: "غافر: 45", detail: "وقاية الله له من سيئات ما مكروا وحاق بآل فرعون سوء العذاب." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن موقع هذه الكلمة في سياق نصيحة مؤمن آل فرعون في سورة غافر.",
+        iskafi: "الإسكافي: يوضح ختم الآية بـ«إن الله بصير بالعباد» لمناسبة الإحاطة والوقاية.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «وأفوض أمري إلى الله إن الله بصير بالعباد» في غافر: 44."
+      }
+    }    ,
+    {
+      id: "m-39", surah: "فصلت", surahNum: 41, ayahNum: 33, verseRef: "فصلت: 33", type: "اختلاف السياق والختام",
+      diffSummary: "تقديم «ومن أحسن قولاً ممن دعا إلى الله وعمل صالحاً وقال إنني من المسلمين» في سياق الدعوة.",
+      primaryExcerpt: "يبرز مكانة الدعوة إلى الله مقترنة بالعمل الصالح والاعتراف بالانقياد للإسلام.",
+      parallels: [
+        { ref: "النحل: 125", detail: "الأمر بالدعوة إلى سبيل ربك بالحكمة والموعظة الحسنة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن خصوصية هذا الاستفهام التقريري في سورة فصلت وموقعه في سياق الدعوة.",
+        iskafi: "الإسكافي: يوضح جمع المقام بين القول الحسن والعمل الصالح وإظهار الهوية الإيمانية.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ لفظ «ومن أحسن قولاً ممن دعا إلى الله» في فصلت: 33."
+      }
+    },
+    {
+      id: "m-40", surah: "الشورى", surahNum: 42, ayahNum: 11, verseRef: "الشورى: 11", type: "اختلاف حرف أو صيغة",
+      diffSummary: "تقرير التنزيه المطلق بـ«ليس كمثله شيء وهو السميع البصير» في سورة الشورى.",
+      primaryExcerpt: "يؤكد نفي المماثلة لله تعالى مع إثبات كمال صفات السمع والبصر.",
+      parallels: [
+        { ref: "الإخلاص: 4", detail: "نفي الكفؤ بـ«ولم يكن له كفواً أحد»." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن موضع «ليس كمثله شيء وهو السميع البصير» في سورة الشورى.",
+        iskafi: "الإسكافي: يوضح الجمع بين نفي المماثلة وإثبات السمع والبصر في إحكام التوحيد.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ ختام الآية الحادية عشرة من الشورى بـ«وهو السميع البصير»."
+      }
+    },
+    {
+      id: "m-41", surah: "الزخرف", surahNum: 43, ayahNum: 13, verseRef: "الزخرف: 13", type: "اختلاف السياق والختام",
+      diffSummary: "ذكر تسخير الدواب وقول «سبحان الذي سخر لنا هذا وما كنا له مقرنين» عند الاستواء على الظهور.",
+      primaryExcerpt: "يستحضر نعمة التسخير والافتقار إلى الله عند ركوب الدواب والتنقل.",
+      parallels: [
+        { ref: "يس: 72", detail: "تذليل الأنعام فبعضها مركوبهم ومنها يأكلون." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن موضع تسبيح الركوب في سورة الزخرف.",
+        iskafi: "الإسكافي: يوضح معنى «مقرنين» أي مطيقين له ومسيطرين عليه بتسخير الله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «لتستووا على ظهوره ثم تذكروا نعمة ربكم» في الزخرف: 13."
+      }
+    },
+    {
+      id: "m-42", surah: "الدخان", surahNum: 44, ayahNum: 3, verseRef: "الدخان: 3", type: "اختلاف السياق والختام",
+      diffSummary: "بيان إنزال الكتاب في ليلة مباركة وأن الله كان منذراً في سياق التنبيه والإرشاد.",
+      primaryExcerpt: "يؤكد بركة وقت الإنزال وحكمة التنبيه والإنذار للعباد.",
+      parallels: [
+        { ref: "القدر: 1", detail: "إنزال القرآن في ليلة القدر المباركة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن وصف الليلة بأنها مباركة في سورة الدخان ومناسبته للسياق.",
+        iskafi: "الإسكافي: يوضح ارتباط «إنا كنا منذرين» ببيان حكمة الإرسال والإنذار.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «إنا أنزلناه في ليلة مباركة إنا كنا منذرين» في الدخان: 3."
+      }
+    },
+    {
+      id: "m-43", surah: "الجاثية", surahNum: 45, ayahNum: 23, verseRef: "الجاثية: 23", type: "اختلاف السياق والختام",
+      diffSummary: "ذم اتباع الهوى على علم وإضلاله على علم وختم القلب والسمع وجعل غشاوة على البصر.",
+      primaryExcerpt: "يحذر من تحكيم الهوى مع قيام الحجة وانغلاق منافذ الهداية.",
+      parallels: [
+        { ref: "الفرقان: 43", detail: "ذكر من اتخذ إلهه هواه في سورة الفرقان." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق «أفرأيت من اتخذ إلهه هواه» في سورة الجاثية.",
+        iskafi: "الإسكافي: يوضح أثر اتباع الهوى عن علم في طمس البصيرة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الجاثية في الآية الثالثة والعشرين."
+      }
+    },
+    {
+      id: "m-44", surah: "الأحقاف", surahNum: 46, ayahNum: 15, verseRef: "الأحقاف: 15", type: "اختلاف السياق والختام",
+      diffSummary: "الوصية بالإحسان إلى الوالدين وذكر حمل الأم ووضعه والبلوغ للأشد والأربعين سنة.",
+      primaryExcerpt: "يبرز مشقة الحمل والوضع والرضاع وبلوغ كمال العقل والرشد عند الأربعين.",
+      parallels: [
+        { ref: "لقمان: 14", detail: "الوصية بالوالدين وحمل الأم وهناً على وهن وفصاله في عامين." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين آية الوالدين في الأحقاف وآيتها في لقمان.",
+        iskafi: "الإسكافي: يوضح انفراد الأحقاف بذكر «حتى إذا بلغ أشده وبلغ أربعين سنة».",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الأحقاف: 15 ودعاء إصلاح الذرية فيه."
+      }
+    },
+    {
+      id: "m-45", surah: "محمد", surahNum: 47, ayahNum: 7, verseRef: "محمد: 7", type: "اختلاف حرف أو صيغة",
+      diffSummary: "الوعد بنصر من ينصر الله وتثبيت أقدامه في سورة محمد.",
+      primaryExcerpt: "يربط بين نصرة دين الله وبين حصول النصر والثبات من الله تعالى.",
+      parallels: [
+        { ref: "الحج: 40", detail: "الوعد الإلهي بنصر من ينصره إن الله لقوي عزيز." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مواضع وعد النصرة في سورة محمد وسورة الحج.",
+        iskafi: "الإسكافي: يوضح مقابلة «ينصركم» بـ«ويثبت أقدامكم» في سورة محمد.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «إن تنصروا الله ينصركم ويثبت أقدامكم» في محمد: 7."
+      }
+    },
+    {
+      id: "m-46", surah: "الفتح", surahNum: 48, ayahNum: 1, verseRef: "الفتح: 1", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح سورة الفتح بـ«إنا فتحنا لك فتحاً مبيناً» في سياق التمكين والمغفرة.",
+      primaryExcerpt: "يعلن بشارة الفتح المبين وما يترتب عليه من غفران الذنب وإتمام النعمة.",
+      parallels: [
+        { ref: "النصر: 1", detail: "إذا جاء نصر الله والفتح في سورة النصر." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن افتتاح الفتح بـ«إنا فتحنا لك فتحاً مبيناً».",
+        iskafi: "الإسكافي: يوضح وصف الفتح بـ«المبين» لظهور أثره في الدين والدعوة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع سورة الفتح."
+      }
+    },
+    {
+      id: "m-47", surah: "الحجرات", surahNum: 49, ayahNum: 13, verseRef: "الحجرات: 13", type: "اختلاف السياق والختام",
+      diffSummary: "جعل الناس شعوباً وقبائل ليتعارفوا وأن أكرمهم عند الله أتقاهم.",
+      primaryExcerpt: "يقرر وحدة الأصل البشري وجعل التقوى ميزان التفاضل الحقيقي.",
+      parallels: [
+        { ref: "النساء: 1", detail: "خلق الناس من نفس واحدة وخلق منها زوجها." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن قاعدة التعارف والتفاضل بالتقوى في سورة الحجرات.",
+        iskafi: "الإسكافي: يوضح غاية جعل الشعوب والقبائل وهي التعارف لا التفاخر.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «إن أكرمكم عند الله أتقاكم» في الحجرات: 13."
+      }
+    },
+    {
+      id: "m-48", surah: "ق", surahNum: 50, ayahNum: 16, verseRef: "ق: 16", type: "اختلاف السياق والختام",
+      diffSummary: "إحاطة علم الله بالإنسان ووساوس نفسه وأنه أقرب إليه من حبل الوريد.",
+      primaryExcerpt: "يستحضر مراقبة الله الدائمة وقربه بعلمه من كل نفس.",
+      parallels: [
+        { ref: "الواقعة: 85", detail: "ونحن أقرب إليه منكم ولكن لا تبصرون." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق قرب العلم والإحاطة في سورة ق.",
+        iskafi: "الإسكافي: يوضح تشبيه القرب بحبل الوريد في تقريب معنى الإحاطة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «ونحن أقرب إليه من حبل الوريد» في ق: 16."
+      }
+    },
+    {
+      id: "m-49", surah: "الذاريات", surahNum: 51, ayahNum: 56, verseRef: "الذاريات: 56", type: "اختلاف السياق والختام",
+      diffSummary: "بيان الغاية من خلق الجن والإنس وهي العبادة وحده لا شريك له.",
+      primaryExcerpt: "يقرر أن العبادة هي الغاية الكبرى لوجود الجن والإنس.",
+      parallels: [
+        { ref: "البقرة: 21", detail: "يا أيها الناس اعبدوا ربكم الذي خلقكم والذين من قبلكم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن موضع «وما خلقت الجن والإنس إلا ليعبدون» في الذاريات.",
+        iskafi: "الإسكافي: يوضح ربط الغاية بالاستغناء التام لله في الآية التالية.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الذاريات: 56."
+      }
+    },
+    {
+      id: "m-50", surah: "الطور", surahNum: 52, ayahNum: 48, verseRef: "الطور: 48", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بالصبر لحكم الرب والتسبيح بحمده عند القيام وحين يجن الليل وإدبار النجوم.",
+      primaryExcerpt: "يجمع بين الصبر على أذى المكذبين وبين دوام التسبيح في أوقات اليوم والليل.",
+      parallels: [
+        { ref: "ق: 39", detail: "فاصبر على ما يقولون وسبح بحمد ربك قبل طلوع الشمس وقبل الغروب." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين مواضع التسبيح والصبر في الطور وق.",
+        iskafi: "الإسكافي: يوضح دلالة «فإنك بأعيننا» في تثبيت النبي صلى الله عليه وسلم.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ ختام سورة الطور."
+      }
+    },
+    {
+      id: "m-51", surah: "النجم", surahNum: 53, ayahNum: 39, verseRef: "النجم: 39", type: "اختلاف السياق والختام",
+      diffSummary: "تقرير أن ليس للإنسان إلا ما سعى وأن سعيه سوف يرى ثم يجزاه الجزاء الأوفى.",
+      primaryExcerpt: "يؤكد ارتباط الجزاء بالسعي والعمل في ميزان العدل الإلهي.",
+      parallels: [
+        { ref: "الزلزلة: 7–8", detail: "فمن يعمل مثقال ذرة خيراً يره ومن يعمل مثقال ذرة شراً يره." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن قاعدة «وأن ليس للإنسان إلا ما سعى» في سورة النجم.",
+        iskafi: "الإسكافي: يوضح بيان ظهور السعي والجزاء الأوفى في الآيات التالية.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع النجم: 39."
+      }
+    },
+    {
+      id: "m-52", surah: "القمر", surahNum: 54, ayahNum: 17, verseRef: "القمر: 17", type: "اختلاف السياق والختام",
+      diffSummary: "تكرر «ولقد يسرنا القرآن للذكر فهل من مدكر» في سورة القمر.",
+      primaryExcerpt: "يبرز تيسير القرآن للحفظ والتذكر والاعتبار في مواضع متكررة من السورة.",
+      parallels: [
+        { ref: "القمر: 22", detail: "تكرر الآية نفسها بعد سياق قوم نوح وعاد." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن تكرار هذه الآية في سورة القمر وتنوع السياقات قبلها.",
+        iskafi: "الإسكافي: يوضح الجمع بين تيسير اللفظ والمعنى للذكر والاتعاظ.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مواضعها الأربعة في سورة القمر (17، 22، 32، 40)."
+      }
+    },
+    {
+      id: "m-53", surah: "الرحمن", surahNum: 55, ayahNum: 13, verseRef: "الرحمن: 13", type: "اختلاف السياق والختام",
+      diffSummary: "تكرر الاستفهام التقريري للنعم «فبأي آلاء ربكما تكذبان» في سورة الرحمن.",
+      primaryExcerpt: "يستنهض شكر النعم الظاهرة والباطنة في كل موضع من سورة الرحمن.",
+      parallels: [
+        { ref: "الرحمن: 16", detail: "ورودها بعد ذكر النعم الكونية والخلقية." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن تكرر هذه الآية في سورة الرحمن وتنقلها بين النعم.",
+        iskafi: "الإسكافي: يوضح توجيه الخطاب للثقلين «ربكما» في سورة الرحمن.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مواضعها في سورة الرحمن."
+      }
+    },
+    {
+      id: "m-54", surah: "الواقعة", surahNum: 56, ayahNum: 74, verseRef: "الواقعة: 74", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بالتسبيح باسم الرب العظيم في سياق القسم بمواقع النجوم وعظمة القرآن.",
+      primaryExcerpt: "يختم الاستدلال بآيات الكون والوحي بالتسبيح باسم الرب العظيم.",
+      parallels: [
+        { ref: "الواقعة: 96", detail: "ختام سورة الواقعة بـ«فسبح باسم ربك العظيم»." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن ورود «فسبح باسم ربك العظيم» في سورة الواقعة.",
+        iskafi: "الإسكافي: يوضح مناسبة التسبيح باسم العظيم بعد ذكر عظمة آياته.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضعها في الواقعة (74 و96) والحاقة (52)."
+      }
+    },
+    {
+      id: "m-55", surah: "الحديد", surahNum: 57, ayahNum: 4, verseRef: "الحديد: 4", type: "اختلاف السياق والختام",
+      diffSummary: "تقرير معية الله بعلمه أينما كان الإنسان وأنه بكل شيء عليم.",
+      primaryExcerpt: "يجمع بين استواء الله على العرش وبين إحاطة علمه ومراقبته لكل أحد.",
+      parallels: [
+        { ref: "المجادلة: 7", detail: "ما يكون من نجوى ثلاثة إلا هو رابعهم ولا خمسة إلا هو سادسهم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن معية العلم في سورة الحديد وسورة المجادلة.",
+        iskafi: "الإسكافي: يوضح ارتباط المعية بالعمل والاطلاع على ما يلج في الأرض وما يخرج منها.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «وهو معكم أين ما كنتم» في الحديد: 4."
+      }
+    },
+    {
+      id: "m-56", surah: "المجادلة", surahNum: 58, ayahNum: 11, verseRef: "المجادلة: 11", type: "اختلاف السياق والختام",
+      diffSummary: "الحث على التفسح في المجالس ورفع الله للذين آمنوا والذين أوتوا العلم درجات.",
+      primaryExcerpt: "يبرز رفعة أهل الإيمان والعلم وتقدير مجالس الذكر والتعلم.",
+      parallels: [
+        { ref: "يوسف: 76", detail: "نرفع درجات من نشاء وفوق كل ذي علم عليم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن موضع رفع الدرجات لأهل الإيمان والعلم في المجادلة.",
+        iskafi: "الإسكافي: يوضح الجمع بين التواضع في المجلس والرفعة المعنوية عند الله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «يرفع الله الذين آمنوا منكم والذين أوتوا العلم درجات» في المجادلة: 11."
+      }
+    },
+    {
+      id: "m-57", surah: "الحشر", surahNum: 59, ayahNum: 9, verseRef: "الحشر: 9", type: "اختلاف السياق والختام",
+      diffSummary: "وصف الأنصار بالإيثار على أنفسهم ولو كان بهم خصاصة والوقاية من شح النفس.",
+      primaryExcerpt: "يخلد مقام الإيثار الصادق وتقديم حاجة الإخوان على النفس.",
+      parallels: [
+        { ref: "الإنسان: 8", detail: "ويطعمون الطعام على حبه مسكيناً ويتيماً وأسيراً." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن ثناء القرآن على الأنصار بالإيثار في سورة الحشر.",
+        iskafi: "الإسكافي: يوضح معنى «الخصاصة» وارتباط الفلاح بالوقاية من شح النفس.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «ويؤثرون على أنفسهم ولو كان بهم خصاصة» في الحشر: 9."
+      }
+    },
+    {
+      id: "m-58", surah: "الممتحنة", surahNum: 60, ayahNum: 4, verseRef: "الممتحنة: 4", type: "اختلاف السياق والختام",
+      diffSummary: "الأسوة الحسنة في إبراهيم والذين معه في البراءة من الشرك وأهله مع بقاء الدعاء بالاستغفار للأب.",
+      primaryExcerpt: "يضبط حد البراءة من الشرك وأدب الدعاء المأذون فيه.",
+      parallels: [
+        { ref: "الأحزاب: 21", detail: "الأسوة الحسنة في رسول الله صلى الله عليه وسلم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق الأسوة في إبراهيم عليه السلام في سورة الممتحنة.",
+        iskafi: "الإسكافي: يوضح استثناء قول إبراهيم لأبيه «لأستغفرن لك» في سياق الممتحنة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الممتحنة: 4."
+      }
+    },
+    {
+      id: "m-59", surah: "الصف", surahNum: 61, ayahNum: 4, verseRef: "الصف: 4", type: "اختلاف السياق والختام",
+      diffSummary: "محبة الله للذين يقاتلون في سبيله صفاً كأنهم بنيان مرصوص.",
+      primaryExcerpt: "يبرز قيمة التراص والاجتماع والانتظام في نصرة الحق.",
+      parallels: [
+        { ref: "الصف: 2", detail: "لم تقولون ما لا تفعلون في مستهل السورة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن ارتباط صف البنيان المرصوص بسياق سورة الصف.",
+        iskafi: "الإسكافي: يوضح دلالة وصف البنيان بـ«المرصوص» في قوة التماسك.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «صفاً كأنهم بنيان مرصوص» في الصف: 4."
+      }
+    },
+    {
+      id: "m-60", surah: "الجمعة", surahNum: 62, ayahNum: 9, verseRef: "الجمعة: 9", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بالسعي إلى ذكر الله وذر البيع عند النداء للصلاة من يوم الجمعة.",
+      primaryExcerpt: "يحدد موقف المؤمن عند نداء الجمعة بتقديم ذكر الله على شواغل البيع.",
+      parallels: [
+        { ref: "الجمعة: 10", detail: "الانتشار في الأرض وابتغاء فضل الله وذكر الله كثيراً بعد انقضاء الصلاة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن توازن السورة بين السعي للذكر وبين السعي للرزق بعد الصلاة.",
+        iskafi: "الإسكافي: يوضح معنى «فاسعوا» أي امضوا وبادروا إلى ذكر الله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «فاسعوا إلى ذكر الله وذروا البيع» في الجمعة: 9."
+      }
+    },
+    {
+      id: "m-61", surah: "المنافقون", surahNum: 63, ayahNum: 9, verseRef: "المنافقون: 9", type: "اختلاف السياق والختام",
+      diffSummary: "التحذير من أن تلهي الأموال والأولاد عن ذكر الله ومن يفعل ذلك فأولئك هم الخاسرون.",
+      primaryExcerpt: "ينبه إلى خطر الانشغال بالدنيا عن الذكر والطاعة.",
+      parallels: [
+        { ref: "التغابن: 15", detail: "إنما أموالكم وأولادكم فتنة والله عنده أجر عظيم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين آية التحذير في المنافقون وآية الفتنة في التغابن.",
+        iskafi: "الإسكافي: يوضح وصف من يلهى عن ذكر الله بـ«الخاسرين» في سورة المنافقون.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع المنافقون: 9."
+      }
+    },
+    {
+      id: "m-62", surah: "التغابن", surahNum: 64, ayahNum: 11, verseRef: "التغابن: 11", type: "اختلاف السياق والختام",
+      diffSummary: "بيان أن كل مصيبة لا تصيب إلا بإذن الله ومن يؤمن بالله يهد قلبه.",
+      primaryExcerpt: "يربط الرضا بالمصيبة باليقين بقضاء الله وهداية القلب.",
+      parallels: [
+        { ref: "الحديد: 22", detail: "ما أصاب من مصيبة في الأرض ولا في أنفسكم إلا في كتاب." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق «ما أصاب من مصيبة إلا بإذن الله» في التغابن.",
+        iskafi: "الإسكافي: يوضح أثر الإيمان في هداية القلب عند نزول المصيبة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «ومن يؤمن بالله يهد قلبه» في التغابن: 11."
+      }
+    },
+    {
+      id: "m-63", surah: "الطلاق", surahNum: 65, ayahNum: 2, verseRef: "الطلاق: 2", type: "اختلاف السياق والختام",
+      diffSummary: "تقرير أن من يتق الله يجعل له مخرجاً ويرزقه من حيث لا يحتسب.",
+      primaryExcerpt: "يبرز ثمرة التقوى في فتح المخارج وتيسير الرزق.",
+      parallels: [
+        { ref: "الطلاق: 3", detail: "ومن يتوكل على الله فهو حسبه إن الله بالغ أمره." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن تتابع آيات التقوى والتوكل في سورة الطلاق.",
+        iskafi: "الإسكافي: يوضح معنى «من حيث لا يحتسب» أي من وجه لا يخطر على باله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «ومن يتق الله يجعل له مخرجاً» في الطلاق: 2."
+      }
+    },
+    {
+      id: "m-64", surah: "التحريم", surahNum: 66, ayahNum: 8, verseRef: "التحريم: 8", type: "اختلاف السياق والختام",
+      diffSummary: "الدعوة إلى التوبة النصوح إلى الله عسى الرب أن يكفر السيئات ويدخل الجنات.",
+      primaryExcerpt: "يحث على التوبة الصادقة الخالصة التي تمحو السيئات وتؤهل للجنة.",
+      parallels: [
+        { ref: "النور: 31", detail: "وتوبوا إلى الله جميعاً أيها المؤمنون لعلكم تفلحون." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن خصوصية وصف التوبة بـ«النصوح» في سورة التحريم.",
+        iskafi: "الإسكافي: يوضح معنى التوبة النصوح بصدق العزم والإقلاع والندم.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «توبوا إلى الله توبة نصوحاً» في التحريم: 8."
+      }
+    },
+    {
+      id: "m-65", surah: "الملك", surahNum: 67, ayahNum: 2, verseRef: "الملك: 2", type: "اختلاف السياق والختام",
+      diffSummary: "خلق الموت والحياة لابتلاء الإنسان أيهم أحسن عملاً وهو العزيز الغفور.",
+      primaryExcerpt: "يقرر أن الحياة الدنيا دار اختبار لحسن العمل لا لكثرته فحسب.",
+      parallels: [
+        { ref: "الكهف: 7", detail: "إنا جعلنا ما على الأرض زينة لها لنبلوهم أيهم أحسن عملاً." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن موضع «ليبلوكم أيكم أحسن عملاً» في سورة الملك.",
+        iskafi: "الإسكافي: يوضح الجمع بين «العزيز» و«الغفور» في ختام الآية.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع الابتلاء في الملك: 2."
+      }
+    },
+    {
+      id: "m-66", surah: "القلم", surahNum: 68, ayahNum: 4, verseRef: "القلم: 4", type: "اختلاف السياق والختام",
+      diffSummary: "الشهادة للنبي صلى الله عليه وسلم بأنه لعلى خلق عظيم في مطلع سورة القلم.",
+      primaryExcerpt: "يقرر عظمة خلق النبي صلى الله عليه وسلم رداً على افتراءات المكذبين.",
+      parallels: [
+        { ref: "آل عمران: 159", detail: "فبما رحمة من الله لنت لهم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مكانة هذه الشهادة في سورة القلم.",
+        iskafi: "الإسكافي: يوضح دلالة «لعلى خلق عظيم» على كمال الأدب والهدي النبوي.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «وإنك لعلى خلق عظيم» في القلم: 4."
+      }
+    },
+    {
+      id: "m-67", surah: "الحاقة", surahNum: 69, ayahNum: 19, verseRef: "الحاقة: 19", type: "اختلاف السياق والختام",
+      diffSummary: "حال من أوتي كتابه بيمينه وفرحه بقراءة كتابه ويقينه بلقاء حسابه.",
+      primaryExcerpt: "يصور بشرى أصحاب اليمين وطمأنينتهم عند عرض الصحائف.",
+      parallels: [
+        { ref: "الانشقاق: 7", detail: "فأما من أوتي كتابه بيمينه فسوف يحاسب حساباً يسيراً." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين وصف أصحاب اليمين في الحاقة والانشقاق.",
+        iskafi: "الإسكافي: يوضح مبادرة أصحاب اليمين بعرض كتابهم «هاؤم اقرءوا كتابيه».",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الحاقة: 19."
+      }
+    },
+    {
+      id: "m-68", surah: "المعارج", surahNum: 70, ayahNum: 23, verseRef: "المعارج: 23", type: "اختلاف السياق والختام",
+      diffSummary: "وصف المصلين الذين هم على صلاتهم دائمون في سياق أوصاف المصلين في المعارج.",
+      primaryExcerpt: "يبرز دوام المحافظة على الصلاة واستمرارها في حياة المؤمن.",
+      parallels: [
+        { ref: "المؤمنون: 9", detail: "والذين هم على صلواتهم يحافظون." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين «دائمون» في المعارج و«يحافظون» في المؤمنون.",
+        iskafi: "الإسكافي: يوضح دلالة الدوام على الاستمرار والملازمة للصلاة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «الذين هم على صلاتهم دائمون» في المعارج: 23."
+      }
+    },
+    {
+      id: "m-69", surah: "نوح", surahNum: 71, ayahNum: 10, verseRef: "نوح: 10", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بالاستغفار لأن الله كان غفاراً وما يترتب عليه من إرسال السماء مدراراً والمدد.",
+      primaryExcerpt: "يبرز أثر الاستغفار في سعة الرزق والبركة في الأموال والأولاد.",
+      parallels: [
+        { ref: "هود: 52", detail: "ويا قوم استغفروا ربكم ثم توبوا إليه يرسل السماء عليكم مدراراً." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين دعوة الاستغفار في نوح وهود.",
+        iskafi: "الإسكافي: يوضح ارتباط الاستغفار بتتابع الخيرات والبركات.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «فقلت استغفروا ربكم إنه كان غفاراً» في نوح: 10."
+      }
+    },
+    {
+      id: "m-70", surah: "الجن", surahNum: 72, ayahNum: 18, verseRef: "الجن: 18", type: "اختلاف السياق والختام",
+      diffSummary: "تقرير أن المساجد لله فلا يُدعى مع الله أحد في سورة الجن.",
+      primaryExcerpt: "يؤكد إخلاص العبادة والدعاء لله في المساجد.",
+      parallels: [
+        { ref: "البينة: 5", detail: "وما أمروا إلا ليعبدوا الله مخلصين له الدين." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن موضع «وأن المساجد لله فلا تدعوا مع الله أحداً» في الجن.",
+        iskafi: "الإسكافي: يوضح نفي الشركة في الدعاء والعبادة داخل المساجد.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الجن: 18."
+      }
+    },
+    {
+      id: "m-71", surah: "المزمل", surahNum: 73, ayahNum: 20, verseRef: "المزمل: 20", type: "اختلاف السياق والختام",
+      diffSummary: "التخفيف في قيام الليل والأمر بإقامة الصلاة وإيتاء الزكاة وإقراض الله قرضاً حسناً.",
+      primaryExcerpt: "يوازن بين قيام الليل والعبادات المالية والاجتماعية وتقديم ما يُدخر للآخرة.",
+      parallels: [
+        { ref: "البقرة: 245", detail: "من ذا الذي يقرض الله قرضاً حسناً فيضاعفه له أضعافاً كثيرة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن ختام سورة المزمل وجمعه لعدة أعمال صالحة.",
+        iskafi: "الإسكافي: يوضح معنى «وما تقدموا لأنفسكم من خير تجدوه عند الله».",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ ختام سورة المزمل."
+      }
+    },
+    {
+      id: "m-72", surah: "المدثر", surahNum: 74, ayahNum: 3, verseRef: "المدثر: 3", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بتكبير الرب وتطهير الثياب وهجر الرجز في مستهل سورة المدثر.",
+      primaryExcerpt: "يؤسس لمرحلة الإنذار والتطهير الظاهر والباطن.",
+      parallels: [
+        { ref: "الإسراء: 111", detail: "وقل الحمد لله الذي لم يتخذ ولداً وكبره تكبيراً." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مطلع سورة المدثر وأوامره الخمسة المتتابعة.",
+        iskafi: "الإسكافي: يوضح تلازم «وربك فكبر» و«وثيابك فطهر» و«والرجز فاهجر».",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع المدثر."
+      }
+    },
+    {
+      id: "m-73", surah: "القيامة", surahNum: 75, ayahNum: 22, verseRef: "القيامة: 22", type: "اختلاف السياق والختام",
+      diffSummary: "نضرة وجوه يوم القيامة ونظرها إلى ربها مقابل وجوه باسرة تظن أن يفعل بها فاقرة.",
+      primaryExcerpt: "يقابل بين نعيم الرؤية ونضرة الوجوه وبين كآبة أهل الشقاء.",
+      parallels: [
+        { ref: "عبس: 38–41", detail: "وجوه يومئذ مسفرة ضاحكة مستبشرة ووجوه يومئذ عليها غبرة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين مقابلة الوجوه في القيامة وعبس.",
+        iskafi: "الإسكافي: يوضح معنى «ناضرة» بالبهجة والحسن و«إلى ربها ناظرة» بالرؤية.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع القيامة: 22–23."
+      }
+    },
+    {
+      id: "m-74", surah: "الإنسان", surahNum: 76, ayahNum: 9, verseRef: "الإنسان: 9", type: "اختلاف السياق والختام",
+      diffSummary: "بيان إطعام الطعام لوجه الله وحده دون إرادة جزاء ولا شكور.",
+      primaryExcerpt: "يبرز إخلاص البذل وتجرده عن طلب المكافأة أو الثناء.",
+      parallels: [
+        { ref: "الإنسان: 8", detail: "ويطعمون الطعام على حبه مسكيناً ويتيماً وأسيراً." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق الإطعام والإخلاص في سورة الإنسان.",
+        iskafi: "الإسكافي: يوضح قولهم «إنما نطعمكم لوجه الله لا نريد منكم جزاء ولا شكوراً».",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الإنسان: 8–9."
+      }
+    },
+    {
+      id: "m-75", surah: "المرسلات", surahNum: 77, ayahNum: 16, verseRef: "المرسلات: 16", type: "اختلاف السياق والختام",
+      diffSummary: "تكرر «ويل يومئذ للمكذبين» في سورة المرسلات بعد ذكر إهلاك الأولين.",
+      primaryExcerpt: "ينذر المكذبين بعاقبة التكذيب في مواضع متعددة من السورة.",
+      parallels: [
+        { ref: "المرسلات: 15", detail: "افتتاح هذا المقطع التحذيري في سورة المرسلات." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن تكرار «ويل يومئذ للمكذبين» في سورة المرسلات.",
+        iskafi: "الإسكافي: يوضح مناسبة تكرارها بعد كل برهان أو إنذار.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مواضعها العشرة في سورة المرسلات."
+      }
+    },
+    {
+      id: "m-76", surah: "النبأ", surahNum: 78, ayahNum: 1, verseRef: "النبأ: 1", type: "اختلاف السياق والختام",
+      diffSummary: "التساؤل عن النبأ العظيم الذي هم فيه مختلفون في مستهل سورة النبأ.",
+      primaryExcerpt: "يفتتح السورة بالتنبيه إلى خبر البعث والنشور وما وقع فيه من خلاف.",
+      parallels: [
+        { ref: "ص: 67", detail: "قل هو نبأ عظيم أنتم عنه معرضون." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مطلع سورة النبأ وربطه بالاختلاف في النبأ العظيم.",
+        iskafi: "الإسكافي: يوضح معنى «عما يتساءلون» في إنكار التساؤل المشكك.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع سورة النبأ."
+      }
+    },
+    {
+      id: "m-77", surah: "النازعات", surahNum: 79, ayahNum: 40, verseRef: "النازعات: 40", type: "اختلاف السياق والختام",
+      diffSummary: "وعد من خاف مقام ربه ونهى النفس عن الهوى بأن الجنة هي المأوى.",
+      primaryExcerpt: "يجمع بين مراقبة مقام الله ومجاهدة الهوى لبلوغ الجنة.",
+      parallels: [
+        { ref: "الرحمن: 46", detail: "ولمن خاف مقام ربه جنتان." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين وعد خوف المقام في النازعات والرحمن.",
+        iskafi: "الإسكافي: يوضح إضافة «ونهى النفس عن الهوى» في النازعات.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع النازعات: 40–41."
+      }
+    },
+    {
+      id: "m-78", surah: "عبس", surahNum: 80, ayahNum: 1, verseRef: "عبس: 1", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح سورة عبس بعتاب مجيء الأعمى في سياق الحرص على الهداية.",
+      primaryExcerpt: "يؤكد أن طالب الهدى أولى بالعناية والاهتمام.",
+      parallels: [
+        { ref: "عبس: 3", detail: "وما يدريك لعله يزكى." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن نسق سورة عبس ومطلعها.",
+        iskafi: "الإسكافي: يوضح دلالة «لعله يزكى أو يذكر فتنفعه الذكرى».",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع سورة عبس."
+      }
+    },
+    {
+      id: "m-79", surah: "التكوير", surahNum: 81, ayahNum: 1, verseRef: "التكوير: 1", type: "اختلاف السياق والختام",
+      diffSummary: "وصف أهوال يوم القيامة بتكور الشمس وانكدار النجوم وتسيير الجبال.",
+      primaryExcerpt: "يصور انقلاب أحوال الكون عند قيام الساعة.",
+      parallels: [
+        { ref: "الإنفطار: 1", detail: "إذا السماء انفطرت وإذا الكواكب انتثرت." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين مشاهد القيامة في التكوير والإنفطار.",
+        iskafi: "الإسكافي: يوضح معنى «كورت» في لف نور الشمس وذهاب ضيائها.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع سورة التكوير."
+      }
+    },
+    {
+      id: "m-80", surah: "الإنفطار", surahNum: 82, ayahNum: 6, verseRef: "الإنفطار: 6", type: "اختلاف السياق والختام",
+      diffSummary: "العتاب على الاغترار بالرب الكريم الذي خلق فسوى فعدل.",
+      primaryExcerpt: "يستنكر غرور الإنسان بربه الكريم رغم إحسان خلقه وتسويته.",
+      parallels: [
+        { ref: "الإنشقاق: 6", detail: "يا أيها الإنسان إنك كادح إلى ربك كدحاً فملاقيه." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق الاغترار في سورة الإنفطار.",
+        iskafi: "الإسكافي: يوضح لطيفة «بربك الكريم» في استنكار الاغترار بحلمه وكرمه.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «ما غرك بربك الكريم» في الإنفطار: 6."
+      }
+    },
+    {
+      id: "m-81", surah: "المطففين", surahNum: 83, ayahNum: 1, verseRef: "المطففين: 1", type: "اختلاف السياق والختام",
+      diffSummary: "الوعيد الشديد للمطففين الذين إذا اكتالوا على الناس يستوفون وإذا كالوهم أو وزنوهم يخسرون.",
+      primaryExcerpt: "ينبه إلى خطورة التطفيف في الكيل والميزان والإنصاف في الحقوق.",
+      parallels: [
+        { ref: "الأنعام: 152", detail: "وأوفوا الكيل والميزان بالقسط." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مطلع سورة المطففين ووعيد التطفيف.",
+        iskafi: "الإسكافي: يوضح مقابلة «يستوفون» بـ«يخسرون» في بيان ظلم المطفف.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «ويل للمطففين» في مطلع السورة."
+      }
+    },
+    {
+      id: "m-82", surah: "الإنشقاق", surahNum: 84, ayahNum: 6, verseRef: "الإنشقاق: 6", type: "اختلاف السياق والختام",
+      diffSummary: "بيان أن الإنسان كادح إلى ربه كدحاً فملاقيه في الآخرة.",
+      primaryExcerpt: "يذكر بأن السعي والعمل صائر إلى لقاء الله والجزاء.",
+      parallels: [
+        { ref: "الإنفطار: 6", detail: "سياق الخطاب للإنسان في السورة السابقة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن معنى «كادح إلى ربك كدحاً فملاقيه» في الإنشقاق.",
+        iskafi: "الإسكافي: يوضح أن كل عمل خير أو شر هو كدح يفضي إلى اللقاء.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الإنشقاق: 6."
+      }
+    },
+    {
+      id: "m-83", surah: "البروج", surahNum: 85, ayahNum: 12, verseRef: "البروج: 12", type: "اختلاف السياق والختام",
+      diffSummary: "تقرير شدة بطش الرب وإنه هو يبدئ ويعيد وهو الغفور الودود.",
+      primaryExcerpt: "يجمع بين شدة البطش بالظالمين وبين سعة المغفرة والود لأهل الإيمان.",
+      parallels: [
+        { ref: "البروج: 14", detail: "وهو الغفور الودود ذو العرش المجيد." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن الجمع بين البطش والغفران والود في سورة البروج.",
+        iskafi: "الإسكافي: يوضح لطيفة وصف الرب بـ«الودود» أي المتودد إلى أوليائه.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «وهو الغفور الودود» في البروج: 14."
+      }
+    },
+    {
+      id: "m-84", surah: "الطارق", surahNum: 86, ayahNum: 4, verseRef: "الطارق: 4", type: "اختلاف السياق والختام",
+      diffSummary: "بيان أن كل نفس لما عليها حافظ يرقب أعمالها ويحصيها.",
+      primaryExcerpt: "يقرر رقابة الله وحفظ الأعمال على كل نفس.",
+      parallels: [
+        { ref: "الانفطار: 10–12", detail: "وإن عليكم لحافظين كراماً كاتبين." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن معنى «إن كل نفس لما عليها حافظ» في الطارق.",
+        iskafi: "الإسكافي: يوضح مخففة «إن» وتشديد اللام في «لما» عند القراء.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الطارق: 4."
+      }
+    },
+    {
+      id: "m-85", surah: "الأعلى", surahNum: 87, ayahNum: 1, verseRef: "الأعلى: 1", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بتسبيح اسم الرب الأعلى الذي خلق فسوى وقدر فهدى.",
+      primaryExcerpt: "يفتتح السورة بتسبيح الرب الأعلى وذكر نعم الخلق والتقدير والهداية.",
+      parallels: [
+        { ref: "الواقعة: 96", detail: "فسبح باسم ربك العظيم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مطلع سورة الأعلى وتدرج النعم الثلاث.",
+        iskafi: "الإسكافي: يوضح تقديم التسبيح مع التقدير والهداية في سورة الأعلى.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «سبح اسم ربك الأعلى» في مطلع السورة."
+      }
+    },
+    {
+      id: "m-86", surah: "الغاشية", surahNum: 88, ayahNum: 1, verseRef: "الغاشية: 1", type: "اختلاف السياق والختام",
+      diffSummary: "التساؤل عن حديث الغاشية ومقابلة وجوه خاشعة وأخرى ناعمة يوم القيامة.",
+      primaryExcerpt: "يفتتح السورة بذكر داهية القيامة وما يترتب عليها من جزاء.",
+      parallels: [
+        { ref: "القيامة: 22", detail: "مقابلة الوجوه يوم القيامة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مطلع سورة الغاشية وتقسيم الوجوه فيها.",
+        iskafi: "الإسكافي: يوضح وصف الغاشية لعموم غشيانها الناس بأهوالها.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ مطلع سورة الغاشية."
+      }
+    },
+    {
+      id: "m-87", surah: "الفجر", surahNum: 89, ayahNum: 27, verseRef: "الفجر: 27", type: "اختلاف السياق والختام",
+      diffSummary: "نداء النفس المطمئنة بالرجوع إلى ربها راضية مرضية والدخول في عباده وجنته.",
+      primaryExcerpt: "يصور كرامة النفس المطمئنة عند المآل والرضوان.",
+      parallels: [
+        { ref: "الفجر: 28–30", detail: "ارجعي إلى ربك راضية مرضية فادخلي في عبادي وادخلي جنتي." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن نسق آيات النفس المطمئنة في ختام سورة الفجر.",
+        iskafi: "الإسكافي: يوضح الجمع بين «راضية» و«مرضية» في كمال القبول.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «يا أيتها النفس المطمئنة» في الفجر: 27."
+      }
+    },
+    {
+      id: "m-88", surah: "البلد", surahNum: 90, ayahNum: 10, verseRef: "البلد: 10", type: "اختلاف السياق والختام",
+      diffSummary: "بيان هداية الإنسان النجدين أي طريقي الخير والشر واقتحام العقبة.",
+      primaryExcerpt: "يوضح تبيين طريق الهدى والضلال والترغيب في فك الرقاب والإطعام.",
+      parallels: [
+        { ref: "الشمس: 8", detail: "فألهمها فجورها وتقواها." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن معنى «وهديناه النجدين» في سورة البلد.",
+        iskafi: "الإسكافي: يوضح تشبيه طريق الخير والشر بالنجدين المرتفعين.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع البلد: 10."
+      }
+    },
+    {
+      id: "m-89", surah: "الشمس", surahNum: 91, ayahNum: 9, verseRef: "الشمس: 9", type: "اختلاف السياق والختام",
+      diffSummary: "بيان فلاح من زكى نفسه وخسران من دساها بعد القسم بآيات الأنفس والآفاق.",
+      primaryExcerpt: "يربط الفلاح بتزكية النفس وتطهيرها من دنس المعاصي.",
+      parallels: [
+        { ref: "الأعلى: 14", detail: "قد أفلح من تزكى وذكر اسم ربه فصلى." }
+      ],
+      notes: {
+        karmani: "الكرماني: يوازن بين فلاح المزكي في الشمس والأعلى.",
+        iskafi: "الإسكافي: يوضح معنى «زكاها» أي نماها بالصلاح و«دساها» أي أخفاها بالمعصية.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «قد أفلح من زكاها وقد خاب من دساها» في الشمس: 9–10."
+      }
+    },
+    {
+      id: "m-90", surah: "الليل", surahNum: 92, ayahNum: 5, verseRef: "الليل: 5", type: "اختلاف السياق والختام",
+      diffSummary: "وعد من أعطى واتقى وصدق بالحسنى بأن ييسره لليسرى مقابل من بخل واستغنى.",
+      primaryExcerpt: "يبرز أثر البذل والتقوى وتصديق الوعد في التيسير للخير.",
+      parallels: [
+        { ref: "الليل: 7", detail: "فسنيسره لليسرى لمن أنفق واتقى." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن تقابل طريق اليسرى وطريق العسرى في سورة الليل.",
+        iskafi: "الإسكافي: يوضح ارتباط «وصدق بالحسنى» بتيسير العمل الصالح.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الليل: 5–7."
+      }
+    },
+    {
+      id: "m-91", surah: "الضحى", surahNum: 93, ayahNum: 11, verseRef: "الضحى: 11", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بالتحدث بنعمة الرب في ختام سورة الضحى بعد تذكير النعم.",
+      primaryExcerpt: "يحث على إظهار شكر النعمة والتحدث بها اعترافاً بفضل الله.",
+      parallels: [
+        { ref: "الضحى: 9–10", detail: "فأما اليتيم فلا تقهر وأما السائل فلا تنهر." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن ختام سورة الضحى بـ«وأما بنعمة ربك فحدث».",
+        iskafi: "الإسكافي: يوضح التوازن بين النهي عن قهر اليتيم ونهر السائل وبين التحدث بالنعمة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ ختام سورة الضحى."
+      }
+    },
+    {
+      id: "m-92", surah: "الشرح", surahNum: 94, ayahNum: 5, verseRef: "الشرح: 5", type: "اختلاف السياق والختام",
+      diffSummary: "تكرر «فإن مع العسر يسراً» في سورة الشرح وتأكيد اقتران اليسر بالعسر.",
+      primaryExcerpt: "يبعث الطمأنينة والرجاء بأن اليسر مصاحب للعسر وملازم له.",
+      parallels: [
+        { ref: "الشرح: 6", detail: "إن مع العسر يسراً." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن تكرار «إن مع العسر يسراً» في سورة الشرح.",
+        iskafi: "الإسكافي: يوضح قاعدة تعريف «العسر» وتنكير «يسراً» في الدلالة على تعدد اليسر.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع الشرح: 5–6."
+      }
+    },
+    {
+      id: "m-93", surah: "التين", surahNum: 95, ayahNum: 4, verseRef: "التين: 4", type: "اختلاف السياق والختام",
+      diffSummary: "خلق الإنسان في أحسن تقويم ثم رده إلى أسفل سافلين إلا الذين آمنوا وعملوا الصالحات.",
+      primaryExcerpt: "يبرز كمال خلق الإنسان وارتباط نجاته بالإيمان والعمل الصالح.",
+      parallels: [
+        { ref: "التين: 6", detail: "إلا الذين آمنوا وعملوا الصالحات فلهم أجر غير ممنون." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن نسق القسم وبيان أحسن تقويم في سورة التين.",
+        iskafi: "الإسكافي: يوضح معنى «أجر غير ممنون» أي غير مقطوع ولا منقوص.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «لقد خلقنا الإنسان في أحسن تقويم» في التين: 4."
+      }
+    },
+    {
+      id: "m-94", surah: "العلق", surahNum: 96, ayahNum: 1, verseRef: "العلق: 1", type: "اختلاف السياق والختام",
+      diffSummary: "افتتاح الوحي بالأمر بالقراءة باسم الرب الذي خلق وعلم بالقلم ما لم يعلم.",
+      primaryExcerpt: "يضع القراءة والتعلم باسم الله في مقدمة الهداية.",
+      parallels: [
+        { ref: "العلق: 4–5", detail: "الذي علم بالقلم علم الإنسان ما لم يعلم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مطلع سورة العلق وأول ما نزل من القرآن.",
+        iskafi: "الإسكافي: يوضح تلازم التعليم بالقلم وبيان ما لم يكن يعلمه الإنسان.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ «اقرأ باسم ربك الذي خلق» في العلق: 1."
+      }
+    },
+    {
+      id: "m-95", surah: "القدر", surahNum: 97, ayahNum: 1, verseRef: "القدر: 1", type: "اختلاف السياق والختام",
+      diffSummary: "إنزال القرآن في ليلة القدر وبيان أنها خير من ألف شهر.",
+      primaryExcerpt: "يبرز عظمة ليلة القدر وتنزل الملائكة والروح فيها بإذن ربهم.",
+      parallels: [
+        { ref: "الدخان: 3", detail: "إنا أنزلناه في ليلة مباركة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن فضل ليلة القدر وسلامها حتى مطلع الفجر.",
+        iskafi: "الإسكافي: يوضح معنى «سلام هي حتى مطلع الفجر» في الأمن والطمأنينة.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة القدر كاملة."
+      }
+    },
+    {
+      id: "m-96", surah: "البينة", surahNum: 98, ayahNum: 5, verseRef: "البينة: 5", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بعبادة الله مخلصين له الدين حنفاء وإقام الصلاة وإيتاء الزكاة وذلك دين القيمة.",
+      primaryExcerpt: "يجمع أركان الإخلاص والعبادة والعمل الصالح في وصف الدين القيم.",
+      parallels: [
+        { ref: "الروم: 30", detail: "فأقم وجهك للدين حنيفاً." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن جامع الإخلاص والصلاة والزكاة في سورة البينة.",
+        iskafi: "الإسكافي: يوضح وصف الدين بـ«القيمة» أي المستقيم الثابت.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع البينة: 5."
+      }
+    },
+    {
+      id: "m-97", surah: "الزلزلة", surahNum: 99, ayahNum: 7, verseRef: "الزلزلة: 7", type: "اختلاف السياق والختام",
+      diffSummary: "رؤية جزاء مثقال ذرة خيراً ومثقال ذرة شراً يوم القيامة.",
+      primaryExcerpt: "يؤكد استقصاء الأعمال مهما صغرت في ميزان الجزاء.",
+      parallels: [
+        { ref: "الزلزلة: 8", detail: "ومن يعمل مثقال ذرة شراً يره." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مقابلة الخير والشر بمثقال الذرة في سورة الزلزلة.",
+        iskafi: "الإسكافي: يوضح دلالة «يره» على معاينة العمل وجزائه.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ ختام سورة الزلزلة."
+      }
+    },
+    {
+      id: "m-98", surah: "العاديات", surahNum: 100, ayahNum: 6, verseRef: "العاديات: 6", type: "اختلاف السياق والختام",
+      diffSummary: "بيان أن الإنسان لربه لكنود وإنه على ذلك لشهيد وإنه لحب الخير لشديد.",
+      primaryExcerpt: "ينبه إلى جحود النعمة وشدة حب المال عند غلبة الهوى.",
+      parallels: [
+        { ref: "العاديات: 8", detail: "وإنه لحب الخير لشديد." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن معنى «لكنود» في سورة العاديات.",
+        iskafi: "الإسكافي: يوضح ارتباط الكنود بشدة الحرص على المال وحبه.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ موضع العاديات: 6–8."
+      }
+    },
+    {
+      id: "m-99", surah: "القارعة", surahNum: 101, ayahNum: 1, verseRef: "القارعة: 1", type: "اختلاف السياق والختام",
+      diffSummary: "التساؤل عن القارعة وما أدراك ما القارعة وبيان موازين الأعمال.",
+      primaryExcerpt: "يستحضر هول القارعة وميزان ثقل الأعمال وخفتها.",
+      parallels: [
+        { ref: "القارعة: 6–9", detail: "فأما من ثقلت موازينه وأما من خفت موازينه." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن مطلع سورة القارعة وذكر الموازين.",
+        iskafi: "الإسكافي: يوضح معنى «فأمه هاوية» في مآل من خفت موازينه.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة القارعة."
+      }
+    },
+    {
+      id: "m-100", surah: "التكاثر", surahNum: 102, ayahNum: 1, verseRef: "التكاثر: 1", type: "اختلاف السياق والختام",
+      diffSummary: "التحذير من أن يلهي التكاثر حتى زيارة المقابر ثم العلم والمساءلة عن النعيم.",
+      primaryExcerpt: "ينبه إلى غفلة التكاثر حتى الموت والمساءلة عن كل نعيم.",
+      parallels: [
+        { ref: "التكاثر: 8", detail: "ثم لتسألن يومئذ عن النعيم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق التكاثر والمساءلة عن النعيم في سورة التكاثر.",
+        iskafi: "الإسكافي: يوضح معنى «حتى زرتم المقابر» في كناية الموت والدفن.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة التكاثر."
+      }
+    },
+    {
+      id: "m-101", surah: "العصر", surahNum: 103, ayahNum: 2, verseRef: "العصر: 2", type: "اختلاف السياق والختام",
+      diffSummary: "تقرير أن الإنسان لفي خسر إلا الذين آمنوا وعملوا الصالحات وتواصوا بالحق وتواصوا بالصبر.",
+      primaryExcerpt: "يجمع أركان النجاة من الخسران في الإيمان والعمل والتواصي بالحق والصبر.",
+      parallels: [
+        { ref: "العصر: 3", detail: "إلا الذين آمنوا وعملوا الصالحات وتواصوا بالحق وتواصوا بالصبر." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن قاعدة الخسران والاستثناء الجامع في سورة العصر.",
+        iskafi: "الإسكافي: يوضح ترتيب التواصي بالحق ثم التواصي بالصبر على الحق.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة العصر."
+      }
+    },
+    {
+      id: "m-102", surah: "الهمزة", surahNum: 104, ayahNum: 1, verseRef: "الهمزة: 1", type: "اختلاف السياق والختام",
+      diffSummary: "الوعيد لكل همزة لمزة الذي جمع مالاً وعدده يحسب أن ماله أخلده.",
+      primaryExcerpt: "يحذر من الطعن في الناس واغترار جامع المال ببقائه.",
+      parallels: [
+        { ref: "القلم: 11", detail: "هماز مشاء بنميم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق الهمزة واللمزة في سورة الهمزة.",
+        iskafi: "الإسكافي: يوضح الفرق اللطيف بين «همزة» و«لمزة» في الغيبة والطعن.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة الهمزة."
+      }
+    },
+    {
+      id: "m-103", surah: "الفيل", surahNum: 105, ayahNum: 1, verseRef: "الفيل: 1", type: "اختلاف السياق والختام",
+      diffSummary: "تذكير أصحاب الفيل وكيدهم الذي جعله الله في تضليل وأرسل عليهم طيراً أبابيل.",
+      primaryExcerpt: "يبرز حفظ الله لبيته الحرام ورد كيد المعتدين.",
+      parallels: [
+        { ref: "قريش: 1–3", detail: "لإيلاف قريش فليعبدوا رب هذا البيت." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن قصة أصحاب الفيل في سورة الفيل.",
+        iskafi: "الإسكافي: يوضح معنى «أبابيل» في جماعات متتابعة من الطير.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة الفيل."
+      }
+    },
+    {
+      id: "m-104", surah: "قريش", surahNum: 106, ayahNum: 3, verseRef: "قريش: 3", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بعبادة رب هذا البيت الذي أطعمهم من جوع وآمنهم من خوف.",
+      primaryExcerpt: "يربط شكر نعمتي الطعام والأمن بعبادة رب البيت وحده.",
+      parallels: [
+        { ref: "الفيل: 1", detail: "ارتباط سورة قريش بسورة الفيل في سياق حماية الحرم." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق الامتنان بالأمن والطعام في سورة قريش.",
+        iskafi: "الإسكافي: يوضح الجمع بين إطعام الجوع وتأمين الخوف في سورة قريش.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة قريش."
+      }
+    },
+    {
+      id: "m-105", surah: "الماعون", surahNum: 107, ayahNum: 1, verseRef: "الماعون: 1", type: "اختلاف السياق والختام",
+      diffSummary: "وصف من يكذب بالدين بأنه يدع اليتيم ولا يحض على طعام المسكين وويل للمصلين الساهين.",
+      primaryExcerpt: "ينبه إلى أثر إهمال حق اليتيم والمسكين والسهو عن الصلاة.",
+      parallels: [
+        { ref: "الماعون: 4–5", detail: "فويل للمصلين الذين هم عن صلاتهم ساهون." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن نسق سورة الماعون وربط تكذيب الدين بأوصافه.",
+        iskafi: "الإسكافي: يوضح معنى «عن صلاتهم ساهون» في الغفلة والتهاون بوقتها وحقيقتها.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة الماعون."
+      }
+    },
+    {
+      id: "m-106", surah: "الكوثر", surahNum: 108, ayahNum: 1, verseRef: "الكوثر: 1", type: "اختلاف السياق والختام",
+      diffSummary: "إعطاء الكوثر والأمر بالصلاة للرب والنحر وبيان أن شانئك هو الأبتر.",
+      primaryExcerpt: "يجمع بين سعة العطاء والعبادة لله والرد على من يشنأ النبي صلى الله عليه وسلم.",
+      parallels: [
+        { ref: "الكوثر: 2", detail: "فصل لربك وانحر." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن إيجاز سورة الكوثر وعظم معانيها.",
+        iskafi: "الإسكافي: يوضح الجمع بين الصلاة والنحر إخلاصاً لله وتقديم عبادته.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة الكوثر."
+      }
+    },
+    {
+      id: "m-107", surah: "الكافرون", surahNum: 109, ayahNum: 6, verseRef: "الكافرون: 6", type: "اختلاف السياق والختام",
+      diffSummary: "البراءة التامة من معبودات الكافرين وتقرير «لكم دينكم ولي دين».",
+      primaryExcerpt: "يقرر الفصل الواضح بين التوحيد وبين عبادة غير الله.",
+      parallels: [
+        { ref: "الكافرون: 1–2", detail: "قل يا أيها الكافرون لا أعبد ما تعبدون." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن نسق سورة الكافرون وختامها.",
+        iskafi: "الإسكافي: يوضح تكرار بعض الجمل في السورة لتأكيد البراءة والانفصال.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة الكافرون."
+      }
+    },
+    {
+      id: "m-108", surah: "النصر", surahNum: 110, ayahNum: 3, verseRef: "النصر: 3", type: "اختلاف السياق والختام",
+      diffSummary: "الأمر بالتسبيح بحمد الرب والاستغفار عند مجيء نصر الله والفتح.",
+      primaryExcerpt: "يرشد إلى مقابلة النصر والتمكين بالتسبيح والحمد والاستغفار.",
+      parallels: [
+        { ref: "النصر: 1", detail: "إذا جاء نصر الله والفتح." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن ختام سورة النصر بالأمر بالتسبيح والاستغفار.",
+        iskafi: "الإسكافي: يوضح الجمع بين التسبيح والحمد والاستغفار عند تحقق الفتح.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة النصر."
+      }
+    },
+    {
+      id: "m-109", surah: "المسد", surahNum: 111, ayahNum: 1, verseRef: "المسد: 1", type: "اختلاف السياق والختام",
+      diffSummary: "تباب يدي أبي لهب وبيان أن ماله وما كسب لم يغنيا عنه.",
+      primaryExcerpt: "يبرز خيبة العداوة للدعوة وأن المال لا يدفع العذاب.",
+      parallels: [
+        { ref: "المسد: 2", detail: "ما أغنى عنه ماله وما كسب." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن نسق سورة المسد.",
+        iskafi: "الإسكافي: يوضح معنى «تبت» أي خسرت وهلكت.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة المسد."
+      }
+    },
+    {
+      id: "m-110", surah: "الإخلاص", surahNum: 112, ayahNum: 1, verseRef: "الإخلاص: 1", type: "اختلاف السياق والختام",
+      diffSummary: "تقرير التوحيد الخالص بـ«قل هو الله أحد» والصمدية ونفي الولد والكفؤ.",
+      primaryExcerpt: "يجمع أصول التوحيد في آيات قصيرة جامعة.",
+      parallels: [
+        { ref: "الشورى: 11", detail: "ليس كمثله شيء وهو السميع البصير." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن معاني سورة الإخلاص وشمولها للتوحيد.",
+        iskafi: "الإسكافي: يوضح معنى «الصمد» المقصود إليه في الحوائج الكامل في صفاته.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة الإخلاص."
+      }
+    },
+    {
+      id: "m-111", surah: "الفلق", surahNum: 113, ayahNum: 1, verseRef: "الفلق: 1", type: "اختلاف السياق والختام",
+      diffSummary: "الاستعاذة برب الفلق من شر ما خلق ومن شر غاسق وحاسد إذا حسد.",
+      primaryExcerpt: "يرشد إلى التحصن بالله من الشرور الظاهرة والخفية.",
+      parallels: [
+        { ref: "الناس: 1", detail: "الاستعاذة برب الناس من الوسواس الخناس." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن سياق الاستعاذة في سورة الفلق.",
+        iskafi: "الإسكافي: يوضح معنى «الفلق» في الصباح أو كل ما انفلق عن خلق الله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة الفلق."
+      }
+    },
+    {
+      id: "m-112", surah: "الناس", surahNum: 114, ayahNum: 1, verseRef: "الناس: 1", type: "اختلاف السياق والختام",
+      diffSummary: "الاستعاذة برب الناس وملكهم وإلههم من شر الوسواس الخناس الذي يوسوس في صدور الناس.",
+      primaryExcerpt: "يختم المصحف بالاستعاذة بربوبية الله وملكه وألوهيته من شر الوسوسة.",
+      parallels: [
+        { ref: "الفلق: 1", detail: "الاستعاذة برب الفلق في السورة السابقة." }
+      ],
+      notes: {
+        karmani: "الكرماني: يبيّن تدرج الصفات الثلاث «رب الناس ملك الناس إله الناس» في سورة الناس.",
+        iskafi: "الإسكافي: يوضح وصف الوسواس بـ«الخناس» لأنه يخنِس ويتأخر عند ذكر الله.",
+        zawawi: "ضابط الحفظ (على منهج ابن جماعة): يضبط للحافظ سورة الناس وختام المصحف."
+      }
+    }
+  ];
+
+  let selectedBook = "karmani";
+  let searchText = "";
+  let selectedSurah = "الكل";
+  let selectedType = "الكل";
+
+  function showToast(msg) {
+    const t = document.getElementById("mutashabihatToast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.add("hidden"), 3500);
+  }
+
+  function jumpToMushafSurah(surahNum, surahName, verseRef, ayahNum) {
+    const parsedAyah = Number(ayahNum) || Number((String(verseRef || "").match(/:\s*(\d+)/) || [])[1]) || 1;
+    let jumped = false;
+
+    if (typeof window.goToSearchResult === "function") {
+      try {
+        window.goToSearchResult(surahNum, parsedAyah);
+        jumped = true;
+      } catch (_) {}
+    }
+
+    if (!jumped && typeof window.fetchSurah === "function") {
+      try {
+        window.fetchSurah(surahNum, false, parsedAyah);
+        jumped = true;
+      } catch (_) {}
+    }
+
+    if (!jumped) {
+      const fnNames = ["openSurahFromSmartAddons", "openSurah", "selectSurah", "loadSurah", "goToSurah"];
+      for (const fn of fnNames) {
+        if (typeof window[fn] === "function") {
+          try {
+            window[fn](surahNum);
+            jumped = true;
+            break;
+          } catch (_) {}
+        }
+      }
+    }
+
+    closeMushafMutashabihat();
+
+    if (jumped) {
+      setTimeout(() => {
+        const el = document.querySelector(`[data-ayah="${parsedAyah}"], [data-verse="${parsedAyah}"], #ayah-${parsedAyah}, #verse-${parsedAyah}`);
+        if (el && typeof el.scrollIntoView === "function") {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 350);
+      showToast("تم الانتقال إلى " + surahName + " — الآية " + parsedAyah + ".");
+    } else {
+      showToast("تعذر الوصول التلقائي إلى الآية " + parsedAyah + " في سورة " + surahName + ".");
+    }
+  }
+
+  function openMushafMutashabihat() {
+    const modal = document.getElementById("mushafMutashabihatModal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    modal.style.display = "block";
+    modal.setAttribute("aria-hidden", "false");
+    populateSurahs();
+    renderBooksBar();
+    renderMutashabihat();
+  }
+
+  function closeMushafMutashabihat() {
+    const modal = document.getElementById("mushafMutashabihatModal");
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.style.display = "none";
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  window.openMushafMutashabihat = openMushafMutashabihat;
+  window.closeMushafMutashabihat = closeMushafMutashabihat;
+
+  function populateSurahs() {
+    const sel = document.getElementById("mutashabihatSurahFilter");
+    if (!sel || sel.dataset.filled === "114") return;
+    sel.dataset.filled = "114";
+    sel.innerHTML = '<option value="الكل">كل السور (114)</option>';
+    ALL_SURAHS.forEach((s, idx) => {
+      const opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = (idx + 1) + ". " + s;
+      sel.appendChild(opt);
+    });
+  }
+
+  function renderBooksBar() {
+    const bar = document.getElementById("mutashabihatBooksBar");
+    const note = document.getElementById("mutashabihatActiveBookNote");
+    if (!bar) return;
+    bar.innerHTML = "";
+    const currentBookObj = BOOKS.find(b => b.id === selectedBook) || BOOKS[0];
+    if (note) note.textContent = currentBookObj.note;
+
+    BOOKS.forEach(book => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = book.name;
+      const active = book.id === selectedBook;
+      btn.className = active
+        ? "rounded-xl bg-emerald-400 text-slate-950 font-bold px-3 py-1.5 text-xs transition cursor-pointer"
+        : "rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 px-3 py-1.5 text-xs transition cursor-pointer";
+      btn.addEventListener("click", () => {
+        selectedBook = book.id;
+        renderBooksBar();
+        renderMutashabihat();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderMutashabihat() {
+    const box = document.getElementById("mutashabihatCardsContainer");
+    const countEl = document.getElementById("mutashabihatCountLabel");
+    if (!box) return;
+
+    const q = searchText.trim().toLowerCase();
+    const filtered = ITEMS.filter(item => {
+      const surahOk = selectedSurah === "الكل" || item.surah === selectedSurah || item.parallels.some(p => p.ref.includes(selectedSurah));
+      const typeOk = selectedType === "الكل" || item.type === selectedType;
+      if (!surahOk || !typeOk) return false;
+      if (!q) return true;
+      const allNotes = [item.notes.karmani, item.notes.iskafi, item.notes.zawawi, item.diffSummary, item.primaryExcerpt].join(" ").toLowerCase();
+      return (
+        item.surah.toLowerCase().includes(q) ||
+        item.verseRef.toLowerCase().includes(q) ||
+        item.type.toLowerCase().includes(q) ||
+        allNotes.includes(q)
+      );
+    });
+
+    if (countEl) countEl.textContent = "عدد المواضع المطابقة: " + filtered.length;
+    box.innerHTML = "";
+
+    if (!filtered.length) {
+      box.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/70 p-6 text-center text-sm text-slate-400">لا توجد مواضع متشابهة مسجلة تطابق التصفية أو البحث الحالي.</div>';
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "rounded-2xl border border-slate-800 bg-slate-950/80 p-4 sm:p-5 space-y-3.5";
+
+      const parallelsHtml = item.parallels.map(p =>
+        `<div class="rounded-lg border border-slate-800/90 bg-slate-900/75 px-3 py-2 text-xs">
+           <span class="font-bold text-emerald-300">${p.ref}:</span>
+           <span class="text-slate-300 mr-1">${p.detail}</span>
+         </div>`
+      ).join("");
+
+      const bookGuidanceHtml = selectedBook === "all"
+        ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+             <div class="rounded-xl border border-emerald-500/25 bg-slate-900/90 p-3 space-y-1">
+               <div class="font-bold text-emerald-300">البرهان (الكرماني)</div>
+               <p class="text-slate-200 leading-relaxed">${item.notes.karmani}</p>
+             </div>
+             <div class="rounded-xl border border-teal-500/25 bg-slate-900/90 p-3 space-y-1">
+               <div class="font-bold text-teal-300">درة التنزيل (الإسكافي)</div>
+               <p class="text-slate-200 leading-relaxed">${item.notes.iskafi}</p>
+             </div>
+             <div class="rounded-xl border border-cyan-500/25 bg-slate-900/90 p-3 space-y-1">
+               <div class="font-bold text-cyan-300">كشف المعاني (ابن جماعة)</div>
+               <p class="text-slate-200 leading-relaxed">${item.notes.zawawi}</p>
+             </div>
+           </div>`
+        : `<div class="rounded-xl border border-emerald-500/30 bg-slate-900/90 p-3.5 text-xs sm:text-sm text-emerald-100 leading-relaxed">
+             ${item.notes[selectedBook]}
+           </div>`;
+
+      const headerRow = document.createElement("div");
+      headerRow.className = "flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5";
+
+      const leftGroup = document.createElement("div");
+      leftGroup.className = "flex items-center gap-2";
+      leftGroup.innerHTML = `
+        <span class="font-bold text-sm sm:text-base text-emerald-300">${item.verseRef}</span>
+        <span class="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-200">${item.type}</span>
+      `;
+
+      const jumpBtn = document.createElement("button");
+      jumpBtn.type = "button";
+      jumpBtn.textContent = "الانتقال إلى الآية";
+      jumpBtn.className = "rounded-lg border border-emerald-500/45 bg-slate-900 hover:bg-emerald-950/70 px-3 py-1 text-xs font-semibold text-emerald-300 transition cursor-pointer";
+      jumpBtn.addEventListener("click", () => jumpToMushafSurah(item.surahNum, item.surah, item.verseRef, item.ayahNum));
+
+      headerRow.appendChild(leftGroup);
+      headerRow.appendChild(jumpBtn);
+
+      const bodyBlock = document.createElement("div");
+      bodyBlock.className = "space-y-3.5";
+      bodyBlock.innerHTML = `
+        <div class="rounded-xl bg-slate-900/60 border border-slate-800/80 p-3 space-y-1.5">
+          <div class="text-xs font-bold text-emerald-300">الفرق اللفظي والضابط:</div>
+          <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">${item.diffSummary}</p>
+          <p class="text-xs text-slate-400 leading-relaxed">${item.primaryExcerpt}</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-slate-400">المواضع المقابلة وموطن الاختلاف:</div>
+          <div class="space-y-1.5">${parallelsHtml}</div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-slate-400">توجيه الكتاب المعتمد:</div>
+          ${bookGuidanceHtml}
+        </div>
+      `;
+
+      card.appendChild(headerRow);
+      card.appendChild(bodyBlock);
+      box.appendChild(card);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const closeBtn = document.getElementById("mutashabihatCloseBtn");
+    const modal = document.getElementById("mushafMutashabihatModal");
+    const searchInput = document.getElementById("mutashabihatSearchInput");
+    const surahSelect = document.getElementById("mutashabihatSurahFilter");
+    const typeSelect = document.getElementById("mutashabihatTypeFilter");
+
+    if (closeBtn) closeBtn.addEventListener("click", closeMushafMutashabihat);
+    if (modal) modal.addEventListener("click", e => { if (e.target === modal) closeMushafMutashabihat(); });
+    if (searchInput) searchInput.addEventListener("input", e => { searchText = e.target.value || ""; renderMutashabihat(); });
+    if (surahSelect) surahSelect.addEventListener("change", e => { selectedSurah = e.target.value || "الكل"; renderMutashabihat(); });
+    if (typeSelect) typeSelect.addEventListener("change", e => { selectedType = e.target.value || "الكل"; renderMutashabihat(); });
+  });
+})();
+</script>
+<!-- MUSHAF_MUTASHABIHAT_MODULE_END -->
+<script id="mutashabihatDirectWire">
+(function(){
+  function bindMutashabihat(){
+    var btn = document.getElementById('btnMushafMutashabihat');
+    if(!btn || btn.dataset.mBound === '1') return;
+    btn.dataset.mBound = '1';
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var m = document.getElementById('mushafMutashabihatModal');
+      if(typeof window.openMushafMutashabihat === 'function'){
+        window.openMushafMutashabihat();
+      } else if(m){
+        m.classList.remove('hidden');
+        m.style.display = 'block';
+        m.style.zIndex = '2147483647';
+      }
+    });
+  }
+  bindMutashabihat();
+  document.addEventListener('DOMContentLoaded', bindMutashabihat);
+  window.addEventListener('load', bindMutashabihat);
+  var iv = setInterval(bindMutashabihat, 250);
+  setTimeout(function(){ clearInterval(iv); bindMutashabihat(); }, 8000);
+})();
+</script>
+<!-- MUSHAF_TOOLBAR_LAYOUT_START -->
+<style id="mushafToolbarCleanGrid">
+  /* ترتيب أزرار شريط المصحف بشكل منظم ومتوازن دون تغيير أي وظيفة أو حدث */
+  #btnSearchToggle,
+  #btnMushafMutashabihat,
+  #btnMushafSmartAddons {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  /* صف أزرار المتشابهات والإضافات الذكية والبحث والعلامة */
+  #btnSearchToggle { order: 1; }
+  #btnMushafMutashabihat { order: 2; }
+  #btnMushafSmartAddons { order: 3; }
+
+  /* توحيد ارتفاع ومحاذاة الأزرار والقوائم داخل شريط المصحف */
+  #quranModal button,
+  #quranModal select,
+  #quranModal input[type="date"],
+  #quranModal input[type="number"],
+  #quranModal input[type="text"] {
+    vertical-align: middle;
+  }
+
+  @media (max-width: 640px) {
+    #btnSearchToggle,
+    #btnMushafMutashabihat,
+    #btnMushafSmartAddons {
+      flex: 1 1 auto;
+      font-size: 12px !important;
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
+  }
+</style>
+<script>
+(function () {
+  function arrangeMushafButtonsCleanly() {
+    const mutBtn = document.getElementById("btnMushafMutashabihat");
+    const smartBtn = document.getElementById("btnMushafSmartAddons");
+    const searchBtn = document.getElementById("btnSearchToggle");
+
+    // ضم زر المتشابهات مع زر الإضافات الذكية في حاوية متجاوبة واحدة دون المساس بوظائفهما
+    if (mutBtn && smartBtn && smartBtn.parentElement && mutBtn.parentElement !== smartBtn.parentElement) {
+      smartBtn.parentElement.insertBefore(mutBtn, smartBtn);
+    }
+    if (mutBtn && smartBtn && smartBtn.parentElement) {
+      let pairGroup = document.getElementById("mushafAddonsPairGroup");
+      if (!pairGroup) {
+        pairGroup = document.createElement("div");
+        pairGroup.id = "mushafAddonsPairGroup";
+        pairGroup.className = "inline-flex items-center gap-2 shrink-0";
+        smartBtn.parentElement.insertBefore(pairGroup, smartBtn);
+        pairGroup.appendChild(mutBtn);
+        pairGroup.appendChild(smartBtn);
+      }
+    }
+
+    // ضم زر البحث مع الزر المجاور له إن وجد في مجموعة متناسقة
+    if (searchBtn && searchBtn.parentElement) {
+      const nextEl = searchBtn.nextElementSibling;
+      if (nextEl && nextEl.tagName === "BUTTON" && nextEl.id !== "mushafAddonsPairGroup") {
+        let searchGroup = document.getElementById("mushafSearchPairGroup");
+        if (!searchGroup) {
+          searchGroup = document.createElement("div");
+          searchGroup.id = "mushafSearchPairGroup";
+          searchGroup.className = "inline-flex items-center gap-2 shrink-0";
+          searchBtn.parentElement.insertBefore(searchGroup, searchBtn);
+          searchGroup.appendChild(searchBtn);
+          searchGroup.appendChild(nextEl);
+        }
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", arrangeMushafButtonsCleanly);
+  window.addEventListener("load", arrangeMushafButtonsCleanly);
+  const t = setInterval(arrangeMushafButtonsCleanly, 300);
+  setTimeout(() => { clearInterval(t); arrangeMushafButtonsCleanly(); }, 7000);
+})();
+</script>
+<!-- MUSHAF_TOOLBAR_LAYOUT_END -->
+<style id="mutashabihatEmeraldBtnStyle">
+  #btnMushafMutashabihat {
+    background-color: #060a12 !important;
+    color: #34d399 !important;
+    border: 2px solid #10b981 !important;
+  }
+  #btnMushafMutashabihat:hover {
+    background-color: #06281e !important;
+    color: #6ee7b7 !important;
+    border-color: #34d399 !important;
+  }
+</style>
