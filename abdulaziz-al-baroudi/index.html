@@ -2471,6 +2471,33 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
   background-color: #fef3c7 !important;
   color: #b45309 !important;
 }
+.ayah-mutashabih-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.ayah-mutashabih-badge:hover {
+  transform: scale(1.06);
+  background: rgba(245, 158, 11, 0.25);
+}
+
+body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
+  display: none !important;
+}
+
 </style>
 
     <div class="max-w-7xl mx-auto space-y-8">
@@ -2539,7 +2566,7 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
             <input type="file" id="importFile" onchange="importData(event)" class="hidden" accept=".json, .xlsx, .xls, .csv">
         </label>
         <button onclick="resetDataDrawer()" id="btnReset" class="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-bold text-red-400 bg-slate-950 border border-red-500/70 rounded-xl animate-pulse-red hover:bg-slate-800 transition-colors">إعادة ضبط</button>
-        <button style="display:none;" type="button" id="btnHisnMuslim" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.openHisnModal==='function') window.openHisnModal();" class="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-bold text-cyan-300 bg-slate-950 border border-cyan-400/70 rounded-xl animate-pulse-cyan hover:bg-slate-800 transition-colors gap-1.5">
+        <button type="button" id="btnHisnMuslim" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.openHisnModal==='function') window.openHisnModal();" class="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-bold text-cyan-300 bg-slate-950 border border-cyan-400/70 rounded-xl animate-pulse-cyan hover:bg-slate-800 transition-colors gap-1.5">
             <span>🕌</span><span>حصن المسلم</span>
         </button>
     </div>
@@ -2554,10 +2581,12 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
     <button type="button" onclick="jumpToAppSection('chartsSection', 'chartsGridContent')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-400/40 transition cursor-pointer">📈 الرسوم البيانية</button>
     <button type="button" onclick="jumpToAppSection('surahCardsSection', 'khatmahCardsContainer')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 hover:border-emerald-400/40 transition cursor-pointer">📖 بطاقات السور</button>
     <button type="button" onclick="jumpToAppSection('dailyLogSection', 'tableSectionBody')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-sky-500/20 text-sky-300 border border-slate-700 hover:border-sky-400/40 transition cursor-pointer">📋 السجل اليومي</button>
+    <button type="button" onclick="jumpToAppSection('futurTimelinePanel', 'futurTimelineBody')" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-rose-500/20 text-rose-300 border border-slate-700 hover:border-rose-400/40 transition cursor-pointer">📉 سجل الفتور</button>
 </div>
 </header>
 
         <!-- Mutanafisun Active Glowing Badge / Counter (Dual Real-Time & Salawat) -->
+
 <section class="bg-gradient-to-r from-emerald-900/40 via-emerald-800/20 to-teal-900/40 border border-emerald-500/40 rounded-2xl p-4 md:p-6 shadow-2xl glowing-card flex flex-col lg:flex-row items-center justify-between gap-4 backdrop-blur-sm mb-6">
     <div class="flex items-center gap-3 text-right w-full lg:w-auto justify-between lg:justify-start">
         <div class="flex items-center gap-3">
@@ -2719,7 +2748,37 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
         </div>
     </div>
 </div>
-        <!-- Multi-Track Khatmah Dashboard -->
+        <!-- FUTUR_PANEL_START -->
+<section id="futurTimelinePanel" class="mt-6 rounded-2xl bg-slate-900/90 border border-rose-500/30 p-4 sm:p-5 shadow-lg" dir="rtl">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+            <button type="button" id="futurCollapseBtn" onclick="if(typeof window.applySectionCollapseState==='function'){var isCollapsed=document.getElementById('futurTimelineBody')&&document.getElementById('futurTimelineBody').style.display==='none';window.applySectionCollapseState('futurTimelineBody',this,!isCollapsed);}else{var b=document.getElementById('futurTimelineBody');if(b){var h=b.classList.toggle('hidden');this.textContent=h?'➕':'➖';}}" title="طي المحتوى" aria-expanded="true" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-400 font-bold flex items-center justify-center text-sm leading-none transition cursor-pointer shrink-0">➖</button>
+            <div class="flex items-center gap-2">
+                <span class="text-lg">📉</span>
+                <h3 class="text-sm sm:text-base font-bold text-rose-300">سجل ولوحة الفتور الزمنية (من واقع السجلات)</h3>
+            </div>
+        </div>
+        <span id="futurPanelStatus" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700/80">جاري الحساب...</span>
+    </div>
+    <div id="futurTimelineBody" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4">
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
+            <div class="text-xs text-slate-400 font-bold mb-1">فتور الأسبوع (آخر 7 أيام)</div>
+            <div id="futurWeekDays" class="text-xl font-extrabold text-rose-400">0 يوم</div>
+            <div id="futurWeekDetail" class="text-[11px] text-slate-400 mt-1">أيام بلا سجل خلال 7 أيام</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
+            <div class="text-xs text-slate-400 font-bold mb-1">فتور الشهر (آخر 30 يوماً)</div>
+            <div id="futurMonthDays" class="text-xl font-extrabold text-rose-400">0 يوم</div>
+            <div id="futurMonthDetail" class="text-[11px] text-slate-400 mt-1">أيام بلا سجل خلال 30 يوماً</div>
+        </div>
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
+            <div class="text-xs text-slate-400 font-bold mb-1">فتور السنة (من بداية السنة)</div>
+            <div id="futurYearDays" class="text-xl font-extrabold text-rose-400">0 يوم</div>
+            <div id="futurYearDetail" class="text-[11px] text-slate-400 mt-1">أيام بلا سجل منذ بداية العام</div>
+        </div>
+    </div>
+</section>
+<!-- FUTUR_PANEL_END --><!-- Multi-Track Khatmah Dashboard -->
 <div id="khatmatSection" class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl scroll-mt-24 space-y-6 transition-colors duration-300">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-slate-800">
         
@@ -2744,6 +2803,13 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
         <div class="streak-pill-glow bg-emerald-950/60 border border-emerald-800 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 flex items-center gap-1.5 shrink-0">
             🔥 <span id="streakLabel">أيام الاستمرارية النشطة:</span> <span id="streakCountVal">0</span> <span id="streakDays">أيام</span>
         </div>
+<!-- FUTUR_STREAK_START -->
+                        <div id="futurStreakBadge" class="bg-rose-950/65 border border-rose-500/80 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-300 flex items-center gap-1.5 shrink-0">
+                            <span>الفتور من آخر سجل:</span>
+                            <span id="futurDaysVal" class="text-rose-400 underline decoration-rose-500/70">0</span>
+                            <span>يوم</span>
+                        </div>
+<!-- FUTUR_STREAK_END -->
 
     </div>
 
@@ -3005,27 +3071,33 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
                 </div>
 
                 <!-- 2. الحفظ عبر الأيام -->
-                <div class="spectrum-card-wrap flex min-w-0">
-                    <div class="spectrum-card-inner bg-slate-950/95 p-5 flex-1 flex flex-col justify-between min-w-0 transition-colors duration-300">
-                        <div class="flex items-center justify-between gap-2 mb-4 h-9">
-                            <h3 id="chartTitleHifz" class="font-bold text-amber-400 text-lg whitespace-nowrap">الحفظ عبر الأيام</h3>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <div id="hifzRangeControls" class="flex items-center gap-0.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-                                    <button type="button" data-range="daily" onclick="setHifzChartRange('daily')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">يومي</button>
-                                    <button type="button" data-range="weekly" onclick="setHifzChartRange('weekly')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">أسبوعي</button>
-                                    <button type="button" data-range="monthly" onclick="setHifzChartRange('monthly')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">شهري</button>
-                                    <button type="button" data-range="yearly" onclick="setHifzChartRange('yearly')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">سنوي</button>
-                                    <button type="button" data-range="all" onclick="setHifzChartRange('all')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap bg-cyan-600 text-white shadow transition">الكل</button>
-                                </div>
-                                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('hifzChart', document.getElementById('chartTitleHifz')?.textContent || 'الحفظ عبر الأيام')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
-                                    <span>⛶</span>
-                                    <span>تكبير</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="relative h-80 w-full"><canvas id="hifzChart"></canvas></div>
-                    </div>
+<div class="spectrum-card-wrap flex min-w-0">
+    <div class="spectrum-card-inner bg-slate-950/95 p-4 sm:p-5 flex-1 flex flex-col justify-between min-w-0 transition-colors duration-300">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-4">
+            <div class="flex items-center justify-between gap-2 min-w-0">
+                <h3 id="chartTitleHifz" class="font-bold text-amber-400 text-base sm:text-lg whitespace-nowrap">الحفظ عبر الأيام</h3>
+                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('hifzChart', document.getElementById('chartTitleHifz')?.textContent || 'الحفظ عبر الأيام')" class="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
+                    <span>⛶</span>
+                    <span>تكبير</span>
+                </button>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-1.5 min-w-0">
+                <div id="hifzRangeControls" class="flex items-center gap-0.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
+                    <button type="button" data-range="daily" onclick="setHifzChartRange('daily')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">يومي</button>
+                    <button type="button" data-range="weekly" onclick="setHifzChartRange('weekly')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">أسبوعي</button>
+                    <button type="button" data-range="monthly" onclick="setHifzChartRange('monthly')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">شهري</button>
+                    <button type="button" data-range="yearly" onclick="setHifzChartRange('yearly')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap text-slate-300 hover:bg-slate-800 transition">سنوي</button>
+                    <button type="button" data-range="all" onclick="setHifzChartRange('all')" class="hifz-range-btn px-2 py-0.5 rounded-lg text-[11px] font-bold whitespace-nowrap bg-cyan-600 text-white shadow transition">الكل</button>
                 </div>
+                <button type="button" onclick="window.openExpandedChartModal && window.openExpandedChartModal('hifzChart', document.getElementById('chartTitleHifz')?.textContent || 'الحفظ عبر الأيام')" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap bg-slate-800/90 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 transition cursor-pointer shrink-0" title="تكبير الشارت">
+                    <span>⛶</span>
+                    <span>تكبير</span>
+                </button>
+            </div>
+        </div>
+        <div class="relative h-72 sm:h-80 w-full"><canvas id="hifzChart"></canvas></div>
+    </div>
+</div>
 
                 <!-- 3. القراءة -->
                 <div class="spectrum-card-wrap flex min-w-0">
@@ -3074,6 +3146,63 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
                         <div class="relative h-80 flex-1 min-h-[320px] w-full"><canvas id="salawatChart"></canvas></div>
                     </div>
                 </div>
+
+
+<!-- FUTUR_CHART_START -->
+<div id="futurHeatmapCard" class="lg:col-span-2 bg-slate-900/90 border border-rose-500/30 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 mb-3">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="text-lg shrink-0">❤️</span>
+            <h3 class="font-bold text-rose-300 text-sm sm:text-base truncate">مقياس النبض الزمني للفتور والالتزام</h3>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-0.5 bg-slate-950/95 p-0.5 rounded-lg border border-slate-800">
+                <button type="button" data-futur-view="ecg" onclick="window.setFuturChartView && window.setFuturChartView('ecg')" class="futur-view-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">موجة ECG</button>
+                <button type="button" data-futur-view="arc" onclick="window.setFuturChartView && window.setFuturChartView('arc')" class="futur-view-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">مؤشر قوسي</button>
+            </div>
+
+            <div class="inline-flex items-center gap-0.5 bg-slate-950/95 p-0.5 rounded-lg border border-slate-800">
+                <button type="button" data-futur-range="30" onclick="window.renderFuturEcg && window.renderFuturEcg(30)" class="futur-range-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">30 يوم</button>
+                <button type="button" data-futur-range="90" onclick="window.renderFuturEcg && window.renderFuturEcg(90)" class="futur-range-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">90 يوم</button>
+                <button type="button" data-futur-range="year" onclick="window.renderFuturEcg && window.renderFuturEcg('year')" class="futur-range-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">السنة</button>
+                <button type="button" data-futur-range="all" onclick="window.renderFuturEcg && window.renderFuturEcg('all')" class="futur-range-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">الكل</button>
+            </div>
+
+            <button type="button" id="futurLivePulseBtn" onclick="window.toggleFuturLivePulse && window.toggleFuturLivePulse()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer shrink-0">
+                <span id="futurLivePulseIcon">▶</span>
+                <span id="futurLivePulseLabel">نبض لايف</span>
+            </button>
+
+            <button type="button" id="futurExpandBtn" onclick="window.toggleFuturExpandedModal && window.toggleFuturExpandedModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer shrink-0">
+                <span>⤢</span>
+                <span id="futurExpandLabel">تكبير</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 text-xs text-slate-400 mb-2.5">
+        <span id="futurHeatmapSummary">فتور 0 يوم | نشط 0 من 0</span>
+        <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>يوم نشط</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>يوم فتور</span>
+        </div>
+    </div>
+
+    <div id="futurHeatmapGrid" class="relative h-52 sm:h-64 w-full rounded-xl bg-slate-950/80 border border-slate-800/90 overflow-hidden">
+        <div id="futurEcgTrack" class="relative w-full h-full">
+            <canvas id="futurEcgCanvas" class="block w-full h-full"></canvas>
+        </div>
+        <div id="futurEcgOverlay" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400 bg-slate-950/70">
+            لا توجد بيانات كافية لعرض المخطط.
+        </div>
+    </div>
+
+    <div id="futurCellReadout" class="mt-2.5 text-xs text-slate-300 bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+        <span>مرّر المؤشر على المخطط أو بدّل بين موجة ECG والمؤشر القوسي.</span>
+    </div>
+</div>
+<!-- FUTUR_CHART_END -->
             </div>
         </div>
 
@@ -3153,7 +3282,7 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
                 title="عرض سجل التغييرات والإصدارات"
             >
                 <span>الإصدار</span>
-                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.3</span>
+                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.4</span>
                 <span class="text-slate-500">• سجل التغييرات</span>
             </button>
         </div>
@@ -3332,7 +3461,7 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
 <div id="quranSubHeader" class="bg-slate-800 border-b border-slate-700 px-3 py-2.5 flex flex-wrap justify-center items-center gap-2 sm:gap-2.5 z-10 shadow-sm relative shrink-0 transition-all max-w-full">
     <button type="button" onclick="toggleQuranSearch()" id="btnSearchToggle" class="bg-indigo-900/40 border-2 border-indigo-700 text-indigo-400 px-3 py-1.5 rounded-xl font-bold hover:bg-indigo-800 transition shadow-sm text-xs sm:text-sm shrink-0" title="بحث في المصحف">🔍 بحث</button>
     <button type="button" onclick="goToBookmark()" id="btnGoBookmark" class="bg-amber-900/40 border-2 border-amber-700 text-amber-400 px-3 py-1.5 rounded-xl font-bold hover:bg-amber-800 transition shadow-sm text-xs sm:text-sm shrink-0" title="الذهاب لعلامة التوقف">🔖 علامتي</button>
-    <button style="display:none;" type="button" id="btnQuranMutashabihat" class="bg-cyan-900/40 border-2 border-cyan-700 text-cyan-300 px-3 py-1.5 rounded-xl font-bold hover:bg-cyan-800 transition shadow-sm text-xs sm:text-sm shrink-0" title="المتشابهات القرآنية">🔗 المتشابهات</button>
+    <button type="button" id="btnQuranMutashabihat" class="bg-cyan-900/40 border-2 border-cyan-700 text-cyan-300 px-3 py-1.5 rounded-xl font-bold hover:bg-cyan-800 transition shadow-sm text-xs sm:text-sm shrink-0" title="المتشابهات القرآنية">🔗 المتشابهات</button>
     <button type="button" id="btnMushafSmartAddons"
     onclick="openSmartAddonsFromMushaf()"
     class="smart-addons-pill-btn shrink-0"
@@ -4249,7 +4378,7 @@ ayahs.forEach((ayah, index) => {
         ? `<span class="ayah-visible-part">${visiblePart}</span> <span class="ayah-hidden-part" data-revealed="false" onclick="event.stopPropagation(); handleChallengePartClick(this, ${index})">${hiddenPart}</span>`
         : `${text}`;
 
-    html += `<span id="ayah-text-${index}" class="ayah-text cursor-pointer" onclick="playAyahByIndex(${index})" title="اضغط للاستماع">
+    html += `<span id="ayah-text-${index}" data-ayah-num="${ayah.numberInSurah}" class="ayah-text cursor-pointer" onclick="playAyahByIndex(${index})" title="اضغط للاستماع">
                 ${ayahHtmlRendered} 
              </span>
              <span class="text-lg mx-1 px-2 border rounded-full inline-block min-w-[35px] text-center font-['Cairo'] shadow-sm cursor-pointer hover:scale-110 transition-transform ${markerColor}" onclick="toggleBookmark(${surahNumber}, ${ayah.numberInSurah})" title="${t.btnBookmark || 'إضافة/إزالة علامة توقف'}">
@@ -5250,6 +5379,950 @@ window.dedupeLeaderboardPlayers = function(list) {
             else if (totalVersesAll > 2000) recitationLevel = "فضي 🥈";
 
             const activeDays = entries.length > 0 ? new Set(entries.map(e => e.date)).size : 0;
+/* FUTUR_BADGE_START */
+            var futurLastDate = null;
+            if (Array.isArray(entries)) {
+                for (var fi = 0; fi < entries.length; fi++) {
+                    var rawD = entries[fi] && entries[fi].date ? String(entries[fi].date).trim() : '';
+                    var dm = rawD.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+                    var dObj = dm
+                        ? new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]))
+                        : (rawD ? new Date(rawD) : null);
+                    if (dObj && !isNaN(dObj.getTime())) {
+                        var dayOnly = new Date(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
+                        if (!futurLastDate || dayOnly > futurLastDate) futurLastDate = dayOnly;
+                    }
+                }
+            }
+            var fNow = new Date();
+            var fToday = new Date(fNow.getFullYear(), fNow.getMonth(), fNow.getDate());
+            var futurGapDays = futurLastDate ? Math.max(0, Math.floor((fToday - futurLastDate) / 86400000)) : 0;
+            var futurGapText = futurLastDate
+                ? (futurGapDays === 0 ? 'نشط اليوم (0 يوم فتور)' : (futurGapDays + ' يوم فتور منذ ' + futurLastDate.getFullYear() + '-' + String(futurLastDate.getMonth() + 1).padStart(2, '0') + '-' + String(futurLastDate.getDate()).padStart(2, '0')))
+                : 'لا توجد سجلات بعد';
+            var futurValEl = document.getElementById('futurDaysVal');
+            var futurPillEl = document.getElementById('futurStreakBadge');
+            if (futurValEl) futurValEl.textContent = String(futurGapDays);
+            if (futurPillEl) {
+                futurPillEl.className = futurGapDays > 0
+                    ? 'bg-rose-950/65 border border-rose-500/80 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-300 flex items-center gap-1.5 shrink-0'
+                    : 'bg-emerald-950/50 border border-emerald-800/80 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 flex items-center gap-1.5 shrink-0';
+            }
+/* FUTUR_BADGE_END */
+/* FUTUR_PANEL_JS_START */
+            (function renderFuturTimelinePanel() {
+                var dateSet = {};
+                if (Array.isArray(entries)) {
+                    for (var i = 0; i < entries.length; i++) {
+                        var raw = entries[i] && entries[i].date ? String(entries[i].date).trim() : '';
+                        var m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+                        var dObj = m
+                            ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+                            : (raw ? new Date(raw) : null);
+                        if (dObj && !isNaN(dObj.getTime())) {
+                            var key = dObj.getFullYear() + '-' + String(dObj.getMonth() + 1).padStart(2, '0') + '-' + String(dObj.getDate()).padStart(2, '0');
+                            dateSet[key] = true;
+                        }
+                    }
+                }
+                var nowD = new Date();
+                var endD = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate());
+                var countGap = function(startD, inclusiveEndD) {
+                    var gap = 0;
+                    var total = 0;
+                    var cur = new Date(startD.getFullYear(), startD.getMonth(), startD.getDate());
+                    while (cur <= inclusiveEndD) {
+                        total++;
+                        var k = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
+                        if (!dateSet[k]) gap++;
+                        cur.setDate(cur.getDate() + 1);
+                    }
+                    return { gap: gap, total: total, active: total - gap };
+                };
+
+                var wStart = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate() - 6);
+                var mStart = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate() - 29);
+                var yStart = new Date(endD.getFullYear(), 0, 1);
+
+                var wRes = countGap(wStart, endD);
+                var mRes = countGap(mStart, endD);
+                var yRes = countGap(yStart, endD);
+
+                var setText = function(id, txt, isAlert) {
+                    var el = document.getElementById(id);
+                    if (!el) return;
+                    el.textContent = txt;
+                    if (typeof isAlert === 'boolean') {
+                        el.className = isAlert
+                            ? 'text-xl font-extrabold text-rose-400'
+                            : 'text-xl font-extrabold text-emerald-400';
+                    }
+                };
+
+                setText('futurWeekDays', wRes.gap + ' يوم', wRes.gap > 0);
+                setText('futurMonthDays', mRes.gap + ' يوم', mRes.gap > 0);
+                setText('futurYearDays', yRes.gap + ' يوم', yRes.gap > 0);
+
+                var setSub = function(id, txt) {
+                    var el = document.getElementById(id);
+                    if (el) el.textContent = txt;
+                };
+                setSub('futurWeekDetail', 'نشط ' + wRes.active + ' من ' + wRes.total + ' أيام');
+                setSub('futurMonthDetail', 'نشط ' + mRes.active + ' من ' + mRes.total + ' يوماً');
+                setSub('futurYearDetail', 'نشط ' + yRes.active + ' من ' + yRes.total + ' يوماً');
+
+                var stEl = document.getElementById('futurPanelStatus');
+                if (stEl) {
+                    stEl.textContent = (typeof futurGapDays !== 'undefined' && futurGapDays > 0)
+                        ? ('فتور حالي: ' + futurGapDays + ' يوم')
+                        : 'نشط اليوم (0 يوم فتور حالي)';
+                    stEl.className = (typeof futurGapDays !== 'undefined' && futurGapDays > 0)
+                        ? 'text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-950/70 text-rose-300 border border-rose-500/50'
+                        : 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-950/60 text-emerald-300 border border-emerald-700/60';
+                }
+            })();
+/* FUTUR_PANEL_JS_END */
+/* FUTUR_CHART_JS_START */
+            window._futurLiveEnabled = window._futurLiveEnabled || false;
+            window._futurLiveShiftPx = window._futurLiveShiftPx || 0;
+            window._futurLiveRafId = window._futurLiveRafId || null;
+            window._futurExpandedOpen = window._futurExpandedOpen || false;
+            window._futurChartView = window._futurChartView || 'ecg';
+
+            window.syncFuturViewButtons = function syncFuturViewButtons(activeView) {
+                var currentView = String(activeView || window._futurChartView || 'ecg');
+                var viewBtns = document.querySelectorAll('.futur-view-btn, [data-futur-view]');
+                for (var v = 0; v < viewBtns.length; v++) {
+                    var btnEl = viewBtns[v];
+                    var vVal = btnEl.getAttribute('data-futur-view');
+                    var isSelected = String(vVal) === currentView;
+                    btnEl.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+                    btnEl.className = isSelected
+                        ? 'futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white border border-emerald-400/50 shadow-sm transition cursor-pointer'
+                        : 'futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent transition cursor-pointer';
+                }
+            };
+
+            window.setFuturChartView = function setFuturChartView(viewMode) {
+                window._futurChartView = (viewMode === 'arc') ? 'arc' : 'ecg';
+                window.syncFuturViewButtons(window._futurChartView);
+                if (typeof window.renderFuturEcg === 'function') {
+                    window.renderFuturEcg(window._futurHeatmapMode || 30, true);
+                }
+            };
+
+            window.syncFuturRangeButtons = function syncFuturRangeButtons(activeMode) {
+                var currentMode = String(activeMode || window._futurHeatmapMode || 30);
+                var allRangeButtons = document.querySelectorAll('.futur-range-btn, [data-futur-range]');
+                for (var b = 0; b < allRangeButtons.length; b++) {
+                    var btnEl = allRangeButtons[b];
+                    var bVal = btnEl.getAttribute('data-futur-range');
+                    if (bVal === null || bVal === undefined) {
+                        var onclickAttr = btnEl.getAttribute('onclick') || '';
+                        var matchNum = onclickAttr.match(/renderFuturEcg\s*&&\s*window\.renderFuturEcg\s*\(\s*('[^']+'|"[^"]+"|\d+)\s*\)/) ||
+                                         onclickAttr.match(/renderFuturEcg\s*\(\s*('[^']+'|"[^"]+"|\d+)\s*\)/);
+                        if (matchNum && matchNum[1]) {
+                            bVal = matchNum[1].replace(/^['"]|['"]$/g, '');
+                            btnEl.setAttribute('data-futur-range', bVal);
+                        }
+                    }
+                    var isSelected = String(bVal) === currentMode;
+                    btnEl.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+                    btnEl.className = isSelected
+                        ? 'futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white border border-rose-400/50 shadow-sm transition cursor-pointer'
+                        : 'futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent transition cursor-pointer';
+                }
+            };
+
+            window.updateFuturLiveUi = function updateFuturLiveUi() {
+                var active = !!window._futurLiveEnabled;
+                var pairs = [
+                    ['futurLivePulseBtn', 'futurLivePulseIcon', 'futurLivePulseLabel'],
+                    ['futurModalLiveBtn', 'futurModalLiveIcon', 'futurModalLiveLabel']
+                ];
+                for (var i = 0; i < pairs.length; i++) {
+                    var btn = document.getElementById(pairs[i][0]);
+                    var icon = document.getElementById(pairs[i][1]);
+                    var label = document.getElementById(pairs[i][2]);
+                    if (btn) {
+                        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                        btn.className = active
+                            ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-emerald-500 text-slate-950 border border-emerald-300 transition cursor-pointer shrink-0 shadow'
+                            : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer shrink-0';
+                    }
+                    if (icon) icon.textContent = active ? '⏸' : '▶';
+                    if (label) label.textContent = active ? 'إيقاف النبض' : 'نبض لايف';
+                }
+            };
+
+            window.stopFuturLivePulse = function stopFuturLivePulse(silent) {
+                var wasActive = !!window._futurLiveEnabled;
+                window._futurLiveEnabled = false;
+                if (window._futurLiveRafId) {
+                    window.cancelAnimationFrame(window._futurLiveRafId);
+                    window._futurLiveRafId = null;
+                }
+                if (typeof window.updateFuturLiveUi === 'function') {
+                    window.updateFuturLiveUi();
+                }
+                if (!silent && wasActive && typeof window.renderFuturEcg === 'function') {
+                    window.renderFuturEcg(window._futurHeatmapMode || 30, true);
+                }
+            };
+
+            window.toggleFuturLivePulse = function toggleFuturLivePulse() {
+                if (window._futurLiveEnabled) {
+                    window.stopFuturLivePulse(false);
+                    return;
+                }
+
+                window._futurLiveEnabled = true;
+                window.updateFuturLiveUi();
+
+                if (window._futurLiveRafId) {
+                    window.cancelAnimationFrame(window._futurLiveRafId);
+                    window._futurLiveRafId = null;
+                }
+
+                var lastTime = null;
+                var animateFrame = function(ts) {
+                    if (!window._futurLiveEnabled) {
+                        window._futurLiveRafId = null;
+                        return;
+                    }
+                    if (document.hidden) {
+                        window.stopFuturLivePulse(true);
+                        return;
+                    }
+                    if (!lastTime) lastTime = ts;
+                    var dt = Math.min(0.05, (ts - lastTime) / 1000);
+                    lastTime = ts;
+
+                    window._futurLiveShiftPx += dt * 52;
+
+                    if (typeof window.renderFuturEcg === 'function') {
+                        window.renderFuturEcg(window._futurHeatmapMode || 30, true, ts);
+                    }
+                    window._futurLiveRafId = window.requestAnimationFrame(animateFrame);
+                };
+                window._futurLiveRafId = window.requestAnimationFrame(animateFrame);
+            };
+
+            window.setupFuturAutoStopGuards = function setupFuturAutoStopGuards() {
+                if (window._futurAutoStopBound) return;
+                window._futurAutoStopBound = true;
+
+                document.addEventListener('visibilitychange', function() {
+                    if (document.hidden && window._futurLiveEnabled) {
+                        window.stopFuturLivePulse(true);
+                    }
+                });
+
+                window.addEventListener('blur', function() {
+                    if (window._futurLiveEnabled) {
+                        window.stopFuturLivePulse(true);
+                    }
+                });
+
+                var checkCardInView = function() {
+                    if (!window._futurLiveEnabled) return;
+                    if (document.getElementById('futurExpandedModal')) return;
+                    var card = document.getElementById('futurHeatmapCard');
+                    if (!card) return;
+                    var rect = card.getBoundingClientRect();
+                    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+                    var visiblePx = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
+                    if (visiblePx < Math.min(60, rect.height * 0.25)) {
+                        window.stopFuturLivePulse(false);
+                    }
+                };
+
+                window.addEventListener('scroll', checkCardInView, { passive: true });
+                window.addEventListener('resize', checkCardInView, { passive: true });
+
+                if (typeof window.IntersectionObserver === 'function') {
+                    var cardEl = document.getElementById('futurHeatmapCard');
+                    if (cardEl) {
+                        var obs = new IntersectionObserver(function(entriesList) {
+                            if (!window._futurLiveEnabled) return;
+                            if (document.getElementById('futurExpandedModal')) return;
+                            var anyVisible = false;
+                            for (var i = 0; i < entriesList.length; i++) {
+                                if (entriesList[i].isIntersecting && entriesList[i].intersectionRatio > 0.15) {
+                                    anyVisible = true;
+                                }
+                            }
+                            if (!anyVisible) {
+                                window.stopFuturLivePulse(false);
+                            }
+                        }, { threshold: [0, 0.15] });
+                        obs.observe(cardEl);
+                    }
+                }
+            };
+
+            window.toggleFuturExpandedModal = function toggleFuturExpandedModal() {
+                var modal = document.getElementById('futurExpandedModal');
+                var label = document.getElementById('futurExpandLabel');
+
+                if (modal) {
+                    modal.remove();
+                    window._futurExpandedOpen = false;
+                    if (label) label.textContent = 'تكبير';
+                    window.requestAnimationFrame(function() {
+                        if (typeof window.renderFuturEcg === 'function') {
+                            window.renderFuturEcg(window._futurHeatmapMode || 30, true);
+                        }
+                    });
+                    return;
+                }
+
+                modal = document.createElement('div');
+                modal.id = 'futurExpandedModal';
+                modal.dir = 'rtl';
+                modal.className = 'fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6';
+                modal.onclick = function(ev) {
+                    if (ev.target === modal) window.toggleFuturExpandedModal();
+                };
+
+                modal.innerHTML =
+                    '<div class="w-full max-w-6xl bg-slate-950 border border-rose-500/35 rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[92vh]">' +
+                        '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">' +
+                            '<div class="flex items-center gap-2">' +
+                                '<span class="text-xl">❤️</span>' +
+                                '<h3 class="font-bold text-rose-300 text-base sm:text-xl">مقياس النبض الزمني للفتور والالتزام (عرض مكبّر)</h3>' +
+                            '</div>' +
+                            '<div class="flex items-center gap-2 flex-wrap">' +
+                                '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
+                                    '<button type="button" data-futur-view="ecg" onclick="window.setFuturChartView && window.setFuturChartView(\'ecg\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">موجة ECG</button>' +
+                                    '<button type="button" data-futur-view="arc" onclick="window.setFuturChartView && window.setFuturChartView(\'arc\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">مؤشر قوسي</button>' +
+                                '</div>' +
+                                '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
+                                    '<button type="button" data-futur-range="30" onclick="window.renderFuturEcg && window.renderFuturEcg(30)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">30 يوم</button>' +
+                                    '<button type="button" data-futur-range="90" onclick="window.renderFuturEcg && window.renderFuturEcg(90)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">90 يوم</button>' +
+                                    '<button type="button" data-futur-range="year" onclick="window.renderFuturEcg && window.renderFuturEcg(\'year\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">السنة</button>' +
+                                    '<button type="button" data-futur-range="all" onclick="window.renderFuturEcg && window.renderFuturEcg(\'all\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">الكل</button>' +
+                                '</div>' +
+                                '<button type="button" id="futurModalLiveBtn" onclick="window.toggleFuturLivePulse && window.toggleFuturLivePulse()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer">' +
+                                    '<span id="futurModalLiveIcon">▶</span>' +
+                                    '<span id="futurModalLiveLabel">نبض لايف</span>' +
+                                '</button>' +
+                                '<button type="button" onclick="window.toggleFuturExpandedModal && window.toggleFuturExpandedModal()" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-rose-600/20 hover:bg-rose-600/35 text-rose-200 border border-rose-500/40 transition cursor-pointer">' +
+                                    '<span>✕</span>' +
+                                    '<span>تصغير</span>' +
+                                '</button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div id="futurModalScrollWrap" class="relative h-72 sm:h-96 w-full rounded-xl bg-slate-900/80 border border-slate-800 overflow-hidden">' +
+                            '<div id="futurModalTrack" class="relative w-full h-full">' +
+                                '<canvas id="futurModalCanvas" class="block w-full h-full"></canvas>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div id="futurModalReadout" class="text-xs sm:text-sm text-slate-200 bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">' +
+                            '<span>مرّر المؤشر على المخطط أو بدّل بين موجة ECG والمؤشر القوسي.</span>' +
+                        '</div>' +
+                    '</div>';
+
+                document.body.appendChild(modal);
+                window._futurExpandedOpen = true;
+                if (label) label.textContent = 'تصغير';
+                window.syncFuturViewButtons(window._futurChartView || 'ecg');
+                window.syncFuturRangeButtons(window._futurHeatmapMode || 30);
+                window.updateFuturLiveUi();
+
+                window.requestAnimationFrame(function() {
+                    if (typeof window.renderFuturEcg === 'function') {
+                        window.renderFuturEcg(window._futurHeatmapMode || 30, true);
+                    }
+                });
+            };
+
+            window._paintFuturArcGaugeOnTarget = function _paintFuturArcGaugeOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, animTs) {
+                if (!scrollWrap || !track || !canvas || !dataPack) return;
+
+                scrollWrap.classList.remove('overflow-x-auto');
+                scrollWrap.classList.add('overflow-hidden');
+                scrollWrap.scrollLeft = 0;
+
+                var dayNodes = dataPack.dayNodes || [];
+                var isLive = !!window._futurLiveEnabled && dayNodes.length > 0;
+                var width = Math.max(240, scrollWrap.clientWidth || 600);
+                var height = Math.max(120, scrollWrap.clientHeight || 180);
+
+                track.style.width = '100%';
+                track.style.height = '100%';
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+
+                var ctx = canvas.getContext('2d');
+                var dpr = window.devicePixelRatio || 1;
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, width, height);
+
+                var cx = width * 0.5;
+                var cy = height * 0.52;
+                var outerR = Math.max(42, Math.min(width, height) * 0.38);
+                var innerR = outerR * 0.74;
+
+                // تجميع الأيام إلى قطاعات قوسية (حتى 14 قطاعاً لوضوح عالٍ دون تزاحم)
+                var maxSegments = Math.min(14, dayNodes.length);
+                var buckets = [];
+                if (maxSegments > 0) {
+                    var chunkSize = dayNodes.length / maxSegments;
+                    for (var s = 0; s < maxSegments; s++) {
+                        var startIdx = Math.floor(s * chunkSize);
+                        var endIdx = Math.max(startIdx + 1, Math.floor((s + 1) * chunkSize));
+                        var actCnt = 0;
+                        var totalCnt = 0;
+                        var firstDate = dayNodes[startIdx].dateStr;
+                        var lastDate = dayNodes[endIdx - 1].dateStr;
+                        for (var k = startIdx; k < endIdx; k++) {
+                            totalCnt++;
+                            if (dayNodes[k].isAct) actCnt++;
+                        }
+                        var ratio = actCnt / totalCnt;
+                        buckets.push({
+                            isActive: ratio >= 0.35,
+                            actCnt: actCnt,
+                            totalCnt: totalCnt,
+                            firstDate: firstDate,
+                            lastDate: lastDate,
+                            ratio: ratio
+                        });
+                    }
+                }
+
+                var startAngle = Math.PI * 0.78;
+                var totalSweep = Math.PI * 1.44;
+                var gapAngle = buckets.length > 1 ? Math.min(0.045, (totalSweep / buckets.length) * 0.18) : 0;
+                var segSweep = buckets.length > 0 ? ((totalSweep - gapAngle * Math.max(0, buckets.length - 1)) / buckets.length) : 0;
+                var rotShift = isLive ? (((animTs || 0) / 1400) % (Math.PI * 2)) : 0;
+
+                var activeFocusIdx = isLive && buckets.length > 0
+                    ? Math.floor((((animTs || 0) / 550) % buckets.length))
+                    : -1;
+
+                var arcHitboxes = [];
+
+                for (var idx = 0; idx < buckets.length; idx++) {
+                    var bkt = buckets[idx];
+                    var a0 = startAngle + rotShift + idx * (segSweep + gapAngle);
+                    var a1 = a0 + segSweep;
+                    var isAct = bkt.isActive;
+                    var isHighlighted = (idx === activeFocusIdx);
+
+                    var fillGrad = ctx.createRadialGradient(cx, cy, innerR * 0.85, cx, cy, outerR * 1.15);
+                    if (isAct) {
+                        fillGrad.addColorStop(0, isHighlighted ? 'rgba(52, 211, 153, 0.98)' : 'rgba(16, 185, 129, 0.82)');
+                        fillGrad.addColorStop(1, isHighlighted ? 'rgba(16, 185, 129, 0.92)' : 'rgba(5, 150, 105, 0.68)');
+                    } else {
+                        fillGrad.addColorStop(0, isHighlighted ? 'rgba(251, 113, 133, 0.95)' : 'rgba(244, 63, 94, 0.72)');
+                        fillGrad.addColorStop(1, isHighlighted ? 'rgba(225, 29, 72, 0.88)' : 'rgba(190, 18, 60, 0.56)');
+                    }
+
+                    ctx.save();
+                    if (isHighlighted) {
+                        ctx.shadowColor = isAct ? 'rgba(16, 185, 129, 0.85)' : 'rgba(244, 63, 94, 0.85)';
+                        ctx.shadowBlur = 18;
+                    } else {
+                        ctx.shadowColor = isAct ? 'rgba(16, 185, 129, 0.25)' : 'rgba(244, 63, 94, 0.22)';
+                        ctx.shadowBlur = 6;
+                    }
+                    ctx.fillStyle = fillGrad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, outerR + (isHighlighted ? 2.5 : 0), a0, a1, false);
+                    ctx.arc(cx, cy, innerR - (isHighlighted ? 1.5 : 0), a1, a0, true);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+
+                    arcHitboxes.push({
+                        a0: a0,
+                        a1: a1,
+                        bucket: bkt
+                    });
+                }
+
+                // حلقة داخلية تقنية في المنتصف كما في التصميم المرجعي
+                var hubR = Math.max(18, innerR * 0.56);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, hubR + 6, 0, Math.PI * 2);
+                ctx.stroke();
+
+                var hubGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, hubR);
+                hubGrad.addColorStop(0, 'rgba(15, 23, 42, 0.95)');
+                hubGrad.addColorStop(1, 'rgba(30, 41, 59, 0.65)');
+                ctx.fillStyle = hubGrad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+                ctx.fill();
+
+                var activePercent = dayNodes.length > 0
+                    ? Math.round((dataPack.activeDaysCount / dayNodes.length) * 100)
+                    : 0;
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold ' + Math.max(11, Math.round(hubR * 0.42)) + 'px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(activePercent + '%', cx, cy - 3);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = Math.max(9, Math.round(hubR * 0.24)) + 'px sans-serif';
+                ctx.fillText('التزام', cx, cy + Math.max(9, hubR * 0.28));
+                ctx.restore();
+
+                if (isLive && activeFocusIdx >= 0 && buckets[activeFocusIdx] && readoutEl) {
+                    var fb = buckets[activeFocusIdx];
+                    readoutEl.textContent = fb.isActive
+                        ? ('[مؤشر قوسي نشط] الفترة ' + fb.firstDate + ' إلى ' + fb.lastDate + ' (' + fb.actCnt + ' نشط من ' + fb.totalCnt + ' يوم)')
+                        : ('[مؤشر قوسي فتور] الفترة ' + fb.firstDate + ' إلى ' + fb.lastDate + ' (' + fb.actCnt + ' نشط من ' + fb.totalCnt + ' يوم)');
+                }
+
+                canvas.onmousemove = function(e) {
+                    var rect = canvas.getBoundingClientRect();
+                    var mx = e.clientX - rect.left;
+                    var my = e.clientY - rect.top;
+                    var dx = mx - cx;
+                    var dy = my - cy;
+                    var dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist >= innerR * 0.9 && dist <= outerR * 1.1) {
+                        var ang = Math.atan2(dy, dx);
+                        if (ang < 0) ang += Math.PI * 2;
+                        for (var h = 0; h < arcHitboxes.length; h++) {
+                            var hb = arcHitboxes[h];
+                            var normA0 = ((hb.a0 % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                            var normA1 = ((hb.a1 % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                            var inside = normA0 <= normA1
+                                ? (ang >= normA0 && ang <= normA1)
+                                : (ang >= normA0 || ang <= normA1);
+                            if (inside) {
+                                var bk = hb.bucket;
+                                if (readoutEl) {
+                                    readoutEl.textContent = bk.isActive
+                                        ? ('الفترة ' + bk.firstDate + ' إلى ' + bk.lastDate + ': نشاط مرتفع (' + bk.actCnt + ' من ' + bk.totalCnt + ' يوم)')
+                                        : ('الفترة ' + bk.firstDate + ' إلى ' + bk.lastDate + ': فتور (' + bk.actCnt + ' من ' + bk.totalCnt + ' يوم)');
+                                }
+                                canvas.style.cursor = 'pointer';
+                                return;
+                            }
+                        }
+                    }
+                    if (readoutEl && !window._futurLiveEnabled) {
+                        readoutEl.textContent = 'مرّر المؤشر على قطاعات القوس لمعرفة حالة الفترة.';
+                    }
+                    canvas.style.cursor = 'default';
+                };
+            };
+
+            window._paintFuturEcgOnTarget = function _paintFuturEcgOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, skipScrollReset, animTs) {
+                if (!scrollWrap || !track || !canvas || !dataPack) return;
+
+                if (window._futurChartView === 'arc') {
+                    window._paintFuturArcGaugeOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, animTs);
+                    return;
+                }
+
+                scrollWrap.classList.remove('overflow-x-auto');
+                scrollWrap.classList.add('overflow-hidden');
+                scrollWrap.scrollLeft = 0;
+
+                var dayNodes = dataPack.dayNodes;
+                var segments = dataPack.segments;
+                var totalDays = dataPack.totalDays;
+                var step = dataPack.step;
+                var leftPad = dataPack.leftPad;
+                var baseRatio = 0.65;
+
+                var width = Math.max(240, scrollWrap.clientWidth || 600);
+                var height = Math.max(120, scrollWrap.clientHeight || 180);
+
+                track.style.width = '100%';
+                track.style.height = '100%';
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+
+                var ctx = canvas.getContext('2d');
+                var dpr = window.devicePixelRatio || 1;
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, width, height);
+
+                var isLive = !!window._futurLiveEnabled && dayNodes.length > 0;
+                var loopSpan = width;
+                var shiftPx = isLive ? (window._futurLiveShiftPx % loopSpan) : 0;
+
+                var scaleX = loopSpan / Math.max(1, dataPack.refWidth);
+                var scaleY = height / Math.max(1, dataPack.refHeight);
+                var baseY = height * baseRatio;
+
+                ctx.save();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+                ctx.lineWidth = 1;
+                var gridStep = totalDays > 1 ? (loopSpan - leftPad * 2) / (totalDays - 1) : (loopSpan - leftPad * 2);
+                var safeGridStep = Math.max(28, gridStep);
+                var gridShift = isLive ? (shiftPx % safeGridStep) : 0;
+                for (var gx = -gridShift; gx <= width + safeGridStep; gx += safeGridStep) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, height);
+                    ctx.stroke();
+                }
+                for (var r = 1; r < 5; r++) {
+                    var gy = (height / 5) * r;
+                    ctx.beginPath();
+                    ctx.moveTo(0, gy);
+                    ctx.lineTo(width, gy);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                var offsets = isLive ? [-shiftPx, loopSpan - shiftPx] : [0];
+                var mappedNodes = [];
+
+                for (var pass = 0; pass < offsets.length; pass++) {
+                    var ox = offsets[pass];
+
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(244, 63, 94, 0.42)';
+                    ctx.shadowBlur = 7;
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2.1;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    for (var i1 = 0; i1 < segments.length; i1++) {
+                        var s1 = segments[i1];
+                        if (s1.active) continue;
+                        var sx1 = ox + s1.x1 * scaleX;
+                        var sx2 = ox + s1.x2 * scaleX;
+                        if (sx2 < -40 || sx1 > width + 40) continue;
+                        ctx.beginPath();
+                        ctx.moveTo(sx1, baseY + (s1.y1 - dataPack.refBaseY) * scaleY);
+                        ctx.lineTo(sx2, baseY + (s1.y2 - dataPack.refBaseY) * scaleY);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(16, 185, 129, 0.65)';
+                    ctx.shadowBlur = 11;
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineWidth = 2.6;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    for (var i2 = 0; i2 < segments.length; i2++) {
+                        var s2 = segments[i2];
+                        if (!s2.active) continue;
+                        var ax1 = ox + s2.x1 * scaleX;
+                        var ax2 = ox + s2.x2 * scaleX;
+                        if (ax2 < -40 || ax1 > width + 40) continue;
+                        ctx.beginPath();
+                        ctx.moveTo(ax1, baseY + (s2.y1 - dataPack.refBaseY) * scaleY);
+                        ctx.lineTo(ax2, baseY + (s2.y2 - dataPack.refBaseY) * scaleY);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+
+                    for (var n = 0; n < dayNodes.length; n++) {
+                        var nd = dayNodes[n];
+                        var nx = ox + nd.x * scaleX;
+                        if (nx < -24 || nx > width + 24) continue;
+                        var ny = baseY + (nd.y - dataPack.refBaseY) * scaleY;
+                        if (nd.peak) {
+                            ctx.save();
+                            ctx.fillStyle = '#34d399';
+                            ctx.shadowColor = '#10b981';
+                            ctx.shadowBlur = 9;
+                            ctx.beginPath();
+                            ctx.arc(nx, ny, 3, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.restore();
+                        }
+                        mappedNodes.push({
+                            x: nx,
+                            y: ny,
+                            dateStr: nd.dateStr,
+                            isAct: nd.isAct,
+                            cnt: nd.cnt,
+                            peak: nd.peak
+                        });
+                    }
+                }
+
+                if (isLive && mappedNodes.length > 0) {
+                    var anchorX = width * 0.5;
+                    var nearest = mappedNodes[0];
+                    var bestD = Infinity;
+                    for (var mIdx = 0; mIdx < mappedNodes.length; mIdx++) {
+                        var distN = Math.abs(mappedNodes[mIdx].x - anchorX);
+                        if (distN < bestD) {
+                            bestD = distN;
+                            nearest = mappedNodes[mIdx];
+                        }
+                    }
+
+                    var dotX = nearest.x;
+                    var dotY = nearest.y;
+                    var isActDot = !!(nearest && nearest.isAct);
+                    var wavePhase = ((animTs || 0) / 140);
+                    var pulseR = 12 + 5 * Math.sin(wavePhase);
+
+                    var primaryColor = isActDot ? '16, 185, 129' : '244, 63, 94';
+                    var brightHex = isActDot ? '#6ee7b7' : '#fda4af';
+
+                    ctx.save();
+
+                    var beamHalfW = Math.min(110, width * 0.16);
+                    var hGrad = ctx.createLinearGradient(dotX - beamHalfW, dotY, dotX + beamHalfW, dotY);
+                    hGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
+                    hGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.45)');
+                    hGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
+                    ctx.strokeStyle = hGrad;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(dotX - beamHalfW, dotY);
+                    ctx.lineTo(dotX + beamHalfW, dotY);
+                    ctx.stroke();
+
+                    var vGrad = ctx.createLinearGradient(dotX, Math.max(0, dotY - 55), dotX, Math.min(height, dotY + 55));
+                    vGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
+                    vGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.35)');
+                    vGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
+                    ctx.strokeStyle = vGrad;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(dotX, Math.max(0, dotY - 55));
+                    ctx.lineTo(dotX, Math.min(height, dotY + 55));
+                    ctx.stroke();
+
+                    var radialGlow = ctx.createRadialGradient(dotX, dotY, 2, dotX, dotY, pulseR * 1.9);
+                    radialGlow.addColorStop(0, 'rgba(' + primaryColor + ', 0.65)');
+                    radialGlow.addColorStop(0.55, 'rgba(' + primaryColor + ', 0.22)');
+                    radialGlow.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
+                    ctx.fillStyle = radialGlow;
+                    ctx.beginPath();
+                    ctx.arc(dotX, dotY, pulseR * 1.9, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(' + primaryColor + ', 0.55)';
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.arc(dotX, dotY, pulseR, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = brightHex;
+                    ctx.shadowColor = 'rgb(' + primaryColor + ')';
+                    ctx.shadowBlur = 18;
+                    ctx.beginPath();
+                    ctx.arc(dotX, dotY, 5.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+
+                    if (readoutEl) {
+                        readoutEl.textContent = isActDot
+                            ? ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم نشط (' + nearest.cnt + ' سجل)')
+                            : ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم فتور (بدون سجل)');
+                    }
+                }
+
+                canvas.onmousemove = function(e) {
+                    var rect = canvas.getBoundingClientRect();
+                    var mouseX = e.clientX - rect.left;
+                    var closest = null;
+                    var bestDist = Math.max(14, (step * scaleX) * 0.55);
+
+                    for (var k = 0; k < mappedNodes.length; k++) {
+                        var dist = Math.abs(mappedNodes[k].x - mouseX);
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            closest = mappedNodes[k];
+                        }
+                    }
+
+                    if (closest && readoutEl) {
+                        readoutEl.textContent = closest.isAct
+                            ? ('التاريخ ' + closest.dateStr + ': يوم نشط — نبضة (' + closest.cnt + ' سجل)')
+                            : ('التاريخ ' + closest.dateStr + ': يوم فتور — خط ثابت (بدون سجل)');
+                        canvas.style.cursor = 'pointer';
+                    } else if (readoutEl && !window._futurLiveEnabled) {
+                        readoutEl.textContent = 'مرّر المؤشر على خط النبض لمعرفة حالة اليوم والتاريخ.';
+                        canvas.style.cursor = 'default';
+                    }
+                };
+            };
+
+            window.renderFuturEcg = function renderFuturEcg(rangeMode, skipScrollReset, animTs) {
+                window.setupFuturAutoStopGuards();
+                var mode = rangeMode || window._futurHeatmapMode || 30;
+                window._futurHeatmapMode = mode;
+
+                var activeMap = {};
+                var minEntryDate = null;
+
+                if (Array.isArray(entries)) {
+                    for (var i = 0; i < entries.length; i++) {
+                        var raw = entries[i] && entries[i].date ? String(entries[i].date).trim() : '';
+                        var m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+                        var dObj = m
+                            ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+                            : (raw ? new Date(raw) : null);
+                        if (dObj && !isNaN(dObj.getTime())) {
+                            var cleanD = new Date(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
+                            var key = cleanD.getFullYear() + '-' + String(cleanD.getMonth() + 1).padStart(2, '0') + '-' + String(cleanD.getDate()).padStart(2, '0');
+                            activeMap[key] = (activeMap[key] || 0) + 1;
+                            if (!minEntryDate || cleanD < minEntryDate) {
+                                minEntryDate = cleanD;
+                            }
+                        }
+                    }
+                }
+
+                var now = new Date();
+                var endDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                var startDay;
+
+                if (mode === 'all') {
+                    startDay = minEntryDate ? new Date(minEntryDate.getFullYear(), minEntryDate.getMonth(), minEntryDate.getDate()) : new Date(endDay.getFullYear(), endDay.getMonth(), endDay.getDate() - 29);
+                } else if (mode === 'year') {
+                    startDay = new Date(endDay.getFullYear(), 0, 1);
+                } else {
+                    var daysCount = Math.max(1, Number(mode) || 30);
+                    startDay = new Date(endDay.getFullYear(), endDay.getMonth(), endDay.getDate() - (daysCount - 1));
+                }
+
+                if (startDay > endDay) { startDay = endDay; }
+
+                var totalDays = Math.floor((endDay - startDay) / 86400000) + 1;
+                var refHeight = 180;
+                var refBaseY = refHeight * 0.65;
+                var leftPad = 18;
+                var refWidth = 1000;
+                var step = totalDays > 1 ? (refWidth - leftPad * 2) / (totalDays - 1) : (refWidth - leftPad * 2);
+
+                var dayNodes = [];
+                var segments = [];
+                var gapDaysCount = 0;
+                var activeDaysCount = 0;
+
+                var cur = new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate());
+                var dayIndex = 0;
+                var prevX = 0;
+                var prevY = refBaseY;
+
+                while (cur <= endDay) {
+                    var iso = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
+                    var count = activeMap[iso] || 0;
+                    var isActive = count > 0;
+                    if (isActive) activeDaysCount++; else gapDaysCount++;
+
+                    var centerX = totalDays > 1 ? (leftPad + step * dayIndex) : (refWidth * 0.5);
+                    var span = Math.max(10, Math.min(34, step * 0.86));
+                    var peakY = Math.max(12, refHeight * 0.14);
+                    var dipY = Math.min(refHeight - 12, refHeight * 0.88);
+                    var smallUpY = Math.max(16, refHeight * 0.45);
+
+                    if (!isActive) {
+                        var x1 = Math.max(0, centerX - span * 0.45);
+                        var x2 = centerX - span * 0.12;
+                        var x3 = centerX;
+                        var x4 = centerX + span * 0.12;
+                        var x5 = Math.min(refWidth, centerX + span * 0.45);
+
+                        segments.push({ x1: prevX, y1: prevY, x2: x1, y2: refBaseY, active: false });
+                        segments.push({ x1: x1, y1: refBaseY, x2: x2, y2: refBaseY, active: false });
+                        segments.push({ x1: x2, y1: refBaseY, x2: x3, y2: refBaseY - 5, active: false });
+                        segments.push({ x1: x3, y1: refBaseY - 5, x2: x4, y2: refBaseY, active: false });
+                        segments.push({ x1: x4, y1: refBaseY, x2: x5, y2: refBaseY, active: false });
+
+                        dayNodes.push({ x: centerX, y: refBaseY, dateStr: iso, isAct: false, cnt: 0, peak: false });
+                        prevX = x5;
+                        prevY = refBaseY;
+                    } else {
+                        var qX = Math.max(0, centerX - span * 0.22);
+                        var rX = centerX;
+                        var sX = Math.min(refWidth, centerX + span * 0.15);
+                        var tX = Math.min(refWidth, centerX + span * 0.32);
+                        var endX = Math.min(refWidth, centerX + span * 0.46);
+
+                        segments.push({ x1: prevX, y1: prevY, x2: qX, y2: refBaseY, active: false });
+                        segments.push({ x1: qX, y1: refBaseY, x2: qX + span * 0.05, y2: refBaseY + 7, active: true });
+                        segments.push({ x1: qX + span * 0.05, y1: refBaseY + 7, x2: rX, y2: peakY, active: true });
+                        segments.push({ x1: rX, y1: peakY, x2: sX, y2: dipY, active: true });
+                        segments.push({ x1: sX, y1: dipY, x2: sX + span * 0.07, y2: refBaseY, active: true });
+                        segments.push({ x1: sX + span * 0.07, y1: refBaseY, x2: tX, y2: smallUpY, active: true });
+                        segments.push({ x1: tX, y1: smallUpY, x2: endX, y2: refBaseY, active: true });
+
+                        dayNodes.push({ x: rX, y: peakY, dateStr: iso, isAct: true, cnt: count, peak: true });
+                        prevX = endX;
+                        prevY = refBaseY;
+                    }
+
+                    cur.setDate(cur.getDate() + 1);
+                    dayIndex++;
+                }
+
+                if (prevX < refWidth) {
+                    segments.push({ x1: prevX, y1: prevY, x2: refWidth, y2: refBaseY, active: false });
+                }
+
+                var dataPack = {
+                    dayNodes: dayNodes,
+                    segments: segments,
+                    totalDays: totalDays,
+                    activeDaysCount: activeDaysCount,
+                    gapDaysCount: gapDaysCount,
+                    step: step,
+                    leftPad: leftPad,
+                    refWidth: refWidth,
+                    refHeight: refHeight,
+                    refBaseY: refBaseY
+                };
+
+                var overlay = document.getElementById('futurEcgOverlay');
+                if (overlay) {
+                    overlay.classList.toggle('hidden', totalDays > 0);
+                }
+
+                var mainReadout = document.getElementById('futurCellReadout');
+                window._paintFuturEcgOnTarget(
+                    document.getElementById('futurHeatmapGrid'),
+                    document.getElementById('futurEcgTrack'),
+                    document.getElementById('futurEcgCanvas'),
+                    mainReadout,
+                    dataPack,
+                    skipScrollReset,
+                    animTs
+                );
+
+                if (document.getElementById('futurExpandedModal')) {
+                    window._paintFuturEcgOnTarget(
+                        document.getElementById('futurModalScrollWrap'),
+                        document.getElementById('futurModalTrack'),
+                        document.getElementById('futurModalCanvas'),
+                        document.getElementById('futurModalReadout'),
+                        dataPack,
+                        skipScrollReset,
+                        animTs
+                    );
+                }
+
+                var summary = document.getElementById('futurHeatmapSummary');
+                if (summary) {
+                    summary.textContent = 'فتور ' + gapDaysCount + ' يوم | نشط ' + activeDaysCount + ' من ' + totalDays;
+                }
+
+                window.syncFuturViewButtons(window._futurChartView || 'ecg');
+                window.syncFuturRangeButtons(mode);
+                window.updateFuturLiveUi();
+            };
+            window.renderFuturEcg(30);
+/* FUTUR_CHART_JS_END */
 
             const badges = [
                 { title: "قاريء الهمة", desc: `إنجاز ${totalPctAll}% من القرآن`, icon: '⭐' },
@@ -5260,8 +6333,13 @@ window.dedupeLeaderboardPlayers = function(list) {
                 { title: "همة الطاعات", desc: `${activeDays} يوم استمرارية`, icon: '🔥' },
                 { title: "سفير الخير", desc: "تطبيق مُتَنَافِسُونَ المعتمد", icon: '👑' }
             ];
-
-            container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 transition-all duration-300';
+/* FUTUR_BADGE_CARD_START */
+            badges.push({
+                title: 'الفتور',
+                desc: futurGapText,
+                icon: '⏳'
+            });
+/* FUTUR_BADGE_CARD_END */            container.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 transition-all duration-300';
 
             container.innerHTML = badges.map((b) => `
                 <div class="spectrum-card-wrap h-full">
@@ -5714,6 +6792,7 @@ window.dedupeLeaderboardPlayers = function(list) {
         let countDisplay = Math.abs((displayTo - displayFrom) + 1);
         const sObj = surahsData.find(s => s.name === item.surah);
         if (sObj && countDisplay > sObj.total) countDisplay = sObj.total;
+            const isIncomplete = !!(sObj && (displayFrom > 1 || displayTo < sObj.total || countDisplay < sObj.total));
 
         const formattedPages = (countDisplay / 6).toFixed(1);
 
@@ -5730,9 +6809,9 @@ window.dedupeLeaderboardPlayers = function(list) {
             <td class="p-4 text-center whitespace-nowrap">${item.date}</td>
             <td class="p-4 text-center"><span class="inline-flex items-center justify-center gap-1 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-semibold border ${badgeColor}">${localizedType}</span></td>
             <td class="p-4 text-center font-bold text-white whitespace-nowrap">${item.surah}</td>
-            <td class="p-4 text-center whitespace-nowrap">${displayFrom}</td>
-            <td class="p-4 text-center whitespace-nowrap">${displayTo}</td>
-            <td class="p-4 text-center font-semibold text-emerald-400 whitespace-nowrap">${formatLargeNumber(countDisplay)}</td>
+            <td class="p-4 text-center whitespace-nowrap ${isIncomplete ? 'text-amber-400 font-bold' : 'text-emerald-400 font-semibold'}">${displayFrom}</td>
+            <td class="p-4 text-center whitespace-nowrap ${isIncomplete ? 'text-amber-400 font-bold' : 'text-emerald-400 font-semibold'}">${displayTo}</td>
+            <td class="p-4 text-center whitespace-nowrap ${isIncomplete ? 'text-rose-400 font-bold' : 'font-semibold text-emerald-400'}">${formatLargeNumber(countDisplay)}</td>
             <td class="p-4 text-center text-cyan-400 whitespace-nowrap">${formattedPages}</td>
             <td class="p-4 text-center whitespace-nowrap space-x-2 space-x-reverse">
                 <button onclick="editEntry(${origIndex})" class="text-cyan-400 hover:text-cyan-500 bg-cyan-950/40 px-2.5 py-1 rounded-lg border border-cyan-900 text-xs transition">${t.btnEdit}</button>
@@ -10002,7 +11081,7 @@ document.addEventListener('click', (e) => {
     }
 })();
 (() => {
-    const APP_VERSION = "v1.5.3";
+    const APP_VERSION = "v1.5.4";
     const STORAGE_KEY = "app_perf_mode";
     const VALID_MODES = ["auto", "full", "lite"];
 
@@ -10153,10 +11232,22 @@ document.addEventListener('click', (e) => {
 <script>
 (() => {
     const SEEN_VERSION_KEY = "app_last_seen_version";
-    const CURRENT_VERSION = window.APP_VERSION || "v1.5.3";
+    const CURRENT_VERSION = window.APP_VERSION || "v1.5.4";
 
     // سجل الإصدارات (أضف الإصدار الأحدث دائماً في الأعلى)
     const RELEASE_NOTES = [
+        {
+            version: "v1.5.4",
+            date: "2026-11-30",
+            title: "المتشابهات في صفحة المصحف، حصن المسلم في الرئيسية، والفتور مع الرسم البياني والانتقال السريع",
+            summary: "إضافة ميزة المتشابهات داخل صفحة المصحف، وإتاحة حصن المسلم في الشاشة الرئيسية، وتطوير الفتور مع الرسم البياني وإضافة زر الانتقال السريع.",
+            changes: [
+                "إضافة المتشابهات في صفحة المصحف لتسهيل مراجعة الآيات المتشابهة وضبطها أثناء التصفح.",
+                "إتاحة حصن المسلم مباشرة في الشاشة الرئيسية لسهولة الوصول اليومي.",
+                "تطوير متابعة الفتور وتكاملها مع الرسم البياني بشكل واضح ومستقر.",
+                "إضافة زر الانتقال السريع لسجل الفتور للوصول المباشر إلى اللوحة وتوسيع محتواها."
+            ]
+        },
         {
           version: "v1.5.3",
             date: "2026-11-28",
@@ -12254,9 +13345,9 @@ document.addEventListener('click', (e) => {
     {
       batch: 2,
       surah: "002. البقرة",
-      title: "الفرق بين (لئلا يكون للناس عليكم حجة) و(ولا تحزنوا وأنتم الأعلون)",
-      verses: "البقرة (2:150): لِئَلَّا يَكُونَ لِلنَّاسِ عَلَيْكُمْ حُجَّةٌ إِلَّا الَّذِينَ ظَلَمُوا مِنْهُمْ — آل عمران (3:139): وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنْتُمُ الْأَعْلَوْنَ",
-      rule: "قُيّدت (لئلا يكون للناس عليكم حجة) في البقرة باستثناء الظالمين المعاندين الذين لا تنفع معهم الحجج، لتقرير كمال الحجة الشرعية. [هداية المرتاب]"
+      title: "الفرق بين (لئلا يكون للناس عليكم حجة) في البقرة و(لئلا يكون للناس على الله حجة) في النساء",
+      verses: "البقرة (2:150): ﴿لِئَلَّا يَكُونَ لِلنَّاسِ عَلَيْكُمْ حُجَّةٌ إِلَّا الَّذِينَ ظَلَمُوا مِنْهُمْ﴾ — النساء (4:165): ﴿لِئَلَّا يَكُونَ لِلنَّاسِ عَلَى اللَّهِ حُجَّةٌ بَعْدَ الرُّسُلِ﴾",
+      rule: "قُيّدت (لئلا يكون للناس عليكم حجة) في البقرة باستثناء الظالمين المعاندين الذين لا تنفع معهم الحجج، بينما جاءت في النساء (لئلا يكون للناس على الله حجة بعد الرسل) في سياق إقامة الحجة بإرسال الرسل. [هداية المرتاب]"
     },
     {
       batch: 2,
@@ -18518,6 +19609,238 @@ document.addEventListener('click', (e) => {
         surahSelect.appendChild(opt);
       });
     }
+
+    (function () {
+  if (window.__ayahMutashabihBridgeInstalled) return;
+  window.__ayahMutashabihBridgeInstalled = true;
+
+  var SHOW_BADGES_KEY = "quran_show_ayah_mutashabih_badges_v1";
+
+  function isBadgesEnabled() {
+    try {
+      var v = localStorage.getItem(SHOW_BADGES_KEY);
+      return v === null ? true : v === "1";
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function setBadgesEnabled(enabled) {
+    try {
+      localStorage.setItem(SHOW_BADGES_KEY, enabled ? "1" : "0");
+    } catch (e) {}
+    document.body.classList.toggle("hide-ayah-mutashabih-badges", !enabled);
+  }
+
+  function ensureMutashabihDataReady() {
+    if (Array.isArray(window.QURAN_MUTASHABIHAT) && window.QURAN_MUTASHABIHAT.length > 0) {
+      return;
+    }
+    var fnNames = [
+      "initQuranMutashabihat",
+      "loadMutashabihatData",
+      "ensureMutashabihatLoaded",
+      "buildMutashabihatList"
+    ];
+    for (var i = 0; i < fnNames.length; i++) {
+      if (typeof window[fnNames[i]] === "function") {
+        try { window[fnNames[i]](); } catch (e) {}
+      }
+    }
+  }
+
+  function addRangeToMap(map, item, surahNum, startAyah, endAyah) {
+    var s = Number(surahNum);
+    var a1 = Number(startAyah);
+    var a2 = Number(endAyah || startAyah);
+    if (!s || !a1) return;
+    if (a2 < a1) {
+      var tmp = a1;
+      a1 = a2;
+      a2 = tmp;
+    }
+    if (a2 - a1 > 50) a2 = a1;
+
+    for (var a = a1; a <= a2; a++) {
+      var key = s + ":" + a;
+      if (!map[key]) map[key] = [];
+      if (map[key].indexOf(item) === -1) {
+        map[key].push(item);
+      }
+    }
+  }
+
+  function buildMutashabihIndex() {
+    var map = {};
+    var items = Array.isArray(window.QURAN_MUTASHABIHAT) ? window.QURAN_MUTASHABIHAT : [];
+    var pairRe = /(\d{1,3})\s*[:：]\s*(\d{1,3})(?:\s*(?:[-–—]|إلى)\s*(\d{1,3}))?/g;
+
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      if (!item) continue;
+      var hay = [item.verses || "", item.title || "", item.surah || ""].join(" ");
+      var m;
+      pairRe.lastIndex = 0;
+      while ((m = pairRe.exec(hay)) !== null) {
+        addRangeToMap(map, item, m[1], m[2], m[3]);
+      }
+    }
+    return map;
+  }
+
+  function getActiveSurahNumber(explicitSurah) {
+    var n = Number(explicitSurah);
+    if (n >= 1 && n <= 114) return n;
+
+    var selects = document.querySelectorAll("select");
+    for (var i = 0; i < selects.length; i++) {
+      var val = Number(selects[i].value);
+      if (val >= 1 && val <= 114 && selects[i].options && selects[i].options.length >= 110) {
+        return val;
+      }
+    }
+
+    if (Number(window.currentSurah) >= 1 && Number(window.currentSurah) <= 114) {
+      return Number(window.currentSurah);
+    }
+
+    return 2;
+  }
+
+  function openMutashabihForVerse(surahNum, ayahNum, matches) {
+    if (matches && matches.length === 1 && typeof window.openMutashabihatItemCompare === "function") {
+      window.openMutashabihatItemCompare(matches[0]);
+      return;
+    }
+
+    if (typeof window.openQuranMutashabihatModal === "function") {
+      window.openQuranMutashabihatModal();
+    }
+
+    setTimeout(function () {
+      var searchInput = document.getElementById("mutashabihatSearchInput");
+      if (!searchInput) return;
+      searchInput.value = matches && matches.length > 0 ? (surahNum + ":" + ayahNum) : "";
+      searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }, 100);
+  }
+
+  function renderMutashabihBadges(explicitSurah) {
+    setBadgesEnabled(isBadgesEnabled());
+    ensureMutashabihDataReady();
+
+    var root = document.getElementById("quranTextContainer") || document.body;
+    var nodes = root.querySelectorAll("[id^='ayah-text-']");
+    if (!nodes.length) return;
+
+    var items = Array.isArray(window.QURAN_MUTASHABIHAT) ? window.QURAN_MUTASHABIHAT : [];
+    if (!items.length) return;
+
+    var surahNum = getActiveSurahNumber(explicitSurah);
+    var mutashabihMap = buildMutashabihIndex();
+
+    root.querySelectorAll(".ayah-mutashabih-badge").forEach(function (b) {
+      b.remove();
+    });
+
+    var seenAyahs = {};
+
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var ayahNum = Number(node.getAttribute("data-ayah-num"));
+      if (!ayahNum || seenAyahs[ayahNum]) continue;
+
+      var matches = mutashabihMap[surahNum + ":" + ayahNum];
+      if (!matches || matches.length === 0) continue;
+
+      seenAyahs[ayahNum] = true;
+
+      var badge = document.createElement("button");
+      badge.type = "button";
+      badge.className = "ayah-mutashabih-badge";
+      badge.textContent = matches.length > 1 ? "متشابه (" + matches.length + ")" : "متشابه";
+      badge.title = "عرض المتشابهات المرتبطة بالآية " + surahNum + ":" + ayahNum;
+
+      (function (sNum, aNum, mList) {
+        badge.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openMutashabihForVerse(sNum, aNum, mList);
+        });
+      })(surahNum, ayahNum, matches);
+
+      if (node.parentNode) {
+        node.parentNode.insertBefore(badge, node.nextSibling);
+      }
+    }
+  }
+
+  if (typeof window.fetchSurah === "function" && !window.fetchSurah.__wrappedForMutashabih) {
+    var origFetchSurah = window.fetchSurah;
+    var wrappedFetchSurah = function (surahNum) {
+      var res = origFetchSurah.apply(this, arguments);
+      [150, 450, 900].forEach(function (ms) {
+        setTimeout(function () { renderMutashabihBadges(surahNum); }, ms);
+      });
+      return res;
+    };
+    wrappedFetchSurah.__wrappedForMutashabih = true;
+    window.fetchSurah = wrappedFetchSurah;
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      [200, 600].forEach(function (ms) {
+        setTimeout(function () { renderMutashabihBadges(e.target.value); }, ms);
+      });
+    }
+  });
+
+  var obsTimer = null;
+  var observer = new MutationObserver(function (mutations) {
+    for (var i = 0; i < mutations.length; i++) {
+      var t = mutations[i].target;
+      if (t && t.classList && t.classList.contains("ayah-mutashabih-badge")) {
+        return;
+      }
+    }
+    clearTimeout(obsTimer);
+    obsTimer = setTimeout(function () {
+      renderMutashabihBadges();
+    }, 120);
+  });
+
+  function initObserver() {
+    ensureMutashabihDataReady();
+    var target = document.getElementById("quranTextContainer") || document.body;
+    if (target) {
+      observer.observe(target, { childList: true, subtree: true });
+    }
+    renderMutashabihBadges();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      setTimeout(initObserver, 250);
+    });
+  } else {
+    setTimeout(initObserver, 250);
+  }
+
+  var bootPoll = setInterval(function () {
+    ensureMutashabihDataReady();
+    renderMutashabihBadges();
+    if (document.querySelectorAll(".ayah-mutashabih-badge").length > 0) {
+      clearInterval(bootPoll);
+    }
+  }, 400);
+  setTimeout(function () { clearInterval(bootPoll); }, 8000);
+
+  window.renderMutashabihBadges = renderMutashabihBadges;
+  window.toggleAyahMutashabihBadges = function () {
+    setBadgesEnabled(!isBadgesEnabled());
+  };
+})();
 
     if (bookSelect) {
       bookSelect.innerHTML = "";
