@@ -1,4 +1,0 @@
-﻿window.AYMAN_REPORT_CONFIG = {
-  token: "8425991510:AAHXDrdhCIBWWSzLixmdue0MlUeTJvTWZZk",
-  chatId: "5473308847"
-};

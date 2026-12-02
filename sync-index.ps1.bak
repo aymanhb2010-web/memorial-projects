@@ -1,87 +1,88 @@
-﻿$rootDir = "D:\Eng\ok"
-$sourcePath = Join-Path $rootDir "ayman-roan\index.html"
-$marker = "<!-- Chart.js & SheetJS & html2canvas -->"
-$backupLatest = Join-Path $rootDir "_backup_index_latest"
-$batFile = Join-Path $rootDir "update-memorial.bat"
+﻿$ErrorActionPreference = "Stop"
+$root = "D:\Eng\ok"
+Set-Location $root
 
-if (-not (Test-Path $sourcePath)) {
-  Write-Error "Source file not found: $sourcePath"
-  exit 1
+$masterPath = Join-Path $root "ayman-roan\index.html"
+$masterSwPath = Join-Path $root "ayman-roan\sw.js"
+
+if (-not (Test-Path $masterPath)) { throw "Master file not found: $masterPath" }
+if (-not (Test-Path $masterSwPath)) { throw "Master sw.js not found: $masterSwPath" }
+
+$stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+$backupRoot = Join-Path $root "_backup_index_latest\sync_$stamp"
+New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+
+$masterRaw = Get-Content -Path $masterPath -Raw -Encoding UTF8
+$masterSwRaw = Get-Content -Path $masterSwPath -Raw -Encoding UTF8
+$excludeDirs = @("ayman-roan", "_backup_index_latest", ".git", ".vscode", "node_modules")
+
+$subDirs = Get-ChildItem -Path $root -Directory | Where-Object {
+    $_.Name -notin $excludeDirs -and -not $_.Name.StartsWith(".")
 }
 
-$sourceContent = Get-Content -Path $sourcePath -Raw -Encoding UTF8
-$markerIndex = $sourceContent.IndexOf($marker)
-
-if ($markerIndex -lt 0) {
-  Write-Error "Marker '$marker' not found in $sourcePath"
-  exit 1
-}
-
-$tailPayload = $sourceContent.Substring($markerIndex)
-
-$targets = Get-ChildItem -Path $rootDir -Directory |
-  Where-Object {
-    $_.Name -notin @("ayman-roan", ".git", ".vscode", "node_modules") -and
-    -not $_.Name.StartsWith("_backup_index_")
-  } |
-  ForEach-Object { Join-Path $_.FullName "index.html" } |
-  Where-Object { Test-Path $_ }
-
-$updatedList = @()
-
-foreach ($target in $targets) {
-  $targetContent = Get-Content -Path $target -Raw -Encoding UTF8
-  $targetMarkerIndex = $targetContent.IndexOf($marker)
-
-  if ($targetMarkerIndex -lt 0) {
-    Write-Warning "Skipped (marker not found): $target"
-    continue
-  }
-
-  $folderName = Split-Path (Split-Path $target -Parent) -Leaf
-  $targetBackupDir = Join-Path $backupLatest $folderName
-  New-Item -ItemType Directory -Path $targetBackupDir -Force | Out-Null
-  Copy-Item -Path $target -Destination (Join-Path $targetBackupDir "index.html") -Force
-
-  $headPart = $targetContent.Substring(0, $targetMarkerIndex)
-  $updatedContent = $headPart + $tailPayload
-
-  [System.IO.File]::WriteAllText($target, $updatedContent, [System.Text.UTF8Encoding]::new($false))
-  $updatedList += [PSCustomObject]@{
-    Folder = $folderName
-    Items  = "index.html"
-  }
-}
-
-Write-Host "`n==========================================" -ForegroundColor Green
-Write-Host "Updated folders & items:" -ForegroundColor Green
-Write-Host "==========================================" -ForegroundColor Green
-
-foreach ($item in $updatedList) {
-  Write-Host ("- {0}  -->  {1}" -f $item.Folder, $item.Items) -ForegroundColor Cyan
-}
-
-Write-Host ("`nTotal updated folders: {0}" -f $updatedList.Count) -ForegroundColor Green
-
-$answer = Read-Host "`nPush changes to Git now? (y to push, Enter to skip)"
-if ($answer.Trim().ToLower() -eq "y") {
-  Push-Location $rootDir
-  try {
-    git reset -q -- "_backup_index_latest" "_backup_index_*" 2>$null
-    if (Test-Path $batFile) {
-      cmd /c "call `"$batFile`""
+function Extract-DiacriticName([string]$html, [string]$manifestText) {
+    $candidates = @()
+    foreach ($m in [regex]::Matches($html, '(?:صدقة\s+جارية\s+عن\s*:?\s*)([^<\r\n]+)', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) {
+        $val = $m.Groups[1].Value.Trim()
+        if ($val) { $candidates += $val }
     }
-    else {
-      git add -A -- ":!_backup_index_latest" ":!_backup_index_*"
-      git commit -m "Update memorial projects"
-      git push
+    if ($manifestText) {
+        foreach ($m in [regex]::Matches($manifestText, '(?:صدقة\s+جارية\s+عن\s*:?\s*)([^"\r\n]+)', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) {
+            $val = $m.Groups[1].Value.Trim()
+            if ($val) { $candidates += $val }
+        }
     }
-  }
-  finally {
-    Pop-Location
-  }
-}
-else {
-  Write-Host "Local sync complete. Skipped Git push." -ForegroundColor Yellow
+    foreach ($c in $candidates) {
+        $clean = ($c -replace '\s*-\s*تطبيق.*$', '').Trim()
+        if ($clean -and $clean -notmatch '^[\u064E-\u065F\u0670\s]+$') {
+            return $clean
+        }
+    }
+    return $null
 }
 
+$count = 0
+$swCount = 0
+
+foreach ($dir in $subDirs) {
+    $idxPath = Join-Path $dir.FullName "index.html"
+    if (-not (Test-Path $idxPath)) { continue }
+
+    $dirBackup = Join-Path $backupRoot $dir.Name
+    New-Item -ItemType Directory -Path $dirBackup -Force | Out-Null
+    Copy-Item -Path $idxPath -Destination (Join-Path $dirBackup "index.html") -Force
+
+    $targetSwPath = Join-Path $dir.FullName "sw.js"
+    if (Test-Path $targetSwPath) {
+        Copy-Item -Path $targetSwPath -Destination (Join-Path $dirBackup "sw.js") -Force
+    }
+    Set-Content -Path $targetSwPath -Value $masterSwRaw -Encoding UTF8
+    $swCount++
+
+    $manPath = Join-Path $dir.FullName "manifest.json"
+    $manText = if (Test-Path $manPath) { Get-Content -Path $manPath -Raw -Encoding UTF8 } else { "" }
+
+    $curHtml = Get-Content -Path $idxPath -Raw -Encoding UTF8
+    $diacriticName = Extract-DiacriticName -html $curHtml -manifestText $manText
+    if (-not $diacriticName) {
+        Write-Host "Skipped $($dir.Name) (diacritic name not found)" -ForegroundColor Yellow
+        continue
+    }
+
+    $siteUrl = "https://$($dir.Name).vercel.app/"
+    $ogTitleVal = "متنافسون - صدقة جارية عن : $diacriticName"
+    $ogDescVal = "تطبيق متنافسون لمتابعة الأعمال والعبادات - صدقة جارية عن : $diacriticName."
+
+    $newHtml = $masterRaw
+    $newHtml = [regex]::Replace($newHtml, '<link\s+rel="canonical"\s+href="[^"]*"\s*/?>', "<link rel=`"canonical`" href=`"$siteUrl`">", 1)
+    $newHtml = [regex]::Replace($newHtml, '<meta\s+property="og:title"\s+content="[^"]*"\s*/?>', "<meta property=`"og:title`" content=`"$ogTitleVal`">", 1)
+    $newHtml = [regex]::Replace($newHtml, '<meta\s+property="og:description"\s+content="[^"]*"\s*/?>', "<meta property=`"og:description`" content=`"$ogDescVal`">", 1)
+    $newHtml = [regex]::Replace($newHtml, '<meta\s+property="og:image"\s+content="[^"]*"\s*/?>', "<meta property=`"og:image`" content=`"${siteUrl}preview.png`">", 1)
+    $newHtml = [regex]::Replace($newHtml, '<meta\s+property="og:url"\s+content="[^"]*"\s*/?>', "<meta property=`"og:url`" content=`"$siteUrl`">", 1)
+
+    Set-Content -Path $idxPath -Value $newHtml -Encoding UTF8
+    $count++
+}
+
+Write-Host "Local sync completed for $count folder(s) and $swCount sw.js file(s) (no git push)." -ForegroundColor Green
+Write-Host "Backup saved at: $backupRoot" -ForegroundColor Cyan
