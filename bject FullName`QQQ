@@ -1,0 +1,50 @@
+[33mcommit 19ab4e6c81a15536f2cda072362ba8edf5f1e8f4[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Ayman Hamed <aymanhb2010@hotmail.com>
+Date:   Sat Dec 5 01:46:47 2026 +0300
+
+    Update 30 folders
+
+ Abdullah Al-Omari/index.html                       |  1194 [32m+[m[31m-[m
+ .../index_before_restore_20261129_2251.html        | 18688 [32m+++++++++++++++++[m
+ Ali Al-Muntashiri/manifest.json                    |    15 [32m+[m
+ abdulaziz-al-baroudi/index.html                    |   739 [32m+[m[31m-[m
+ abdullah-al-omari/index.html                       |   739 [32m+[m[31m-[m
+ abdulrahman-kamil-al-juhani/index.html             |   739 [32m+[m[31m-[m
+ ahmed-abu-khazanah/index.html                      |   739 [32m+[m[31m-[m
+ ali-al-muntashiri/index.html                       |   739 [32m+[m[31m-[m
+ ali-alhejaini/index.html                           |   739 [32m+[m[31m-[m
+ ali-hasan-shalaby/index.html                       |   739 [32m+[m[31m-[m
+ awwad-al-juhani/index.html                         |   739 [32m+[m[31m-[m
+ budur-abu-al-naja/index.html                       |   739 [32m+[m[31m-[m
+ ezzah-shalaby/index.html                           |   739 [32m+[m[31m-[m
+ ezzah-shalaby/index_og_backup_20261129_2232.html   | 18688 [32m+++++++++++++++++[m
+ fatima-al-hajri/index.html                         |   739 [32m+[m[31m-[m
+ hamed-shalaby/index.html                           |   739 [32m+[m[31m-[m
+ hassan-shalaby/index.html                          |   739 [32m+[m[31m-[m
+ hatim-abkar/index.html                             |   739 [32m+[m[31m-[m
+ hussein-abu-khazanah/index.html                    |   739 [32m+[m[31m-[m
+ khadijah/index.html                                |   739 [32m+[m[31m-[m
+ khadijah/index_before_restore_20261129_2251.html   | 18688 [32m+++++++++++++++++[m
+ majid-masoud-al-juhani/index.html                  |   739 [32m+[m[31m-[m
+ mohammed-al-faqih/index.html                       |   739 [32m+[m[31m-[m
+ mohammed-al-hindi/index.html                       |   739 [32m+[m[31m-[m
+ mohammed-saleh-shalaby/index.html                  |   739 [32m+[m[31m-[m
+ new-project/index.html                             | 20225 [32m+++++++++++++++++++[m
+ new-project/sw.js                                  |    40 [32m+[m
+ ruqayah-quran/index.html                           |   739 [32m+[m[31m-[m
+ saad-al-thubyani/index.html                        |   739 [32m+[m[31m-[m
+ saleh-al-amoudi/index.html                         |   739 [32m+[m[31m-[m
+ sheikh-yahya-al-daghriri/index.html                |   739 [32m+[m[31m-[m
+ siham-abu-al-naja/index.html                       |   739 [32m+[m[31m-[m
+ siham-al-halabi/index.html                         |   739 [32m+[m[31m-[m
+ tale-bashut/index.html                             |   739 [32m+[m[31m-[m
+ 34 files changed, 87821 insertions(+), 9670 deletions(-)
+
+[33mcommit c8ec4e1684a829ed441b44d3c479abe1372f7b27[m
+Author: Ayman Hamed <aymanhb2010@hotmail.com>
+Date:   Fri Dec 4 20:07:09 2026 +0300
+
+    Ignore _backup_index_latest
+
+ .gitignore | 3 [32m++[m[31m-[m
+ 1 file changed, 2 insertions(+), 1 deletion(-)
