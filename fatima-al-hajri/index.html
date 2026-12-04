@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="dark overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
@@ -5662,80 +5662,112 @@ window.dedupeLeaderboardPlayers = function(list) {
             };
 
             window.toggleFuturExpandedModal = function toggleFuturExpandedModal() {
-                var modal = document.getElementById('futurExpandedModal');
-                var label = document.getElementById('futurExpandLabel');
+    var modal = document.getElementById('futurExpandedModal');
+    var label = document.getElementById('futurExpandLabel');
 
-                if (modal) {
-                    modal.remove();
-                    window._futurExpandedOpen = false;
-                    if (label) label.textContent = 'تكبير';
-                    window.requestAnimationFrame(function() {
-                        if (typeof window.renderFuturEcg === 'function') {
-                            window.renderFuturEcg(window._futurHeatmapMode || 30, true);
-                        }
-                    });
-                    return;
+    if (window._futurModalResizeObserver) {
+        try { window._futurModalResizeObserver.disconnect(); } catch (e) {}
+        window._futurModalResizeObserver = null;
+    }
+
+    if (modal) {
+        modal.remove();
+        window._futurExpandedOpen = false;
+        if (label) label.textContent = 'تكبير';
+
+        window.requestAnimationFrame(function() {
+            window.requestAnimationFrame(function() {
+                if (typeof window.renderFuturEcg === 'function') {
+                    window.renderFuturEcg(window._futurHeatmapMode || 30, true);
                 }
+            });
+        });
+        return;
+    }
 
-                modal = document.createElement('div');
-                modal.id = 'futurExpandedModal';
-                modal.dir = 'rtl';
-                modal.className = 'fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6';
-                modal.onclick = function(ev) {
-                    if (ev.target === modal) window.toggleFuturExpandedModal();
-                };
+    modal = document.createElement('div');
+    modal.id = 'futurExpandedModal';
+    modal.dir = 'rtl';
+    modal.className = 'fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6';
+    modal.onclick = function(ev) {
+        if (ev.target === modal) window.toggleFuturExpandedModal();
+    };
 
-                modal.innerHTML =
-                    '<div class="w-full max-w-6xl bg-slate-950 border border-rose-500/35 rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[92vh]">' +
-                        '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">' +
-                            '<div class="flex items-center gap-2">' +
-                                '<span class="text-xl">❤️</span>' +
-                                '<h3 class="font-bold text-rose-300 text-base sm:text-xl">مقياس النبض الزمني للفتور والالتزام (عرض مكبّر)</h3>' +
-                            '</div>' +
-                            '<div class="flex items-center gap-2 flex-wrap">' +
-                                '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
-                                    '<button type="button" data-futur-view="ecg" onclick="window.setFuturChartView && window.setFuturChartView(\'ecg\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">موجة ECG</button>' +
-                                    '<button type="button" data-futur-view="arc" onclick="window.setFuturChartView && window.setFuturChartView(\'arc\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">مؤشر قوسي</button>' +
-                                '</div>' +
-                                '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
-                                    '<button type="button" data-futur-range="30" onclick="window.renderFuturEcg && window.renderFuturEcg(30)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">30 يوم</button>' +
-                                    '<button type="button" data-futur-range="90" onclick="window.renderFuturEcg && window.renderFuturEcg(90)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">90 يوم</button>' +
-                                    '<button type="button" data-futur-range="year" onclick="window.renderFuturEcg && window.renderFuturEcg(\'year\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">السنة</button>' +
-                                    '<button type="button" data-futur-range="all" onclick="window.renderFuturEcg && window.renderFuturEcg(\'all\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">الكل</button>' +
-                                '</div>' +
-                                '<button type="button" id="futurModalLiveBtn" onclick="window.toggleFuturLivePulse && window.toggleFuturLivePulse()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer">' +
-                                    '<span id="futurModalLiveIcon">▶</span>' +
-                                    '<span id="futurModalLiveLabel">نبض لايف</span>' +
-                                '</button>' +
-                                '<button type="button" onclick="window.toggleFuturExpandedModal && window.toggleFuturExpandedModal()" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-rose-600/20 hover:bg-rose-600/35 text-rose-200 border border-rose-500/40 transition cursor-pointer">' +
-                                    '<span>✕</span>' +
-                                    '<span>تصغير</span>' +
-                                '</button>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div id="futurModalScrollWrap" class="relative h-72 sm:h-96 w-full rounded-xl bg-slate-900/80 border border-slate-800 overflow-hidden">' +
-                            '<div id="futurModalTrack" class="relative w-full h-full">' +
-                                '<canvas id="futurModalCanvas" class="block w-full h-full"></canvas>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div id="futurModalReadout" class="text-xs sm:text-sm text-slate-200 bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">' +
-                            '<span>مرّر المؤشر على المخطط أو بدّل بين موجة ECG والمؤشر القوسي.</span>' +
-                        '</div>' +
-                    '</div>';
+    modal.innerHTML =
+        '<div class="w-full max-w-6xl bg-slate-950 border border-rose-500/35 rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[92vh] min-w-0">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                    '<span class="text-xl shrink-0">❤️</span>' +
+                    '<h3 class="font-bold text-rose-300 text-base sm:text-xl truncate">مقياس النبض الزمني للفتور والالتزام (عرض مكبّر)</h3>' +
+                '</div>' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
+                        '<button type="button" data-futur-view="ecg" onclick="window.setFuturChartView && window.setFuturChartView(\'ecg\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">موجة ECG</button>' +
+                        '<button type="button" data-futur-view="arc" onclick="window.setFuturChartView && window.setFuturChartView(\'arc\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">مؤشر قوسي</button>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
+                        '<button type="button" data-futur-range="30" onclick="window.renderFuturEcg && window.renderFuturEcg(30)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">30 يوم</button>' +
+                        '<button type="button" data-futur-range="90" onclick="window.renderFuturEcg && window.renderFuturEcg(90)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">90 يوم</button>' +
+                        '<button type="button" data-futur-range="year" onclick="window.renderFuturEcg && window.renderFuturEcg(\'year\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">السنة</button>' +
+                        '<button type="button" data-futur-range="all" onclick="window.renderFuturEcg && window.renderFuturEcg(\'all\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">الكل</button>' +
+                    '</div>' +
+                    '<button type="button" id="futurModalLiveBtn" onclick="window.toggleFuturLivePulse && window.toggleFuturLivePulse()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer">' +
+                        '<span id="futurModalLiveIcon">▶</span>' +
+                        '<span id="futurModalLiveLabel">نبض لايف</span>' +
+                    '</button>' +
+                    '<button type="button" onclick="window.toggleFuturExpandedModal && window.toggleFuturExpandedModal()" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-rose-600/20 hover:bg-rose-600/35 text-rose-200 border border-rose-500/40 transition cursor-pointer">' +
+                        '<span>✕</span>' +
+                        '<span>تصغير</span>' +
+                    '</button>' +
+                '</div>' +
+            '</div>' +
+            '<div id="futurModalScrollWrap" class="relative h-72 sm:h-96 w-full min-w-0 rounded-xl bg-slate-900/80 border border-slate-800 overflow-hidden">' +
+                '<div id="futurModalTrack" class="relative w-full h-full">' +
+                    '<canvas id="futurModalCanvas" class="block w-full h-full"></canvas>' +
+                '</div>' +
+            '</div>' +
+            '<div id="futurModalReadout" class="text-xs sm:text-sm text-slate-200 bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">' +
+                '<span>مرّر المؤشر على المخطط أو بدّل بين موجة ECG والمؤشر القوسي.</span>' +
+            '</div>' +
+        '</div>';
 
-                document.body.appendChild(modal);
-                window._futurExpandedOpen = true;
-                if (label) label.textContent = 'تصغير';
-                window.syncFuturViewButtons(window._futurChartView || 'ecg');
-                window.syncFuturRangeButtons(window._futurHeatmapMode || 30);
-                window.updateFuturLiveUi();
+    document.body.appendChild(modal);
+    window._futurExpandedOpen = true;
+    if (label) label.textContent = 'تصغير';
+    if (typeof window.syncFuturViewButtons === 'function') window.syncFuturViewButtons(window._futurChartView || 'ecg');
+    if (typeof window.syncFuturRangeButtons === 'function') window.syncFuturRangeButtons(window._futurHeatmapMode || 30);
+    if (typeof window.updateFuturLiveUi === 'function') window.updateFuturLiveUi();
 
-                window.requestAnimationFrame(function() {
-                    if (typeof window.renderFuturEcg === 'function') {
-                        window.renderFuturEcg(window._futurHeatmapMode || 30, true);
-                    }
-                });
-            };
+    var scrollWrap = document.getElementById('futurModalScrollWrap');
+    var redrawModalChart = function() {
+        if (!window._futurExpandedOpen) return;
+        if (typeof window.renderFuturEcg === 'function') {
+            window.renderFuturEcg(window._futurHeatmapMode || 30, true);
+        }
+    };
+
+    if (scrollWrap && typeof ResizeObserver === 'function') {
+        var lastW = 0;
+        var lastH = 0;
+        window._futurModalResizeObserver = new ResizeObserver(function(entries) {
+            for (var i = 0; i < entries.length; i++) {
+                var cr = entries[i].contentRect;
+                var w = Math.round(cr.width);
+                var h = Math.round(cr.height);
+                if (w > 0 && h > 0 && (w !== lastW || h !== lastH)) {
+                    lastW = w;
+                    lastH = h;
+                    window.requestAnimationFrame(redrawModalChart);
+                }
+            }
+        });
+        window._futurModalResizeObserver.observe(scrollWrap);
+    }
+
+    window.requestAnimationFrame(function() {
+        window.requestAnimationFrame(redrawModalChart);
+    });
+};
 
             window._paintFuturArcGaugeOnTarget = function _paintFuturArcGaugeOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, animTs) {
                 if (!scrollWrap || !track || !canvas || !dataPack) return;
@@ -5920,242 +5952,263 @@ window.dedupeLeaderboardPlayers = function(list) {
             };
 
             window._paintFuturEcgOnTarget = function _paintFuturEcgOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, skipScrollReset, animTs) {
-                if (!scrollWrap || !track || !canvas || !dataPack) return;
+    if (!scrollWrap || !track || !canvas || !dataPack) return;
 
-                if (window._futurChartView === 'arc') {
-                    window._paintFuturArcGaugeOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, animTs);
-                    return;
+    if (window._futurChartView === 'arc') {
+        window._paintFuturArcGaugeOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, animTs);
+        return;
+    }
+
+    scrollWrap.classList.remove('overflow-x-auto');
+    scrollWrap.classList.add('overflow-hidden');
+    scrollWrap.scrollLeft = 0;
+
+    var dayNodes = dataPack.dayNodes;
+    var segments = dataPack.segments;
+    var totalDays = dataPack.totalDays;
+    var step = dataPack.step;
+    var leftPad = dataPack.leftPad;
+    var baseRatio = 0.65;
+
+    var width = Math.max(240, scrollWrap.clientWidth || 600);
+    var height = Math.max(120, scrollWrap.clientHeight || 180);
+
+    track.style.width = '100%';
+    track.style.height = '100%';
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+
+    var ctx = canvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    if (typeof ResizeObserver === 'function' && !scrollWrap._futurResizeBound) {
+    scrollWrap._futurResizeBound = true;
+    var lastW = scrollWrap.clientWidth;
+    var lastH = scrollWrap.clientHeight;
+    var ro = new ResizeObserver(function() {
+        var nw = scrollWrap.clientWidth;
+        var nh = scrollWrap.clientHeight;
+        if (nw > 0 && nh > 0 && (Math.abs(nw - lastW) > 1 || Math.abs(nh - lastH) > 1)) {
+            lastW = nw;
+            lastH = nh;
+            window.requestAnimationFrame(function() {
+                if (typeof window.renderFuturEcg === 'function') {
+                    window.renderFuturEcg(window._futurHeatmapMode || 30, true, performance.now());
                 }
+            });
+        }
+    });
+    ro.observe(scrollWrap);
+}
 
-                scrollWrap.classList.remove('overflow-x-auto');
-                scrollWrap.classList.add('overflow-hidden');
-                scrollWrap.scrollLeft = 0;
+    var isLive = !!window._futurLiveEnabled && dayNodes.length > 0;
+    var loopSpan = Math.max(1, width);
+    var rawShift = Number(window._futurLiveShiftPx) || 0;
+    var shiftPx = isLive ? (((rawShift % loopSpan) + loopSpan) % loopSpan) : 0;
 
-                var dayNodes = dataPack.dayNodes;
-                var segments = dataPack.segments;
-                var totalDays = dataPack.totalDays;
-                var step = dataPack.step;
-                var leftPad = dataPack.leftPad;
-                var baseRatio = 0.65;
+    var scaleX = loopSpan / Math.max(1, dataPack.refWidth);
+    var scaleY = height / Math.max(1, dataPack.refHeight);
+    var baseY = height * baseRatio;
 
-                var width = Math.max(240, scrollWrap.clientWidth || 600);
-                var height = Math.max(120, scrollWrap.clientHeight || 180);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    ctx.lineWidth = 1;
+    var gridStep = totalDays > 1 ? (loopSpan - leftPad * 2) / (totalDays - 1) : (loopSpan - leftPad * 2);
+    var safeGridStep = Math.max(28, gridStep);
+    var gridShift = isLive ? (shiftPx % safeGridStep) : 0;
+    for (var gx = -gridShift; gx <= width + safeGridStep; gx += safeGridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+    }
+    for (var r = 1; r < 5; r++) {
+        var gy = (height / 5) * r;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+    }
+    ctx.restore();
 
-                track.style.width = '100%';
-                track.style.height = '100%';
-                canvas.style.width = width + 'px';
-                canvas.style.height = height + 'px';
+    var offsets = isLive ? [-shiftPx, loopSpan - shiftPx] : [0];
+    var mappedNodes = [];
 
-                var ctx = canvas.getContext('2d');
-                var dpr = window.devicePixelRatio || 1;
-                canvas.width = Math.round(width * dpr);
-                canvas.height = Math.round(height * dpr);
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                ctx.clearRect(0, 0, width, height);
+    for (var pass = 0; pass < offsets.length; pass++) {
+        var ox = offsets[pass];
 
-                var isLive = !!window._futurLiveEnabled && dayNodes.length > 0;
-                var loopSpan = width;
-                var shiftPx = isLive ? (window._futurLiveShiftPx % loopSpan) : 0;
+        ctx.save();
+        ctx.shadowColor = 'rgba(244, 63, 94, 0.42)';
+        ctx.shadowBlur = 7;
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (var i1 = 0; i1 < segments.length; i1++) {
+            var s1 = segments[i1];
+            if (s1.active) continue;
+            var sx1 = ox + s1.x1 * scaleX;
+            var sx2 = ox + s1.x2 * scaleX;
+            if (sx2 < -40 || sx1 > width + 40) continue;
+            ctx.beginPath();
+            ctx.moveTo(sx1, baseY + (s1.y1 - dataPack.refBaseY) * scaleY);
+            ctx.lineTo(sx2, baseY + (s1.y2 - dataPack.refBaseY) * scaleY);
+            ctx.stroke();
+        }
+        ctx.restore();
 
-                var scaleX = loopSpan / Math.max(1, dataPack.refWidth);
-                var scaleY = height / Math.max(1, dataPack.refHeight);
-                var baseY = height * baseRatio;
+        ctx.save();
+        ctx.shadowColor = 'rgba(16, 185, 129, 0.65)';
+        ctx.shadowBlur = 11;
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (var i2 = 0; i2 < segments.length; i2++) {
+            var s2 = segments[i2];
+            if (!s2.active) continue;
+            var ax1 = ox + s2.x1 * scaleX;
+            var ax2 = ox + s2.x2 * scaleX;
+            if (ax2 < -40 || ax1 > width + 40) continue;
+            ctx.beginPath();
+            ctx.moveTo(ax1, baseY + (s2.y1 - dataPack.refBaseY) * scaleY);
+            ctx.lineTo(ax2, baseY + (s2.y2 - dataPack.refBaseY) * scaleY);
+            ctx.stroke();
+        }
+        ctx.restore();
 
+        for (var n = 0; n < dayNodes.length; n++) {
+            var nd = dayNodes[n];
+            var nx = ox + nd.x * scaleX;
+            if (nx < -24 || nx > width + 24) continue;
+            var ny = baseY + (nd.y - dataPack.refBaseY) * scaleY;
+            if (nd.peak) {
                 ctx.save();
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-                ctx.lineWidth = 1;
-                var gridStep = totalDays > 1 ? (loopSpan - leftPad * 2) / (totalDays - 1) : (loopSpan - leftPad * 2);
-                var safeGridStep = Math.max(28, gridStep);
-                var gridShift = isLive ? (shiftPx % safeGridStep) : 0;
-                for (var gx = -gridShift; gx <= width + safeGridStep; gx += safeGridStep) {
-                    ctx.beginPath();
-                    ctx.moveTo(gx, 0);
-                    ctx.lineTo(gx, height);
-                    ctx.stroke();
-                }
-                for (var r = 1; r < 5; r++) {
-                    var gy = (height / 5) * r;
-                    ctx.beginPath();
-                    ctx.moveTo(0, gy);
-                    ctx.lineTo(width, gy);
-                    ctx.stroke();
-                }
+                ctx.fillStyle = '#34d399';
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 9;
+                ctx.beginPath();
+                ctx.arc(nx, ny, 3, 0, Math.PI * 2);
+                ctx.fill();
                 ctx.restore();
+            }
+            mappedNodes.push({
+                x: nx,
+                y: ny,
+                dateStr: nd.dateStr,
+                isAct: nd.isAct,
+                cnt: nd.cnt,
+                peak: nd.peak
+            });
+        }
+    }
 
-                var offsets = isLive ? [-shiftPx, loopSpan - shiftPx] : [0];
-                var mappedNodes = [];
+    if (isLive && mappedNodes.length > 0) {
+        var anchorX = width * 0.5;
+        var nearest = mappedNodes[0];
+        var bestD = Infinity;
+        for (var mIdx = 0; mIdx < mappedNodes.length; mIdx++) {
+            var distN = Math.abs(mappedNodes[mIdx].x - anchorX);
+            if (distN < bestD) {
+                bestD = distN;
+                nearest = mappedNodes[mIdx];
+            }
+        }
 
-                for (var pass = 0; pass < offsets.length; pass++) {
-                    var ox = offsets[pass];
+        var dotX = nearest.x;
+        var dotY = nearest.y;
+        var isActDot = !!(nearest && nearest.isAct);
+        var wavePhase = ((animTs || 0) / 140);
+        var pulseR = 12 + 5 * Math.sin(wavePhase);
 
-                    ctx.save();
-                    ctx.shadowColor = 'rgba(244, 63, 94, 0.42)';
-                    ctx.shadowBlur = 7;
-                    ctx.strokeStyle = '#f43f5e';
-                    ctx.lineWidth = 2.1;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    for (var i1 = 0; i1 < segments.length; i1++) {
-                        var s1 = segments[i1];
-                        if (s1.active) continue;
-                        var sx1 = ox + s1.x1 * scaleX;
-                        var sx2 = ox + s1.x2 * scaleX;
-                        if (sx2 < -40 || sx1 > width + 40) continue;
-                        ctx.beginPath();
-                        ctx.moveTo(sx1, baseY + (s1.y1 - dataPack.refBaseY) * scaleY);
-                        ctx.lineTo(sx2, baseY + (s1.y2 - dataPack.refBaseY) * scaleY);
-                        ctx.stroke();
-                    }
-                    ctx.restore();
+        var primaryColor = isActDot ? '16, 185, 129' : '244, 63, 94';
+        var brightHex = isActDot ? '#6ee7b7' : '#fda4af';
 
-                    ctx.save();
-                    ctx.shadowColor = 'rgba(16, 185, 129, 0.65)';
-                    ctx.shadowBlur = 11;
-                    ctx.strokeStyle = '#10b981';
-                    ctx.lineWidth = 2.6;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    for (var i2 = 0; i2 < segments.length; i2++) {
-                        var s2 = segments[i2];
-                        if (!s2.active) continue;
-                        var ax1 = ox + s2.x1 * scaleX;
-                        var ax2 = ox + s2.x2 * scaleX;
-                        if (ax2 < -40 || ax1 > width + 40) continue;
-                        ctx.beginPath();
-                        ctx.moveTo(ax1, baseY + (s2.y1 - dataPack.refBaseY) * scaleY);
-                        ctx.lineTo(ax2, baseY + (s2.y2 - dataPack.refBaseY) * scaleY);
-                        ctx.stroke();
-                    }
-                    ctx.restore();
+        ctx.save();
 
-                    for (var n = 0; n < dayNodes.length; n++) {
-                        var nd = dayNodes[n];
-                        var nx = ox + nd.x * scaleX;
-                        if (nx < -24 || nx > width + 24) continue;
-                        var ny = baseY + (nd.y - dataPack.refBaseY) * scaleY;
-                        if (nd.peak) {
-                            ctx.save();
-                            ctx.fillStyle = '#34d399';
-                            ctx.shadowColor = '#10b981';
-                            ctx.shadowBlur = 9;
-                            ctx.beginPath();
-                            ctx.arc(nx, ny, 3, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.restore();
-                        }
-                        mappedNodes.push({
-                            x: nx,
-                            y: ny,
-                            dateStr: nd.dateStr,
-                            isAct: nd.isAct,
-                            cnt: nd.cnt,
-                            peak: nd.peak
-                        });
-                    }
-                }
+        var beamHalfW = Math.min(110, width * 0.16);
+        var hGrad = ctx.createLinearGradient(dotX - beamHalfW, dotY, dotX + beamHalfW, dotY);
+        hGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
+        hGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.45)');
+        hGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
+        ctx.strokeStyle = hGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(dotX - beamHalfW, dotY);
+        ctx.lineTo(dotX + beamHalfW, dotY);
+        ctx.stroke();
 
-                if (isLive && mappedNodes.length > 0) {
-                    var anchorX = width * 0.5;
-                    var nearest = mappedNodes[0];
-                    var bestD = Infinity;
-                    for (var mIdx = 0; mIdx < mappedNodes.length; mIdx++) {
-                        var distN = Math.abs(mappedNodes[mIdx].x - anchorX);
-                        if (distN < bestD) {
-                            bestD = distN;
-                            nearest = mappedNodes[mIdx];
-                        }
-                    }
+        var vGrad = ctx.createLinearGradient(dotX, Math.max(0, dotY - 55), dotX, Math.min(height, dotY + 55));
+        vGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
+        vGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.35)');
+        vGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
+        ctx.strokeStyle = vGrad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(dotX, Math.max(0, dotY - 55));
+        ctx.lineTo(dotX, Math.min(height, dotY + 55));
+        ctx.stroke();
 
-                    var dotX = nearest.x;
-                    var dotY = nearest.y;
-                    var isActDot = !!(nearest && nearest.isAct);
-                    var wavePhase = ((animTs || 0) / 140);
-                    var pulseR = 12 + 5 * Math.sin(wavePhase);
+        var radialGlow = ctx.createRadialGradient(dotX, dotY, 2, dotX, dotY, pulseR * 1.9);
+        radialGlow.addColorStop(0, 'rgba(' + primaryColor + ', 0.65)');
+        radialGlow.addColorStop(0.55, 'rgba(' + primaryColor + ', 0.22)');
+        radialGlow.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
+        ctx.fillStyle = radialGlow;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, pulseR * 1.9, 0, Math.PI * 2);
+        ctx.fill();
 
-                    var primaryColor = isActDot ? '16, 185, 129' : '244, 63, 94';
-                    var brightHex = isActDot ? '#6ee7b7' : '#fda4af';
+        ctx.strokeStyle = 'rgba(' + primaryColor + ', 0.55)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
 
-                    ctx.save();
+        ctx.fillStyle = brightHex;
+        ctx.shadowColor = 'rgb(' + primaryColor + ')';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 5.2, 0, Math.PI * 2);
+        ctx.fill();
 
-                    var beamHalfW = Math.min(110, width * 0.16);
-                    var hGrad = ctx.createLinearGradient(dotX - beamHalfW, dotY, dotX + beamHalfW, dotY);
-                    hGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
-                    hGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.45)');
-                    hGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
-                    ctx.strokeStyle = hGrad;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(dotX - beamHalfW, dotY);
-                    ctx.lineTo(dotX + beamHalfW, dotY);
-                    ctx.stroke();
+        ctx.restore();
 
-                    var vGrad = ctx.createLinearGradient(dotX, Math.max(0, dotY - 55), dotX, Math.min(height, dotY + 55));
-                    vGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
-                    vGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.35)');
-                    vGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
-                    ctx.strokeStyle = vGrad;
-                    ctx.lineWidth = 1.6;
-                    ctx.beginPath();
-                    ctx.moveTo(dotX, Math.max(0, dotY - 55));
-                    ctx.lineTo(dotX, Math.min(height, dotY + 55));
-                    ctx.stroke();
+        if (readoutEl) {
+            readoutEl.textContent = isActDot
+                ? ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم نشط (' + nearest.cnt + ' سجل)')
+                : ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم فتور (بدون سجل)');
+        }
+    }
 
-                    var radialGlow = ctx.createRadialGradient(dotX, dotY, 2, dotX, dotY, pulseR * 1.9);
-                    radialGlow.addColorStop(0, 'rgba(' + primaryColor + ', 0.65)');
-                    radialGlow.addColorStop(0.55, 'rgba(' + primaryColor + ', 0.22)');
-                    radialGlow.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
-                    ctx.fillStyle = radialGlow;
-                    ctx.beginPath();
-                    ctx.arc(dotX, dotY, pulseR * 1.9, 0, Math.PI * 2);
-                    ctx.fill();
+    canvas.onmousemove = function(e) {
+        var rect = canvas.getBoundingClientRect();
+        var mouseX = e.clientX - rect.left;
+        var closest = null;
+        var bestDist = Math.max(14, (step * scaleX) * 0.55);
 
-                    ctx.strokeStyle = 'rgba(' + primaryColor + ', 0.55)';
-                    ctx.lineWidth = 1.3;
-                    ctx.beginPath();
-                    ctx.arc(dotX, dotY, pulseR, 0, Math.PI * 2);
-                    ctx.stroke();
+        for (var k = 0; k < mappedNodes.length; k++) {
+            var dist = Math.abs(mappedNodes[k].x - mouseX);
+            if (dist < bestDist) {
+                bestDist = dist;
+                closest = mappedNodes[k];
+            }
+        }
 
-                    ctx.fillStyle = brightHex;
-                    ctx.shadowColor = 'rgb(' + primaryColor + ')';
-                    ctx.shadowBlur = 18;
-                    ctx.beginPath();
-                    ctx.arc(dotX, dotY, 5.2, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.restore();
-
-                    if (readoutEl) {
-                        readoutEl.textContent = isActDot
-                            ? ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم نشط (' + nearest.cnt + ' سجل)')
-                            : ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم فتور (بدون سجل)');
-                    }
-                }
-
-                canvas.onmousemove = function(e) {
-                    var rect = canvas.getBoundingClientRect();
-                    var mouseX = e.clientX - rect.left;
-                    var closest = null;
-                    var bestDist = Math.max(14, (step * scaleX) * 0.55);
-
-                    for (var k = 0; k < mappedNodes.length; k++) {
-                        var dist = Math.abs(mappedNodes[k].x - mouseX);
-                        if (dist < bestDist) {
-                            bestDist = dist;
-                            closest = mappedNodes[k];
-                        }
-                    }
-
-                    if (closest && readoutEl) {
-                        readoutEl.textContent = closest.isAct
-                            ? ('التاريخ ' + closest.dateStr + ': يوم نشط — نبضة (' + closest.cnt + ' سجل)')
-                            : ('التاريخ ' + closest.dateStr + ': يوم فتور — خط ثابت (بدون سجل)');
-                        canvas.style.cursor = 'pointer';
-                    } else if (readoutEl && !window._futurLiveEnabled) {
-                        readoutEl.textContent = 'مرّر المؤشر على خط النبض لمعرفة حالة اليوم والتاريخ.';
-                        canvas.style.cursor = 'default';
-                    }
-                };
-            };
+        if (closest && readoutEl) {
+            readoutEl.textContent = closest.isAct
+                ? ('التاريخ ' + closest.dateStr + ': يوم نشط — نبضة (' + closest.cnt + ' سجل)')
+                : ('التاريخ ' + closest.dateStr + ': يوم فتور — خط ثابت (بدون سجل)');
+            canvas.style.cursor = 'pointer';
+        } else if (readoutEl && !window._futurLiveEnabled) {
+            readoutEl.textContent = 'مرّر المؤشر على خط النبض لمعرفة حالة اليوم والتاريخ.';
+            canvas.style.cursor = 'default';
+        }
+    };
+};
 
             window.renderFuturEcg = function renderFuturEcg(rangeMode, skipScrollReset, animTs) {
                 window.setupFuturAutoStopGuards();
@@ -8809,42 +8862,46 @@ function loadAthanOffset() {
     }
 }
 
-        // تنفيذ المزامنة فوراً عند تحميل الصفحة أو تبديل الثيمات
-(function() {
-    const isEnabled = localStorage.getItem('autoAthanEnabled') === 'true';
-    const toggleBg = document.getElementById('toggleBg');
-    const checkbox = document.getElementById('autoAthanToggle');
-    
-    if (checkbox && toggleBg) {
-        checkbox.checked = isEnabled;
-        if (isEnabled) {
-            toggleBg.classList.remove('bg-slate-400', 'bg-slate-700');
-            toggleBg.classList.add('!bg-emerald-600');
+        let qiblaHeading = 115.1;
+let isCompassListening = false;
+
+function syncQiblaUiState(active) {
+    // ابحث عن زر القبلة سواء كان له id محدد أو كان الزر الوحيد الذي يستدعي initQiblaSensor
+    const btn =
+        document.getElementById('qiblaToggleBtn') ||
+        document.getElementById('enableQiblaBtn') ||
+        document.querySelector('[onclick*="initQiblaSensor"]');
+
+    if (btn) {
+        if (active) {
+            btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500', 'bg-emerald-500');
+            btn.classList.add('bg-amber-600', 'hover:bg-amber-500');
+            btn.dataset.qiblaActive = 'true';
         } else {
-            toggleBg.classList.remove('!bg-emerald-600');
-            toggleBg.classList.add('bg-slate-400');
+            btn.classList.remove('bg-amber-600', 'hover:bg-amber-500');
+            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            btn.dataset.qiblaActive = 'false';
         }
     }
-})();
 
-function dismissAdhanToast() {
-    if (typeof currentAthanAudio !== 'undefined' && currentAthanAudio) {
-        currentAthanAudio.pause();
-        currentAthanAudio.currentTime = 0;
+    const pointer = document.getElementById('qiblaCompassPointer');
+    if (pointer && !active) {
+        pointer.style.transform = 'rotate(0deg)';
     }
-    const toast = document.getElementById('adhanToast');
-    if (toast) {
-        toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('-translate-y-20', 'opacity-0');
+
+    const compassBox = document.getElementById('qiblaCompassBox') || document.getElementById('qiblaCompassWrapper');
+    if (compassBox) {
+        compassBox.classList.toggle('ring-2', active);
+        compassBox.classList.toggle('ring-emerald-400/60', active);
+        compassBox.classList.toggle('opacity-60', !active);
     }
 }
-
-let qiblaHeading = 115.1;
-let isCompassListening = false;
 
 function stopListeningCompass() {
     if (window._compassOrientationHandler) {
         window.removeEventListener('deviceorientation', window._compassOrientationHandler, true);
+        window.removeEventListener('deviceorientation', window._compassOrientationHandler, false);
+        window._compassOrientationHandler = null;
     }
 
     isCompassListening = false;
@@ -8853,10 +8910,19 @@ function stopListeningCompass() {
     if (statusEl) {
         statusEl.innerText = 'البوصلة متوقفة - اضغط للتفعيل';
     }
+
+    syncQiblaUiState(false);
 }
 
 function startListeningCompass() {
+    if (window._compassOrientationHandler) {
+        window.removeEventListener('deviceorientation', window._compassOrientationHandler, true);
+        window.removeEventListener('deviceorientation', window._compassOrientationHandler, false);
+    }
+
     window._compassOrientationHandler = (event) => {
+        if (!isCompassListening) return;
+
         let compass = 0;
 
         if (typeof event.webkitCompassHeading === 'number') {
@@ -8872,7 +8938,6 @@ function startListeningCompass() {
         }
     };
 
-    window.removeEventListener('deviceorientation', window._compassOrientationHandler, true);
     window.addEventListener('deviceorientation', window._compassOrientationHandler, true);
     isCompassListening = true;
 
@@ -8880,6 +8945,8 @@ function startListeningCompass() {
     if (statusEl) {
         statusEl.innerText = `تم تفعيل البوصلة - اتجاه القبلة: ${qiblaHeading}°`;
     }
+
+    syncQiblaUiState(true);
 }
 
 function initQiblaSensor() {
@@ -8895,33 +8962,24 @@ function initQiblaSensor() {
                     if (response === 'granted') {
                         startListeningCompass();
                     } else {
+                        syncQiblaUiState(false);
                         alert('تم رفض إذن الوصول لمستشعر الحركة.');
                     }
                 })
-                .catch(console.error);
+                .catch(err => {
+                    console.error(err);
+                    syncQiblaUiState(false);
+                });
         } else {
             startListeningCompass();
         }
     } else {
+        syncQiblaUiState(false);
         alert('متصفحك لا يدعم مستشعر البوصلة.');
     }
 }
 
-const htmlElement = document.documentElement;
-
-const themeName = localStorage.getItem('mutanafisun_app_theme') || 'dark';
-htmlElement.classList.add('theme-' + themeName);
-
-if (themeName === 'dark') {
-    document.body.style.backgroundColor = '#020617';
-    document.body.style.color = '#f8fafc';
-} else if (themeName === 'light') {
-    document.body.style.backgroundColor = '#f8fafc';
-    document.body.style.color = '#0f172a';
-} else if (themeName === 'sepia') {
-    document.body.style.backgroundColor = '#f4ecd8';
-    document.body.style.color = '#3f2e1e';
-}
+syncQiblaUiState(false);
 
         // نظام الثيمات الشامل للتطبيق
 // نظام الثيمات الشامل والتلقائي للبطاقات والنصوص
@@ -20156,6 +20214,7 @@ document.addEventListener('click', (e) => {
   document.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("#btnQuranMutashabihat") : null;
     if (btn) {
+      e.preventDefault();
       e.stopPropagation();
       window.openQuranMutashabihatModal();
     }

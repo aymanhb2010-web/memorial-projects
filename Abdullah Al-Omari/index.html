@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="dark overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
@@ -5662,80 +5662,112 @@ window.dedupeLeaderboardPlayers = function(list) {
             };
 
             window.toggleFuturExpandedModal = function toggleFuturExpandedModal() {
-                var modal = document.getElementById('futurExpandedModal');
-                var label = document.getElementById('futurExpandLabel');
+    var modal = document.getElementById('futurExpandedModal');
+    var label = document.getElementById('futurExpandLabel');
 
-                if (modal) {
-                    modal.remove();
-                    window._futurExpandedOpen = false;
-                    if (label) label.textContent = 'تكبير';
-                    window.requestAnimationFrame(function() {
-                        if (typeof window.renderFuturEcg === 'function') {
-                            window.renderFuturEcg(window._futurHeatmapMode || 30, true);
-                        }
-                    });
-                    return;
+    if (window._futurModalResizeObserver) {
+        try { window._futurModalResizeObserver.disconnect(); } catch (e) {}
+        window._futurModalResizeObserver = null;
+    }
+
+    if (modal) {
+        modal.remove();
+        window._futurExpandedOpen = false;
+        if (label) label.textContent = 'تكبير';
+
+        window.requestAnimationFrame(function() {
+            window.requestAnimationFrame(function() {
+                if (typeof window.renderFuturEcg === 'function') {
+                    window.renderFuturEcg(window._futurHeatmapMode || 30, true);
                 }
+            });
+        });
+        return;
+    }
 
-                modal = document.createElement('div');
-                modal.id = 'futurExpandedModal';
-                modal.dir = 'rtl';
-                modal.className = 'fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6';
-                modal.onclick = function(ev) {
-                    if (ev.target === modal) window.toggleFuturExpandedModal();
-                };
+    modal = document.createElement('div');
+    modal.id = 'futurExpandedModal';
+    modal.dir = 'rtl';
+    modal.className = 'fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6';
+    modal.onclick = function(ev) {
+        if (ev.target === modal) window.toggleFuturExpandedModal();
+    };
 
-                modal.innerHTML =
-                    '<div class="w-full max-w-6xl bg-slate-950 border border-rose-500/35 rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[92vh]">' +
-                        '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">' +
-                            '<div class="flex items-center gap-2">' +
-                                '<span class="text-xl">❤️</span>' +
-                                '<h3 class="font-bold text-rose-300 text-base sm:text-xl">مقياس النبض الزمني للفتور والالتزام (عرض مكبّر)</h3>' +
-                            '</div>' +
-                            '<div class="flex items-center gap-2 flex-wrap">' +
-                                '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
-                                    '<button type="button" data-futur-view="ecg" onclick="window.setFuturChartView && window.setFuturChartView(\'ecg\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">موجة ECG</button>' +
-                                    '<button type="button" data-futur-view="arc" onclick="window.setFuturChartView && window.setFuturChartView(\'arc\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">مؤشر قوسي</button>' +
-                                '</div>' +
-                                '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
-                                    '<button type="button" data-futur-range="30" onclick="window.renderFuturEcg && window.renderFuturEcg(30)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">30 يوم</button>' +
-                                    '<button type="button" data-futur-range="90" onclick="window.renderFuturEcg && window.renderFuturEcg(90)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">90 يوم</button>' +
-                                    '<button type="button" data-futur-range="year" onclick="window.renderFuturEcg && window.renderFuturEcg(\'year\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">السنة</button>' +
-                                    '<button type="button" data-futur-range="all" onclick="window.renderFuturEcg && window.renderFuturEcg(\'all\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">الكل</button>' +
-                                '</div>' +
-                                '<button type="button" id="futurModalLiveBtn" onclick="window.toggleFuturLivePulse && window.toggleFuturLivePulse()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer">' +
-                                    '<span id="futurModalLiveIcon">▶</span>' +
-                                    '<span id="futurModalLiveLabel">نبض لايف</span>' +
-                                '</button>' +
-                                '<button type="button" onclick="window.toggleFuturExpandedModal && window.toggleFuturExpandedModal()" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-rose-600/20 hover:bg-rose-600/35 text-rose-200 border border-rose-500/40 transition cursor-pointer">' +
-                                    '<span>✕</span>' +
-                                    '<span>تصغير</span>' +
-                                '</button>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div id="futurModalScrollWrap" class="relative h-72 sm:h-96 w-full rounded-xl bg-slate-900/80 border border-slate-800 overflow-hidden">' +
-                            '<div id="futurModalTrack" class="relative w-full h-full">' +
-                                '<canvas id="futurModalCanvas" class="block w-full h-full"></canvas>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div id="futurModalReadout" class="text-xs sm:text-sm text-slate-200 bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">' +
-                            '<span>مرّر المؤشر على المخطط أو بدّل بين موجة ECG والمؤشر القوسي.</span>' +
-                        '</div>' +
-                    '</div>';
+    modal.innerHTML =
+        '<div class="w-full max-w-6xl bg-slate-950 border border-rose-500/35 rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[92vh] min-w-0">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                    '<span class="text-xl shrink-0">❤️</span>' +
+                    '<h3 class="font-bold text-rose-300 text-base sm:text-xl truncate">مقياس النبض الزمني للفتور والالتزام (عرض مكبّر)</h3>' +
+                '</div>' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
+                        '<button type="button" data-futur-view="ecg" onclick="window.setFuturChartView && window.setFuturChartView(\'ecg\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">موجة ECG</button>' +
+                        '<button type="button" data-futur-view="arc" onclick="window.setFuturChartView && window.setFuturChartView(\'arc\')" class="futur-view-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">مؤشر قوسي</button>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">' +
+                        '<button type="button" data-futur-range="30" onclick="window.renderFuturEcg && window.renderFuturEcg(30)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">30 يوم</button>' +
+                        '<button type="button" data-futur-range="90" onclick="window.renderFuturEcg && window.renderFuturEcg(90)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">90 يوم</button>' +
+                        '<button type="button" data-futur-range="year" onclick="window.renderFuturEcg && window.renderFuturEcg(\'year\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">السنة</button>' +
+                        '<button type="button" data-futur-range="all" onclick="window.renderFuturEcg && window.renderFuturEcg(\'all\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">الكل</button>' +
+                    '</div>' +
+                    '<button type="button" id="futurModalLiveBtn" onclick="window.toggleFuturLivePulse && window.toggleFuturLivePulse()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer">' +
+                        '<span id="futurModalLiveIcon">▶</span>' +
+                        '<span id="futurModalLiveLabel">نبض لايف</span>' +
+                    '</button>' +
+                    '<button type="button" onclick="window.toggleFuturExpandedModal && window.toggleFuturExpandedModal()" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-rose-600/20 hover:bg-rose-600/35 text-rose-200 border border-rose-500/40 transition cursor-pointer">' +
+                        '<span>✕</span>' +
+                        '<span>تصغير</span>' +
+                    '</button>' +
+                '</div>' +
+            '</div>' +
+            '<div id="futurModalScrollWrap" class="relative h-72 sm:h-96 w-full min-w-0 rounded-xl bg-slate-900/80 border border-slate-800 overflow-hidden">' +
+                '<div id="futurModalTrack" class="relative w-full h-full">' +
+                    '<canvas id="futurModalCanvas" class="block w-full h-full"></canvas>' +
+                '</div>' +
+            '</div>' +
+            '<div id="futurModalReadout" class="text-xs sm:text-sm text-slate-200 bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">' +
+                '<span>مرّر المؤشر على المخطط أو بدّل بين موجة ECG والمؤشر القوسي.</span>' +
+            '</div>' +
+        '</div>';
 
-                document.body.appendChild(modal);
-                window._futurExpandedOpen = true;
-                if (label) label.textContent = 'تصغير';
-                window.syncFuturViewButtons(window._futurChartView || 'ecg');
-                window.syncFuturRangeButtons(window._futurHeatmapMode || 30);
-                window.updateFuturLiveUi();
+    document.body.appendChild(modal);
+    window._futurExpandedOpen = true;
+    if (label) label.textContent = 'تصغير';
+    if (typeof window.syncFuturViewButtons === 'function') window.syncFuturViewButtons(window._futurChartView || 'ecg');
+    if (typeof window.syncFuturRangeButtons === 'function') window.syncFuturRangeButtons(window._futurHeatmapMode || 30);
+    if (typeof window.updateFuturLiveUi === 'function') window.updateFuturLiveUi();
 
-                window.requestAnimationFrame(function() {
-                    if (typeof window.renderFuturEcg === 'function') {
-                        window.renderFuturEcg(window._futurHeatmapMode || 30, true);
-                    }
-                });
-            };
+    var scrollWrap = document.getElementById('futurModalScrollWrap');
+    var redrawModalChart = function() {
+        if (!window._futurExpandedOpen) return;
+        if (typeof window.renderFuturEcg === 'function') {
+            window.renderFuturEcg(window._futurHeatmapMode || 30, true);
+        }
+    };
+
+    if (scrollWrap && typeof ResizeObserver === 'function') {
+        var lastW = 0;
+        var lastH = 0;
+        window._futurModalResizeObserver = new ResizeObserver(function(entries) {
+            for (var i = 0; i < entries.length; i++) {
+                var cr = entries[i].contentRect;
+                var w = Math.round(cr.width);
+                var h = Math.round(cr.height);
+                if (w > 0 && h > 0 && (w !== lastW || h !== lastH)) {
+                    lastW = w;
+                    lastH = h;
+                    window.requestAnimationFrame(redrawModalChart);
+                }
+            }
+        });
+        window._futurModalResizeObserver.observe(scrollWrap);
+    }
+
+    window.requestAnimationFrame(function() {
+        window.requestAnimationFrame(redrawModalChart);
+    });
+};
 
             window._paintFuturArcGaugeOnTarget = function _paintFuturArcGaugeOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, animTs) {
                 if (!scrollWrap || !track || !canvas || !dataPack) return;
@@ -5920,242 +5952,263 @@ window.dedupeLeaderboardPlayers = function(list) {
             };
 
             window._paintFuturEcgOnTarget = function _paintFuturEcgOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, skipScrollReset, animTs) {
-                if (!scrollWrap || !track || !canvas || !dataPack) return;
+    if (!scrollWrap || !track || !canvas || !dataPack) return;
 
-                if (window._futurChartView === 'arc') {
-                    window._paintFuturArcGaugeOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, animTs);
-                    return;
+    if (window._futurChartView === 'arc') {
+        window._paintFuturArcGaugeOnTarget(scrollWrap, track, canvas, readoutEl, dataPack, animTs);
+        return;
+    }
+
+    scrollWrap.classList.remove('overflow-x-auto');
+    scrollWrap.classList.add('overflow-hidden');
+    scrollWrap.scrollLeft = 0;
+
+    var dayNodes = dataPack.dayNodes;
+    var segments = dataPack.segments;
+    var totalDays = dataPack.totalDays;
+    var step = dataPack.step;
+    var leftPad = dataPack.leftPad;
+    var baseRatio = 0.65;
+
+    var width = Math.max(240, scrollWrap.clientWidth || 600);
+    var height = Math.max(120, scrollWrap.clientHeight || 180);
+
+    track.style.width = '100%';
+    track.style.height = '100%';
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+
+    var ctx = canvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    if (typeof ResizeObserver === 'function' && !scrollWrap._futurResizeBound) {
+    scrollWrap._futurResizeBound = true;
+    var lastW = scrollWrap.clientWidth;
+    var lastH = scrollWrap.clientHeight;
+    var ro = new ResizeObserver(function() {
+        var nw = scrollWrap.clientWidth;
+        var nh = scrollWrap.clientHeight;
+        if (nw > 0 && nh > 0 && (Math.abs(nw - lastW) > 1 || Math.abs(nh - lastH) > 1)) {
+            lastW = nw;
+            lastH = nh;
+            window.requestAnimationFrame(function() {
+                if (typeof window.renderFuturEcg === 'function') {
+                    window.renderFuturEcg(window._futurHeatmapMode || 30, true, performance.now());
                 }
+            });
+        }
+    });
+    ro.observe(scrollWrap);
+}
 
-                scrollWrap.classList.remove('overflow-x-auto');
-                scrollWrap.classList.add('overflow-hidden');
-                scrollWrap.scrollLeft = 0;
+    var isLive = !!window._futurLiveEnabled && dayNodes.length > 0;
+    var loopSpan = Math.max(1, width);
+    var rawShift = Number(window._futurLiveShiftPx) || 0;
+    var shiftPx = isLive ? (((rawShift % loopSpan) + loopSpan) % loopSpan) : 0;
 
-                var dayNodes = dataPack.dayNodes;
-                var segments = dataPack.segments;
-                var totalDays = dataPack.totalDays;
-                var step = dataPack.step;
-                var leftPad = dataPack.leftPad;
-                var baseRatio = 0.65;
+    var scaleX = loopSpan / Math.max(1, dataPack.refWidth);
+    var scaleY = height / Math.max(1, dataPack.refHeight);
+    var baseY = height * baseRatio;
 
-                var width = Math.max(240, scrollWrap.clientWidth || 600);
-                var height = Math.max(120, scrollWrap.clientHeight || 180);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    ctx.lineWidth = 1;
+    var gridStep = totalDays > 1 ? (loopSpan - leftPad * 2) / (totalDays - 1) : (loopSpan - leftPad * 2);
+    var safeGridStep = Math.max(28, gridStep);
+    var gridShift = isLive ? (shiftPx % safeGridStep) : 0;
+    for (var gx = -gridShift; gx <= width + safeGridStep; gx += safeGridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, height);
+        ctx.stroke();
+    }
+    for (var r = 1; r < 5; r++) {
+        var gy = (height / 5) * r;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(width, gy);
+        ctx.stroke();
+    }
+    ctx.restore();
 
-                track.style.width = '100%';
-                track.style.height = '100%';
-                canvas.style.width = width + 'px';
-                canvas.style.height = height + 'px';
+    var offsets = isLive ? [-shiftPx, loopSpan - shiftPx] : [0];
+    var mappedNodes = [];
 
-                var ctx = canvas.getContext('2d');
-                var dpr = window.devicePixelRatio || 1;
-                canvas.width = Math.round(width * dpr);
-                canvas.height = Math.round(height * dpr);
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                ctx.clearRect(0, 0, width, height);
+    for (var pass = 0; pass < offsets.length; pass++) {
+        var ox = offsets[pass];
 
-                var isLive = !!window._futurLiveEnabled && dayNodes.length > 0;
-                var loopSpan = width;
-                var shiftPx = isLive ? (window._futurLiveShiftPx % loopSpan) : 0;
+        ctx.save();
+        ctx.shadowColor = 'rgba(244, 63, 94, 0.42)';
+        ctx.shadowBlur = 7;
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (var i1 = 0; i1 < segments.length; i1++) {
+            var s1 = segments[i1];
+            if (s1.active) continue;
+            var sx1 = ox + s1.x1 * scaleX;
+            var sx2 = ox + s1.x2 * scaleX;
+            if (sx2 < -40 || sx1 > width + 40) continue;
+            ctx.beginPath();
+            ctx.moveTo(sx1, baseY + (s1.y1 - dataPack.refBaseY) * scaleY);
+            ctx.lineTo(sx2, baseY + (s1.y2 - dataPack.refBaseY) * scaleY);
+            ctx.stroke();
+        }
+        ctx.restore();
 
-                var scaleX = loopSpan / Math.max(1, dataPack.refWidth);
-                var scaleY = height / Math.max(1, dataPack.refHeight);
-                var baseY = height * baseRatio;
+        ctx.save();
+        ctx.shadowColor = 'rgba(16, 185, 129, 0.65)';
+        ctx.shadowBlur = 11;
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (var i2 = 0; i2 < segments.length; i2++) {
+            var s2 = segments[i2];
+            if (!s2.active) continue;
+            var ax1 = ox + s2.x1 * scaleX;
+            var ax2 = ox + s2.x2 * scaleX;
+            if (ax2 < -40 || ax1 > width + 40) continue;
+            ctx.beginPath();
+            ctx.moveTo(ax1, baseY + (s2.y1 - dataPack.refBaseY) * scaleY);
+            ctx.lineTo(ax2, baseY + (s2.y2 - dataPack.refBaseY) * scaleY);
+            ctx.stroke();
+        }
+        ctx.restore();
 
+        for (var n = 0; n < dayNodes.length; n++) {
+            var nd = dayNodes[n];
+            var nx = ox + nd.x * scaleX;
+            if (nx < -24 || nx > width + 24) continue;
+            var ny = baseY + (nd.y - dataPack.refBaseY) * scaleY;
+            if (nd.peak) {
                 ctx.save();
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-                ctx.lineWidth = 1;
-                var gridStep = totalDays > 1 ? (loopSpan - leftPad * 2) / (totalDays - 1) : (loopSpan - leftPad * 2);
-                var safeGridStep = Math.max(28, gridStep);
-                var gridShift = isLive ? (shiftPx % safeGridStep) : 0;
-                for (var gx = -gridShift; gx <= width + safeGridStep; gx += safeGridStep) {
-                    ctx.beginPath();
-                    ctx.moveTo(gx, 0);
-                    ctx.lineTo(gx, height);
-                    ctx.stroke();
-                }
-                for (var r = 1; r < 5; r++) {
-                    var gy = (height / 5) * r;
-                    ctx.beginPath();
-                    ctx.moveTo(0, gy);
-                    ctx.lineTo(width, gy);
-                    ctx.stroke();
-                }
+                ctx.fillStyle = '#34d399';
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 9;
+                ctx.beginPath();
+                ctx.arc(nx, ny, 3, 0, Math.PI * 2);
+                ctx.fill();
                 ctx.restore();
+            }
+            mappedNodes.push({
+                x: nx,
+                y: ny,
+                dateStr: nd.dateStr,
+                isAct: nd.isAct,
+                cnt: nd.cnt,
+                peak: nd.peak
+            });
+        }
+    }
 
-                var offsets = isLive ? [-shiftPx, loopSpan - shiftPx] : [0];
-                var mappedNodes = [];
+    if (isLive && mappedNodes.length > 0) {
+        var anchorX = width * 0.5;
+        var nearest = mappedNodes[0];
+        var bestD = Infinity;
+        for (var mIdx = 0; mIdx < mappedNodes.length; mIdx++) {
+            var distN = Math.abs(mappedNodes[mIdx].x - anchorX);
+            if (distN < bestD) {
+                bestD = distN;
+                nearest = mappedNodes[mIdx];
+            }
+        }
 
-                for (var pass = 0; pass < offsets.length; pass++) {
-                    var ox = offsets[pass];
+        var dotX = nearest.x;
+        var dotY = nearest.y;
+        var isActDot = !!(nearest && nearest.isAct);
+        var wavePhase = ((animTs || 0) / 140);
+        var pulseR = 12 + 5 * Math.sin(wavePhase);
 
-                    ctx.save();
-                    ctx.shadowColor = 'rgba(244, 63, 94, 0.42)';
-                    ctx.shadowBlur = 7;
-                    ctx.strokeStyle = '#f43f5e';
-                    ctx.lineWidth = 2.1;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    for (var i1 = 0; i1 < segments.length; i1++) {
-                        var s1 = segments[i1];
-                        if (s1.active) continue;
-                        var sx1 = ox + s1.x1 * scaleX;
-                        var sx2 = ox + s1.x2 * scaleX;
-                        if (sx2 < -40 || sx1 > width + 40) continue;
-                        ctx.beginPath();
-                        ctx.moveTo(sx1, baseY + (s1.y1 - dataPack.refBaseY) * scaleY);
-                        ctx.lineTo(sx2, baseY + (s1.y2 - dataPack.refBaseY) * scaleY);
-                        ctx.stroke();
-                    }
-                    ctx.restore();
+        var primaryColor = isActDot ? '16, 185, 129' : '244, 63, 94';
+        var brightHex = isActDot ? '#6ee7b7' : '#fda4af';
 
-                    ctx.save();
-                    ctx.shadowColor = 'rgba(16, 185, 129, 0.65)';
-                    ctx.shadowBlur = 11;
-                    ctx.strokeStyle = '#10b981';
-                    ctx.lineWidth = 2.6;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    for (var i2 = 0; i2 < segments.length; i2++) {
-                        var s2 = segments[i2];
-                        if (!s2.active) continue;
-                        var ax1 = ox + s2.x1 * scaleX;
-                        var ax2 = ox + s2.x2 * scaleX;
-                        if (ax2 < -40 || ax1 > width + 40) continue;
-                        ctx.beginPath();
-                        ctx.moveTo(ax1, baseY + (s2.y1 - dataPack.refBaseY) * scaleY);
-                        ctx.lineTo(ax2, baseY + (s2.y2 - dataPack.refBaseY) * scaleY);
-                        ctx.stroke();
-                    }
-                    ctx.restore();
+        ctx.save();
 
-                    for (var n = 0; n < dayNodes.length; n++) {
-                        var nd = dayNodes[n];
-                        var nx = ox + nd.x * scaleX;
-                        if (nx < -24 || nx > width + 24) continue;
-                        var ny = baseY + (nd.y - dataPack.refBaseY) * scaleY;
-                        if (nd.peak) {
-                            ctx.save();
-                            ctx.fillStyle = '#34d399';
-                            ctx.shadowColor = '#10b981';
-                            ctx.shadowBlur = 9;
-                            ctx.beginPath();
-                            ctx.arc(nx, ny, 3, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.restore();
-                        }
-                        mappedNodes.push({
-                            x: nx,
-                            y: ny,
-                            dateStr: nd.dateStr,
-                            isAct: nd.isAct,
-                            cnt: nd.cnt,
-                            peak: nd.peak
-                        });
-                    }
-                }
+        var beamHalfW = Math.min(110, width * 0.16);
+        var hGrad = ctx.createLinearGradient(dotX - beamHalfW, dotY, dotX + beamHalfW, dotY);
+        hGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
+        hGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.45)');
+        hGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
+        ctx.strokeStyle = hGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(dotX - beamHalfW, dotY);
+        ctx.lineTo(dotX + beamHalfW, dotY);
+        ctx.stroke();
 
-                if (isLive && mappedNodes.length > 0) {
-                    var anchorX = width * 0.5;
-                    var nearest = mappedNodes[0];
-                    var bestD = Infinity;
-                    for (var mIdx = 0; mIdx < mappedNodes.length; mIdx++) {
-                        var distN = Math.abs(mappedNodes[mIdx].x - anchorX);
-                        if (distN < bestD) {
-                            bestD = distN;
-                            nearest = mappedNodes[mIdx];
-                        }
-                    }
+        var vGrad = ctx.createLinearGradient(dotX, Math.max(0, dotY - 55), dotX, Math.min(height, dotY + 55));
+        vGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
+        vGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.35)');
+        vGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
+        ctx.strokeStyle = vGrad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(dotX, Math.max(0, dotY - 55));
+        ctx.lineTo(dotX, Math.min(height, dotY + 55));
+        ctx.stroke();
 
-                    var dotX = nearest.x;
-                    var dotY = nearest.y;
-                    var isActDot = !!(nearest && nearest.isAct);
-                    var wavePhase = ((animTs || 0) / 140);
-                    var pulseR = 12 + 5 * Math.sin(wavePhase);
+        var radialGlow = ctx.createRadialGradient(dotX, dotY, 2, dotX, dotY, pulseR * 1.9);
+        radialGlow.addColorStop(0, 'rgba(' + primaryColor + ', 0.65)');
+        radialGlow.addColorStop(0.55, 'rgba(' + primaryColor + ', 0.22)');
+        radialGlow.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
+        ctx.fillStyle = radialGlow;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, pulseR * 1.9, 0, Math.PI * 2);
+        ctx.fill();
 
-                    var primaryColor = isActDot ? '16, 185, 129' : '244, 63, 94';
-                    var brightHex = isActDot ? '#6ee7b7' : '#fda4af';
+        ctx.strokeStyle = 'rgba(' + primaryColor + ', 0.55)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
 
-                    ctx.save();
+        ctx.fillStyle = brightHex;
+        ctx.shadowColor = 'rgb(' + primaryColor + ')';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 5.2, 0, Math.PI * 2);
+        ctx.fill();
 
-                    var beamHalfW = Math.min(110, width * 0.16);
-                    var hGrad = ctx.createLinearGradient(dotX - beamHalfW, dotY, dotX + beamHalfW, dotY);
-                    hGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
-                    hGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.45)');
-                    hGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
-                    ctx.strokeStyle = hGrad;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(dotX - beamHalfW, dotY);
-                    ctx.lineTo(dotX + beamHalfW, dotY);
-                    ctx.stroke();
+        ctx.restore();
 
-                    var vGrad = ctx.createLinearGradient(dotX, Math.max(0, dotY - 55), dotX, Math.min(height, dotY + 55));
-                    vGrad.addColorStop(0, 'rgba(' + primaryColor + ', 0)');
-                    vGrad.addColorStop(0.5, 'rgba(' + primaryColor + ', 0.35)');
-                    vGrad.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
-                    ctx.strokeStyle = vGrad;
-                    ctx.lineWidth = 1.6;
-                    ctx.beginPath();
-                    ctx.moveTo(dotX, Math.max(0, dotY - 55));
-                    ctx.lineTo(dotX, Math.min(height, dotY + 55));
-                    ctx.stroke();
+        if (readoutEl) {
+            readoutEl.textContent = isActDot
+                ? ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم نشط (' + nearest.cnt + ' سجل)')
+                : ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم فتور (بدون سجل)');
+        }
+    }
 
-                    var radialGlow = ctx.createRadialGradient(dotX, dotY, 2, dotX, dotY, pulseR * 1.9);
-                    radialGlow.addColorStop(0, 'rgba(' + primaryColor + ', 0.65)');
-                    radialGlow.addColorStop(0.55, 'rgba(' + primaryColor + ', 0.22)');
-                    radialGlow.addColorStop(1, 'rgba(' + primaryColor + ', 0)');
-                    ctx.fillStyle = radialGlow;
-                    ctx.beginPath();
-                    ctx.arc(dotX, dotY, pulseR * 1.9, 0, Math.PI * 2);
-                    ctx.fill();
+    canvas.onmousemove = function(e) {
+        var rect = canvas.getBoundingClientRect();
+        var mouseX = e.clientX - rect.left;
+        var closest = null;
+        var bestDist = Math.max(14, (step * scaleX) * 0.55);
 
-                    ctx.strokeStyle = 'rgba(' + primaryColor + ', 0.55)';
-                    ctx.lineWidth = 1.3;
-                    ctx.beginPath();
-                    ctx.arc(dotX, dotY, pulseR, 0, Math.PI * 2);
-                    ctx.stroke();
+        for (var k = 0; k < mappedNodes.length; k++) {
+            var dist = Math.abs(mappedNodes[k].x - mouseX);
+            if (dist < bestDist) {
+                bestDist = dist;
+                closest = mappedNodes[k];
+            }
+        }
 
-                    ctx.fillStyle = brightHex;
-                    ctx.shadowColor = 'rgb(' + primaryColor + ')';
-                    ctx.shadowBlur = 18;
-                    ctx.beginPath();
-                    ctx.arc(dotX, dotY, 5.2, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.restore();
-
-                    if (readoutEl) {
-                        readoutEl.textContent = isActDot
-                            ? ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم نشط (' + nearest.cnt + ' سجل)')
-                            : ('[شعاع نبض مستمر] التاريخ ' + nearest.dateStr + ': يوم فتور (بدون سجل)');
-                    }
-                }
-
-                canvas.onmousemove = function(e) {
-                    var rect = canvas.getBoundingClientRect();
-                    var mouseX = e.clientX - rect.left;
-                    var closest = null;
-                    var bestDist = Math.max(14, (step * scaleX) * 0.55);
-
-                    for (var k = 0; k < mappedNodes.length; k++) {
-                        var dist = Math.abs(mappedNodes[k].x - mouseX);
-                        if (dist < bestDist) {
-                            bestDist = dist;
-                            closest = mappedNodes[k];
-                        }
-                    }
-
-                    if (closest && readoutEl) {
-                        readoutEl.textContent = closest.isAct
-                            ? ('التاريخ ' + closest.dateStr + ': يوم نشط — نبضة (' + closest.cnt + ' سجل)')
-                            : ('التاريخ ' + closest.dateStr + ': يوم فتور — خط ثابت (بدون سجل)');
-                        canvas.style.cursor = 'pointer';
-                    } else if (readoutEl && !window._futurLiveEnabled) {
-                        readoutEl.textContent = 'مرّر المؤشر على خط النبض لمعرفة حالة اليوم والتاريخ.';
-                        canvas.style.cursor = 'default';
-                    }
-                };
-            };
+        if (closest && readoutEl) {
+            readoutEl.textContent = closest.isAct
+                ? ('التاريخ ' + closest.dateStr + ': يوم نشط — نبضة (' + closest.cnt + ' سجل)')
+                : ('التاريخ ' + closest.dateStr + ': يوم فتور — خط ثابت (بدون سجل)');
+            canvas.style.cursor = 'pointer';
+        } else if (readoutEl && !window._futurLiveEnabled) {
+            readoutEl.textContent = 'مرّر المؤشر على خط النبض لمعرفة حالة اليوم والتاريخ.';
+            canvas.style.cursor = 'default';
+        }
+    };
+};
 
             window.renderFuturEcg = function renderFuturEcg(rangeMode, skipScrollReset, animTs) {
                 window.setupFuturAutoStopGuards();
@@ -8809,86 +8862,124 @@ function loadAthanOffset() {
     }
 }
 
-        // تنفيذ المزامنة فوراً عند تحميل الصفحة أو تبديل الثيمات
-(function() {
-    const isEnabled = localStorage.getItem('autoAthanEnabled') === 'true';
-    const toggleBg = document.getElementById('toggleBg');
-    const checkbox = document.getElementById('autoAthanToggle');
-    
-    if (checkbox && toggleBg) {
-        checkbox.checked = isEnabled;
-        if (isEnabled) {
-            toggleBg.classList.remove('bg-slate-400', 'bg-slate-700');
-            toggleBg.classList.add('!bg-emerald-600');
+        let qiblaHeading = 115.1;
+let isCompassListening = false;
+
+function syncQiblaUiState(active) {
+    // ابحث عن زر القبلة سواء كان له id محدد أو كان الزر الوحيد الذي يستدعي initQiblaSensor
+    const btn =
+        document.getElementById('qiblaToggleBtn') ||
+        document.getElementById('enableQiblaBtn') ||
+        document.querySelector('[onclick*="initQiblaSensor"]');
+
+    if (btn) {
+        if (active) {
+            btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500', 'bg-emerald-500');
+            btn.classList.add('bg-amber-600', 'hover:bg-amber-500');
+            btn.dataset.qiblaActive = 'true';
         } else {
-            toggleBg.classList.remove('!bg-emerald-600');
-            toggleBg.classList.add('bg-slate-400');
+            btn.classList.remove('bg-amber-600', 'hover:bg-amber-500');
+            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            btn.dataset.qiblaActive = 'false';
         }
     }
-})();
 
-        function dismissAdhanToast() {
-            if (typeof currentAthanAudio !== 'undefined' && currentAthanAudio) {
-                currentAthanAudio.pause();
-                currentAthanAudio.currentTime = 0;
-            }
-            const toast = document.getElementById('adhanToast');
-            if (toast) {
-                toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('-translate-y-20', 'opacity-0');
-            }
-        }
+    const pointer = document.getElementById('qiblaCompassPointer');
+    if (pointer && !active) {
+        pointer.style.transform = 'rotate(0deg)';
+    }
 
-        let qiblaHeading = 115.1; 
-
-        function initQiblaSensor() {
-            if (window.DeviceOrientationEvent) {
-                if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-                    DeviceOrientationEvent.requestPermission()
-                        .then(response => {
-                            if (response === 'granted') {
-                                startListeningCompass();
-                            } else {
-                                alert('تم رفض إذن الوصول لمستشعر الحركة.');
-                            }
-                        }).catch(console.error);
-                } else {
-                    startListeningCompass();
-                }
-            } else {
-                alert('متصفحك لا يدعم مستشعر البوصلة.');
-            }
-        }
-    const htmlElement = document.documentElement;
-
-    const themeName = localStorage.getItem('mutanafisun_app_theme') || 'dark';
-        htmlElement.classList.add('theme-' + themeName);
-if (themeName === 'dark') {
-    document.body.style.backgroundColor = '#020617';
-    document.body.style.color = '#f8fafc';
-} else if (themeName === 'light') {
-    document.body.style.backgroundColor = '#f8fafc';
-    document.body.style.color = '#0f172a';
-} else if (themeName === 'sepia') {
-    document.body.style.backgroundColor = '#f4ecd8';
-    document.body.style.color = '#3f2e1e';
+    const compassBox = document.getElementById('qiblaCompassBox') || document.getElementById('qiblaCompassWrapper');
+    if (compassBox) {
+        compassBox.classList.toggle('ring-2', active);
+        compassBox.classList.toggle('ring-emerald-400/60', active);
+        compassBox.classList.toggle('opacity-60', !active);
+    }
 }
 
+function stopListeningCompass() {
+    if (window._compassOrientationHandler) {
+        window.removeEventListener('deviceorientation', window._compassOrientationHandler, true);
+        window.removeEventListener('deviceorientation', window._compassOrientationHandler, false);
+        window._compassOrientationHandler = null;
+    }
+
+    isCompassListening = false;
+
+    const statusEl = document.getElementById('qiblaStatusText');
+    if (statusEl) {
+        statusEl.innerText = 'البوصلة متوقفة - اضغط للتفعيل';
+    }
+
+    syncQiblaUiState(false);
+}
+
+function startListeningCompass() {
+    if (window._compassOrientationHandler) {
+        window.removeEventListener('deviceorientation', window._compassOrientationHandler, true);
+        window.removeEventListener('deviceorientation', window._compassOrientationHandler, false);
+    }
+
     window._compassOrientationHandler = (event) => {
-        let compass = event.alpha || (event.webkitCompassHeading ? 360 - event.webkitCompassHeading : 0);
-        let pointer = document.getElementById('qiblaCompassPointer');
+        if (!isCompassListening) return;
+
+        let compass = 0;
+
+        if (typeof event.webkitCompassHeading === 'number') {
+            compass = event.webkitCompassHeading;
+        } else if (typeof event.alpha === 'number') {
+            compass = (360 - event.alpha) % 360;
+        }
+
+        const pointer = document.getElementById('qiblaCompassPointer');
         if (pointer) {
-            let rotation = qiblaHeading - compass;
+            const rotation = qiblaHeading - compass;
             pointer.style.transform = `rotate(${rotation}deg)`;
         }
     };
 
     window.addEventListener('deviceorientation', window._compassOrientationHandler, true);
+    isCompassListening = true;
 
     const statusEl = document.getElementById('qiblaStatusText');
     if (statusEl) {
         statusEl.innerText = `تم تفعيل البوصلة - اتجاه القبلة: ${qiblaHeading}°`;
     }
+
+    syncQiblaUiState(true);
+}
+
+function initQiblaSensor() {
+    if (isCompassListening) {
+        stopListeningCompass();
+        return;
+    }
+
+    if (window.DeviceOrientationEvent) {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission()
+                .then(response => {
+                    if (response === 'granted') {
+                        startListeningCompass();
+                    } else {
+                        syncQiblaUiState(false);
+                        alert('تم رفض إذن الوصول لمستشعر الحركة.');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    syncQiblaUiState(false);
+                });
+        } else {
+            startListeningCompass();
+        }
+    } else {
+        syncQiblaUiState(false);
+        alert('متصفحك لا يدعم مستشعر البوصلة.');
+    }
+}
+
+syncQiblaUiState(false);
 
         // نظام الثيمات الشامل للتطبيق
 // نظام الثيمات الشامل والتلقائي للبطاقات والنصوص
@@ -9056,32 +9147,85 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- Firebase Real-Time & Total Counters & Sync -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, push, onDisconnect, runTransaction, set, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, push, onDisconnect, runTransaction, set, get, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const firebaseConfig = {
-        databaseURL: "https://mutanafisun-34492-default-rtdb.firebaseio.com"
-    };
+    apiKey: "AIzaSyDl-b2dQKa7Zr178a5zWEPfj2lFzzptCMA",
+    authDomain: "mutanafisun-34492.firebaseapp.com",
+    databaseURL: "https://mutanafisun-34492-default-rtdb.firebaseio.com",
+    projectId: "mutanafisun-34492",
+    storageBucket: "mutanafisun-34492.firebasestorage.app",
+    messagingSenderId: "1016346399151",
+    appId: "1:1016346399151:web:97cc2b3df768c3d1661f5a",
+    measurementId: "G-4027P0YLKV"
+};
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const auth = getAuth(app);
 
-    // 1. عداد المتواجدون الآن
+    let authReadyPromise = null;
+    function ensureAnonAuth() {
+        if (auth.currentUser) return Promise.resolve(auth.currentUser);
+        if (!authReadyPromise) {
+            authReadyPromise = new Promise((resolve, reject) => {
+                const unsub = onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        unsub();
+                        resolve(user);
+                    }
+                });
+                signInAnonymously(auth).catch((err) => {
+                    authReadyPromise = null;
+                    reject(err);
+                });
+            });
+        }
+        return authReadyPromise;
+    }
+
+    // 1. عداد المتواجدون الآن (فعلي حسب آخر نشاط)
     const connectedRef = ref(db, ".info/connected");
     const onlineUsersRef = ref(db, "stats/online");
+    let heartbeatTimer = null;
 
-    onValue(connectedRef, (snap) => {
+    onValue(connectedRef, async (snap) => {
         if (snap.val() === true) {
-        const isDevOwner = (localStorage.getItem('mutanafisun_dev_owner') === '1') || ['127.0.0.1','localhost'].includes(location.hostname);
-        const mySessionRef = isDevOwner ? ref(db, 'stats/online/dev_owner_session') : push(onlineUsersRef);
+            try { await ensureAnonAuth(); } catch (e) {}
+            const isDevOwner = localStorage.getItem('mutanafisun_dev_owner') === '1';
+            const mySessionRef = isDevOwner ? ref(db, 'stats/online/dev_owner_session') : push(onlineUsersRef);
             onDisconnect(mySessionRef).remove();
-            set(mySessionRef, true);
+
+            const updatePresence = () => {
+                set(mySessionRef, { online: true, lastSeen: Date.now() }).catch(() => {});
+            };
+
+            updatePresence();
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            heartbeatTimer = setInterval(updatePresence, 20000);
+        } else if (heartbeatTimer) {
+            clearInterval(heartbeatTimer);
+            heartbeatTimer = null;
         }
     });
 
     onValue(onlineUsersRef, (snap) => {
-        const rawKeys = snap.exists() ? Object.keys(snap.val()) : [];
-        const filteredKeys = rawKeys.filter(k => k !== 'dev_owner_session');
-        const count = filteredKeys.length;
+        const val = snap.exists() ? snap.val() : {};
+        const now = Date.now();
+        const maxAgeMs = 45000;
+
+        const activeKeys = Object.keys(val || {}).filter((k) => {
+            if (k === 'dev_owner_session') return false;
+            const item = val[k];
+            if (item === true) return true;
+            if (typeof item === 'object' && item !== null && typeof item.lastSeen === 'number') {
+                return (now - item.lastSeen) <= maxAgeMs;
+            }
+            return false;
+        });
+
+        const count = activeKeys.length;
         const onlineEl = document.getElementById("onlineMutanafisunCount");
         if (onlineEl) onlineEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(count) : count.toLocaleString('en-US');
     });
@@ -9092,8 +9236,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const isNewVisitor = !isDevOwner && !localStorage.getItem('mutanafisun_v2_counted');
 
     if (isNewVisitor) {
-        runTransaction(totalVisitorsRef, (currentValue) => {
-            return (currentValue || 0) + 1;
+        ensureAnonAuth().then(() => {
+            return runTransaction(totalVisitorsRef, (currentValue) => {
+                return (currentValue || 0) + 1;
+            });
         }).then(() => {
             localStorage.setItem("mutanafisun_v2_counted", "true");
         }).catch(err => console.error("Transaction failed:", err));
@@ -9113,10 +9259,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (salawatEl) salawatEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(totalSalawat) : totalSalawat.toLocaleString('en-US');
     });
 
-    window.updateCloudSalawat = function(amount) {
-        runTransaction(totalSalawatRef, (currentVal) => {
-            return Math.max(0, (currentVal || 0) + amount);
-        }).catch((err) => console.warn('Cloud sync skipped:', err));
+    window.updateCloudSalawat = async function(amount) {
+        try {
+            await ensureAnonAuth();
+            await runTransaction(totalSalawatRef, (currentVal) => {
+                return Math.max(0, (currentVal || 0) + amount);
+            });
+        } catch (err) {
+            console.warn('Cloud sync skipped:', err);
+        }
     };
 
     // 4. 🌟 عداد إجمالي الآيات الشاملة (جماعي سحابي)
@@ -9127,10 +9278,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (versesEl) versesEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(totalVerses) : totalVerses.toLocaleString('en-US');
     });
 
-    window.updateCloudVerses = function(amount) {
-        runTransaction(totalVersesRef, (currentVal) => {
-            return Math.max(0, (currentVal || 0) + amount);
-        }).catch((err) => console.warn('Cloud sync skipped:', err));
+    window.updateCloudVerses = async function(amount) {
+        try {
+            await ensureAnonAuth();
+            await runTransaction(totalVersesRef, (currentVal) => {
+                return Math.max(0, (currentVal || 0) + amount);
+            });
+        } catch (err) {
+            console.warn('Cloud sync skipped:', err);
+        }
     };
 
     // 5. 🌟 عداد سور المراجعة (جماعي سحابي)
@@ -9141,10 +9297,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (reviewEl) reviewEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(totalReview) : totalReview.toLocaleString('en-US');
     });
 
-    window.updateCloudReview = function(amount) {
-        runTransaction(totalReviewRef, (currentVal) => {
-            return Math.max(0, (currentVal || 0) + amount);
-        }).catch((err) => console.warn('Cloud sync skipped:', err));
+    window.updateCloudReview = async function(amount) {
+        try {
+            await ensureAnonAuth();
+            await runTransaction(totalReviewRef, (currentVal) => {
+                return Math.max(0, (currentVal || 0) + amount);
+            });
+        } catch (err) {
+            console.warn('Cloud sync skipped:', err);
+        }
     };
 
     // 6. 🌟 عداد ختم القرآن كاملاً (114 سورة كاملة الآيات)
@@ -9155,21 +9316,45 @@ document.addEventListener('DOMContentLoaded', () => {
         if (khatamatEl) khatamatEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(totalKhatmat) : totalKhatmat.toLocaleString('en-US');
     });
 
-    window.updateCloudKhatmat = function(amount) {
-        runTransaction(totalKhatmatRef, (currentVal) => {
-            return Math.max(0, (currentVal || 0) + amount);
-        }).catch((err) => console.warn('Cloud sync skipped:', err));
+    window.updateCloudKhatmat = async function(amount) {
+        try {
+            await ensureAnonAuth();
+            await runTransaction(totalKhatmatRef, (currentVal) => {
+                return Math.max(0, (currentVal || 0) + amount);
+            });
+        } catch (err) {
+            console.warn('Cloud sync skipped:', err);
+        }
     };
 
     // 7. 🏆 نظام ترتيب المتنافسين ولوحة العشرة الأوائل (Leaderboard Top 10)
-    let myMutanafisId = localStorage.getItem("mutanafisun_user_id");
-    if (!myMutanafisId) {
-        myMutanafisId = "user_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7);
-        localStorage.setItem("mutanafisun_user_id", myMutanafisId);
-    }
+    const legacyMutanafisId = localStorage.getItem("mutanafisun_user_id");
+    let myMutanafisId = legacyMutanafisId || "";
 
     const leaderboardRef = ref(db, "leaderboard");
-    const myLeaderboardRef = ref(db, `leaderboard/${myMutanafisId}`);
+    function getMyLeaderboardRef() {
+        return ref(db, `leaderboard/${myMutanafisId}`);
+    }
+
+    async function initLeaderboardIdentity() {
+        const user = await ensureAnonAuth();
+        const prevId = myMutanafisId;
+        myMutanafisId = user.uid;
+        localStorage.setItem("mutanafisun_user_id", myMutanafisId);
+        if (window.latestLeaderboardState) {
+            window.latestLeaderboardState.myId = myMutanafisId;
+        }
+        if (prevId && prevId !== myMutanafisId) {
+            try {
+                const oldSnap = await get(ref(db, `leaderboard/${prevId}`));
+                const newSnap = await get(ref(db, `leaderboard/${myMutanafisId}`));
+                if (oldSnap.exists() && !newSnap.exists()) {
+                    await set(ref(db, `leaderboard/${myMutanafisId}`), oldSnap.val());
+                }
+            } catch (e) {}
+        }
+        return user;
+    }
 
     function getArabicRankText(rank) {
         const ordinals = {
@@ -9193,32 +9378,64 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    window.syncUserLeaderboard = function(userStats) {
+    function isPlaceholderLeaderboardName(name) {
+        const clean = String(name || '').trim();
+        if (!clean || clean.length < 2) return true;
+        return /^(متنافس|منافس|مستخدم|ضيف|تجربة)(\s*\d*)?$/i.test(clean);
+    }
+
+    function getNumberedGuestName(seedStr) {
+        const src = String(seedStr || '');
+        let hash = 0;
+        for (let i = 0; i < src.length; i++) {
+            hash = (hash * 31 + src.charCodeAt(i)) % 9999;
+        }
+        const num = (hash % 99) + 1;
+        return `متنافس ${num}`;
+    }
+
+    function resolveLeaderboardDisplayName(rawName, seedId) {
+        const clean = String(rawName || '').trim().replace(/\s+/g, ' ');
+        if (!isPlaceholderLeaderboardName(clean)) {
+            return clean.slice(0, 60);
+        }
+        return getNumberedGuestName(seedId);
+    }
+
+    window.syncUserLeaderboard = async function(userStats) {
         if (!userStats) return;
         const rawSavedName = (localStorage.getItem("quran_username") || "").trim();
         const savedName = /^\d+$/.test(rawSavedName) ? "" : rawSavedName;
+        const hasRealName = !isPlaceholderLeaderboardName(savedName);
+
         const verses = userStats.verses || 0;
         const readingVerses = userStats.readingVerses || 0;
         const salawat = userStats.salawat || 0;
         const reviewSurahs = userStats.reviewSurahs || 0;
         const khatmat = userStats.khatmat || 0;
 
-        // معادلة النقاط الموحدة والواضحة (تشمل آيات الحفظ والمراجعة والقراءة)
         const points = (verses * 1) + (reviewSurahs * 50) + (khatmat * 1000);
+        if (!hasRealName && points === 0) return;
 
-        // لا نرفع للسحابة إلا إذا كان للمستخدم اسم أو نقاط مسجلة
-        if (!savedName && points === 0) return;
+        try {
+            await initLeaderboardIdentity();
+            const myRef = getMyLeaderboardRef();
+            const seedId = (myRef && myRef.key) || myMutanafisId || "guest";
+            const finalName = resolveLeaderboardDisplayName(savedName, seedId);
 
-        set(myLeaderboardRef, {
-            name: savedName || "متنافس",
-            verses: verses,
-            readingVerses: readingVerses,
-            salawat: salawat,
-            reviewSurahs: reviewSurahs,
-            khatmat: khatmat,
-            points: points,
-            updatedAt: Date.now()
-        }).catch(err => console.error("Leaderboard sync error:", err));
+            await set(myRef, {
+                name: finalName,
+                verses: verses,
+                readingVerses: readingVerses,
+                salawat: salawat,
+                reviewSurahs: reviewSurahs,
+                khatmat: khatmat,
+                points: points,
+                updatedAt: Date.now()
+            });
+        } catch (err) {
+            console.error("Leaderboard sync error:", err);
+        }
     };
 
     onValue(leaderboardRef, (snap) => {
@@ -9230,13 +9447,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const fmt = (n) => typeof formatLargeNumber === 'function' ? formatLargeNumber(n) : Number(n || 0).toLocaleString('en-US');
 
         if (!data) {
-            if (rankEl) rankEl.innerText = getArabicRankText(1);
+            if (rankEl) rankEl.innerText = "غير مصنف"; // أو "—"
             if (pointsEl) pointsEl.innerText = "0";
             if (listEl) listEl.innerHTML = `<div class="text-center text-slate-400 py-8 text-xs">كن أول المتنافسين وسجّل إنجازك الآن لتتصدر القائمة! 🌟</div>`;
             return;
         }
 
-        // تحويل البيانات إلى مصفوفة وفرزها تنازلياً حسب النقاط (بدون احتساب الصلاة على النبي في النقاط)
         const players = Object.keys(data)
             .map(key => {
                 const v = data[key].verses || 0;
@@ -9245,7 +9461,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const pureQuranPoints = (v * 1) + (r * 50) + (k * 1000);
                 return {
                     id: key,
-                    name: data[key].name || "متنافس",
+                    name: resolveLeaderboardDisplayName(data[key].name, key),
                     verses: v,
                     readingVerses: data[key].readingVerses || 0,
                     salawat: data[key].salawat || 0,
@@ -9258,7 +9474,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         players.sort((a, b) => b.points - a.points);
 
-        // حفظ الحالة لاستخدامها في المشاركة الفورية
         window.latestLeaderboardState = {
             players: players,
             myId: myMutanafisId
@@ -9267,40 +9482,37 @@ document.addEventListener('DOMContentLoaded', () => {
             updateLeaderboardModalGreeting();
         }
 
-        // تحديث مركز ونقاط المستخدم الحالي
-        const myIndex = players.findIndex(p => p.id === myMutanafisId);
-        if (myIndex !== -1) {
+        const myIndex = players.findIndex(p => myMutanafisId && p.id === myMutanafisId);
+        if (myIndex !== -1 && players[myIndex].points > 0) {
             if (rankEl) rankEl.innerText = getArabicRankText(myIndex + 1);
             if (pointsEl) pointsEl.innerText = fmt(players[myIndex].points);
         } else {
-            if (rankEl) rankEl.innerText = getArabicRankText(players.length > 0 ? players.length + 1 : 1);
+            if (rankEl) rankEl.innerText = "غير مصنف"; // أو "—"
             if (pointsEl) pointsEl.innerText = "0";
         }
 
-        // بناء قائمة العشرة الأوائل (Top 10)
         if (listEl) {
-        const normName = (n) => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
-        const mergedMap = new Map();
-        for (const p of (Array.isArray(players) ? players : [])) {
-          const key = normName(p && p.name) || String((p && p.id) || '');
-          if (!key) continue;
-          const isCurrent = p && p.id === myMutanafisId;
-          if (!mergedMap.has(key)) {
-            mergedMap.set(key, { ...p });
-          } else {
-            const prev = mergedMap.get(key);
-            const prevIsCurrent = prev && prev.id === myMutanafisId;
-            const best = isCurrent ? { ...prev, ...p, id: p.id } : (prevIsCurrent ? { ...p, ...prev, id: prev.id } : ((Number(p.points || 0) >= Number(prev.points || 0)) ? { ...prev, ...p } : { ...p, ...prev }));
-            best.points = Math.max(Number(prev.points || 0), Number(p.points || 0));
-            best.verses = Math.max(Number(prev.verses || 0), Number(p.verses || 0));
-            best.readingVerses = Math.max(Number(prev.readingVerses || 0), Number(p.readingVerses || 0));
-            best.reviewSurahs = Math.max(Number(prev.reviewSurahs || 0), Number(p.reviewSurahs || 0));
-            best.khatmat = Math.max(Number(prev.khatmat || 0), Number(p.khatmat || 0));
-            mergedMap.set(key, best);
-          }
-        }
-        const uniquePlayers = Array.from(mergedMap.values()).sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
-        const top10 = dedupeLeaderboardPlayers(uniquePlayers).slice(0, 10);
+            const mergedMap = new Map();
+            for (const p of (Array.isArray(players) ? players : [])) {
+                const key = String((p && p.id) || '').trim();
+                if (!key) continue;
+                const isCurrent = myMutanafisId && p && p.id === myMutanafisId;
+                if (!mergedMap.has(key)) {
+                    mergedMap.set(key, { ...p });
+                } else {
+                    const prev = mergedMap.get(key);
+                    const prevIsCurrent = myMutanafisId && prev && prev.id === myMutanafisId;
+                    const best = isCurrent ? { ...prev, ...p, id: p.id } : (prevIsCurrent ? { ...p, ...prev, id: prev.id } : ((Number(p.points || 0) >= Number(prev.points || 0)) ? { ...prev, ...p } : { ...p, ...prev }));
+                    best.points = Math.max(Number(prev.points || 0), Number(p.points || 0));
+                    best.verses = Math.max(Number(prev.verses || 0), Number(p.verses || 0));
+                    best.readingVerses = Math.max(Number(prev.readingVerses || 0), Number(p.readingVerses || 0));
+                    best.reviewSurahs = Math.max(Number(prev.reviewSurahs || 0), Number(p.reviewSurahs || 0));
+                    best.khatmat = Math.max(Number(prev.khatmat || 0), Number(p.khatmat || 0));
+                    mergedMap.set(key, best);
+                }
+            }
+            const uniquePlayers = Array.from(mergedMap.values()).sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
+            const top10 = dedupeLeaderboardPlayers(uniquePlayers).slice(0, 10);
             if (top10.length === 0) {
                 listEl.innerHTML = `<div class="text-center text-slate-400 py-8 text-xs">لا توجد نقاط مسجلة بعد.. ابدأ الآن وتصدّر القائمة! 🚀</div>`;
                 return;
@@ -9365,7 +9577,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             listEl.innerHTML = top10.map((p, idx) => {
                 const rank = idx + 1;
-                const isMe = p.id === myMutanafisId;
+                const isMe = Boolean(myMutanafisId && p.id === myMutanafisId);
                 const icon = rank === 1 ? '💎' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `${rank}`;
 
                 let medal = `<span class="w-8 h-8 rounded-full text-slate-300 font-black text-xs flex items-center justify-center shrink-0" style="background: rgba(148, 163, 184, 0.08) !important; border: 1px solid rgba(148, 163, 184, 0.3) !important;">${rank}</span>`;
@@ -9415,10 +9627,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // مزامنة أولية عند تحميل الصفحة إذا كانت البيانات المحلية جاهزة
-    if (window.latestUserStats) {
-        window.syncUserLeaderboard(window.latestUserStats);
-    }
+    initLeaderboardIdentity().then(() => {
+        if (window.latestUserStats) {
+            window.syncUserLeaderboard(window.latestUserStats);
+        }
+    }).catch(() => {});
 
     // =========================================================
     // 🔐 4. كود المزامنة السريع (6 أرقام) عبر Firebase (صالح 10 دقائق)
@@ -9466,8 +9679,9 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.textContent = 'جاري توليد وحفظ الكود... ⏳';
         }
         try {
+            await ensureAnonAuth();
             const code = String(Math.floor(100000 + Math.random() * 900000));
-            const expiresAt = Date.now() + (10 * 60 * 1000); // 10 دقائق
+            const expiresAt = Date.now() + (10 * 60 * 1000);
 
             let rawEntries = [];
             try {
@@ -9477,7 +9691,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 rawEntries = [];
             }
 
-            // تنظيف البيانات من أي قيم undefined أو NaN حتى يقبلها Firebase بدون أي خطأ
             const cleanPayload = JSON.parse(JSON.stringify({
                 entries: rawEntries,
                 username: localStorage.getItem('quran_username') || '',
@@ -9494,7 +9707,6 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 await set(activeCodeRef, cleanPayload);
             } catch (primaryErr) {
-                // مسار احتياطي مضمون الصلاحيات داخل stats في حال كانت قواعد quick_sync مقيدة
                 activeCodeRef = ref(db, `stats/quick_sync_${code}`);
                 await set(activeCodeRef, cleanPayload);
             }
@@ -9511,7 +9723,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (remMs <= 0) {
                     clearInterval(syncCountdownInterval);
                     if (timerEl) timerEl.textContent = 'انتهت صلاحية الرمز ⌛';
-                    try { await set(activeCodeRef, null); } catch (e) {}
+                    try { await remove(activeCodeRef); } catch (e) {}
                 } else {
                     const mins = String(Math.floor(remMs / 60000)).padStart(2, '0');
                     const secs = String(Math.floor((remMs % 60000) / 1000)).padStart(2, '0');
@@ -9545,6 +9757,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (statusEl) statusEl.textContent = 'جاري التحقق واسترداد البيانات... ⏳';
 
         try {
+            await ensureAnonAuth();
             let activeCodeRef = ref(db, `quick_sync/${code}`);
             let snap = null;
             try {
@@ -9566,7 +9779,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = snap.val();
             if (data.expiresAt && Date.now() > data.expiresAt) {
-                try { await set(activeCodeRef, null); } catch (e) {}
+                try { await remove(activeCodeRef); } catch (e) {}
                 if (statusEl) statusEl.textContent = '⌛ انتهت صلاحية هذا الرمز (تجاوز 10 دقائق).';
                 alert('انتهت صلاحية الرمز. يرجى توليد رمز جديد.');
                 return;
@@ -9590,8 +9803,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.planUnit) localStorage.setItem('mutanafisun_plan_unit', data.planUnit);
             if (data.mutafallitDays) localStorage.setItem('mutanafisun_mutafallit_days', data.mutafallitDays);
 
-            // حذف الرمز تلقائياً بعد الاسترداد
-            try { await set(activeCodeRef, null); } catch (e) {}
+            try { await remove(activeCodeRef); } catch (e) {}
 
             if (typeof renderAll === 'function') renderAll();
             if (typeof renderSmartAddonsDashboard === 'function') renderSmartAddonsDashboard();
@@ -9607,54 +9819,55 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function dedupeLeaderboardPlayers(list) {
-if (!Array.isArray(list)) return [];
-const norm = (s) => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
-const myIdVal = (typeof state !== "undefined" && state && state.myId) ? String(state.myId) : "";
-const map = new Map();
-for (const item of list) {
-if (!item || typeof item !== "object") continue;
-const rawName = String(item.name || "").trim();
-const key = norm(rawName);
-if (!key) continue;
-const prev = map.get(key);
-if (!prev) {
-  map.set(key, Object.assign({}, item, { name: rawName }));
-} else {
-  const pPts = Number(prev.points || 0);
-  const cPts = Number(item.points || 0);
-  const keepPrevId = (myIdVal && String(prev.id || "") === myIdVal) ? prev.id : null;
-  const keepCurId  = (myIdVal && String(item.id || "") === myIdVal) ? item.id : null;
-  const best = cPts >= pPts ? Object.assign({}, prev, item, { name: rawName || prev.name }) : Object.assign({}, item, prev, { name: prev.name || rawName });
-  best.id = keepPrevId || keepCurId || best.id;
-  best.points = Math.max(pPts, cPts);
-  best.verses = Math.max(Number(prev.verses || 0), Number(item.verses || 0));
-  best.readingVerses = Math.max(Number(prev.readingVerses || 0), Number(item.readingVerses || 0));
-  best.salawat = Math.max(Number(prev.salawat || 0), Number(item.salawat || 0));
-  best.reviewSurahs = Math.max(Number(prev.reviewSurahs || 0), Number(item.reviewSurahs || 0));
-  best.khatmat = Math.max(Number(prev.khatmat || 0), Number(item.khatmat || 0));
-  map.set(key, best);
-}
-}
-return Array.from(map.values()).sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
-}
-window.shareLeaderboardAchievement = async function() {
+        if (!Array.isArray(list)) return [];
+        const norm = (s) => String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+        const myIdVal = (typeof state !== "undefined" && state && state.myId) ? String(state.myId) : myMutanafisId;
+        const map = new Map();
+        for (const item of list) {
+            if (!item || typeof item !== "object") continue;
+            const rawName = String(item.name || "").trim();
+            const key = norm(rawName);
+            if (!key) continue;
+            const prev = map.get(key);
+            if (!prev) {
+                map.set(key, Object.assign({}, item, { name: rawName }));
+            } else {
+                const pPts = Number(prev.points || 0);
+                const cPts = Number(item.points || 0);
+                const keepPrevId = (myIdVal && String(prev.id || "") === myIdVal) ? prev.id : null;
+                const keepCurId  = (myIdVal && String(item.id || "") === myIdVal) ? item.id : null;
+                const best = cPts >= pPts ? Object.assign({}, prev, item, { name: rawName || prev.name }) : Object.assign({}, item, prev, { name: prev.name || rawName });
+                best.id = keepPrevId || keepCurId || best.id;
+                best.points = Math.max(pPts, cPts);
+                best.verses = Math.max(Number(prev.verses || 0), Number(item.verses || 0));
+                best.readingVerses = Math.max(Number(prev.readingVerses || 0), Number(item.readingVerses || 0));
+                best.salawat = Math.max(Number(prev.salawat || 0), Number(item.salawat || 0));
+                best.reviewSurahs = Math.max(Number(prev.reviewSurahs || 0), Number(item.reviewSurahs || 0));
+                best.khatmat = Math.max(Number(prev.khatmat || 0), Number(item.khatmat || 0));
+                map.set(key, best);
+            }
+        }
+        return Array.from(map.values()).sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
+    }
+
+    window.shareLeaderboardAchievement = async function() {
         try {
             const btn = document.getElementById('btnShareLeaderboard');
             const origHtml = btn ? btn.innerHTML : '';
             if (btn) btn.innerHTML = '<span>⏳</span><span>جاري تجهيز بطاقة الشرف...</span>';
 
             const state = window.latestLeaderboardState || { players: [], myId: myMutanafisId };
-            const players = window.dedupeLeaderboardPlayers(state.players || []);
+            const players = dedupeLeaderboardPlayers(state.players || []);
             const fmt = (n) => typeof formatLargeNumber === 'function' ? formatLargeNumber(n) : Number(n || 0).toLocaleString('en-US');
 
-    const __normName = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
-    const __uiName = (localStorage.getItem('quran_username') || '').trim();
-    let myIdx = players.findIndex(p => state.myId && p.id === state.myId);
-    if (myIdx === -1 && __uiName) { myIdx = players.findIndex(p => __normName(p.name) === __normName(__uiName)); }
+            const __normName = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+            const __uiName = (localStorage.getItem('quran_username') || '').trim();
+            let myIdx = players.findIndex(p => state.myId && p.id === state.myId);
+            if (myIdx === -1 && __uiName) { myIdx = players.findIndex(p => __normName(p.name) === __normName(__uiName)); }
             const myPlayer = myIdx !== -1 ? players[myIdx] : null;
             const myRank = myIdx !== -1 ? myIdx + 1 : (players.length + 1);
             const myName = (localStorage.getItem('quran_username') || (myPlayer && myPlayer.name) || 'متنافس').trim();
-    const myPoints = myPlayer ? Number(myPlayer.points || 0) : 0;
+            const myPoints = myPlayer ? Number(myPlayer.points || 0) : 0;
 
             function getBadgeStyle(rank) {
                 if (rank === 1) {
@@ -9706,7 +9919,7 @@ window.shareLeaderboardAchievement = async function() {
                 } else {
                     rowsContainer.innerHTML = topList.map((p, idx) => {
                         const r = idx + 1;
-                        const isMe = p.id === state.myId;
+                        const isMe = Boolean(myMutanafisId && p.id === myMutanafisId);
                         const icon = r === 1 ? '💎' : r === 2 ? '🥈' : r === 3 ? '🥉' : `${r}`;
                         const badgeStyle = getBadgeStyle(r);
                         const borderCol = r === 1 ? 'rgba(245, 158, 11, 0.5)' : (r === 2 ? 'rgba(148, 163, 184, 0.35)' : (r === 3 ? 'rgba(217, 119, 6, 0.35)' : 'rgba(148, 163, 184, 0.14)'));
@@ -20001,6 +20214,7 @@ document.addEventListener('click', (e) => {
   document.addEventListener("click", function (e) {
     const btn = e.target && e.target.closest ? e.target.closest("#btnQuranMutashabihat") : null;
     if (btn) {
+      e.preventDefault();
       e.stopPropagation();
       window.openQuranMutashabihatModal();
     }
