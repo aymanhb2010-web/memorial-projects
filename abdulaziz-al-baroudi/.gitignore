@@ -1,4 +1,7 @@
-﻿# Local scripts
+﻿001/
+ayman-roan/
+
+# Local scripts
 *.bat
 *.ps1
 *.cmd
@@ -11,8 +14,12 @@ Thumbs.db
 .env.*
 
 # Dev & temp files
+.vercel/
 node_modules/
 .vscode/
 .idea/
 *.log
 *.tmp
+
+_backup_index_latest/
+telegram-report-config.js
