@@ -3306,7 +3306,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
                 title="عرض سجل التغييرات والإصدارات"
             >
                 <span>الإصدار</span>
-                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.4</span>
+                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.5</span>
                 <span class="text-slate-500">• سجل التغييرات</span>
             </button>
         </div>
@@ -4958,6 +4958,9 @@ window.dedupeLeaderboardPlayers = function(list) {
         }
 
         function addEntry(e) {
+            if (e) e.preventDefault();
+            const prevScrollY = window.scrollY;
+
             if (!ensureReaderName()) return;
             const type = document.getElementById('entryType').value;
 
@@ -5082,6 +5085,10 @@ window.dedupeLeaderboardPlayers = function(list) {
                     if (typeof onEntryTypeChange === 'function') onEntryTypeChange(type);
                 }
             }
+
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+            });
         }
 
         function selectEntryTypePill(type) {
@@ -8592,6 +8599,39 @@ initApp();
 
     <!-- Services & Athan Script -->
     <script>
+        function syncAutoAthanToggleUI(enabled) {
+            const toggleBg = document.getElementById('toggleBg');
+            if (!toggleBg) return;
+            if (enabled) {
+                toggleBg.classList.remove('bg-slate-400', 'bg-slate-700');
+                toggleBg.classList.add('!bg-emerald-600');
+            } else {
+                toggleBg.classList.remove('!bg-emerald-600');
+                toggleBg.classList.add('bg-slate-400');
+            }
+        }
+
+        function stopAthanAudio() {
+            if (currentAthanAudio) {
+                currentAthanAudio.pause();
+                currentAthanAudio.currentTime = 0;
+            }
+            isPlayingTest = false;
+            const testBtn = document.getElementById('testAthanBtn');
+            if (testBtn) {
+                testBtn.innerHTML = '🔊 اختبار صوت الأذان';
+                testBtn.style.backgroundColor = '';
+            }
+        }
+
+        function hideAdhanToast() {
+            const toast = document.getElementById('adhanToast');
+            if (toast) {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-20', 'opacity-0');
+            }
+        }
+
         function saveAthanSelection() {
             const select = document.getElementById('athanAudioSelect');
             if (select) {
@@ -8605,10 +8645,7 @@ initApp();
             if(modal) {
                 modal.classList.toggle('hidden');
                 if (modal.classList.contains('hidden')) {
-                    if (currentAthanAudio) {
-                        currentAthanAudio.pause();
-                        currentAthanAudio.currentTime = 0;
-                    }
+                    stopAthanAudio();
                 }
             }
         }
@@ -8639,6 +8676,7 @@ function toggleQuranSubHeader() {
         let prayerCheckInterval = null;
         let countdownInterval = null;
         let lastPlayedPrayer = "";
+        let adhanToastTimeout = null;
 
         document.addEventListener('click', function unlockAudio() {
             if (!currentAthanAudio) {
@@ -8646,6 +8684,7 @@ function toggleQuranSubHeader() {
                 currentAthanAudio.volume = 0;
                 currentAthanAudio.play().then(() => {
                     currentAthanAudio.pause();
+                    currentAthanAudio.currentTime = 0;
                     currentAthanAudio.volume = 1.0;
                 }).catch(e => console.log("Audio unlocked"));
             }
@@ -8658,11 +8697,29 @@ function toggleQuranSubHeader() {
                 if (athanSelect) athanSelect.value = savedAthan;
             }
 
+            const toast = document.getElementById('adhanToast');
+            if (toast) {
+                toast.style.cursor = 'pointer';
+                toast.addEventListener('click', () => {
+                    stopAthanAudio();
+                    hideAdhanToast();
+                    if (adhanToastTimeout) {
+                        clearTimeout(adhanToastTimeout);
+                        adhanToastTimeout = null;
+                    }
+                });
+            }
+
             const savedToggleState = localStorage.getItem('autoAthanEnabled');
             const toggleCheckbox = document.getElementById('autoAthanToggle');
-            
-            if (savedToggleState === 'true' && toggleCheckbox) {
-                toggleCheckbox.checked = true;
+            const isEnabled = savedToggleState === 'true';
+
+            if (toggleCheckbox) {
+                toggleCheckbox.checked = isEnabled;
+            }
+            syncAutoAthanToggleUI(isEnabled);
+
+            if (isEnabled && toggleCheckbox) {
                 autoAthanEnabled = true;
                 fetchPrayerTimes();
                 prayerCheckInterval = setInterval(checkPrayerTimeAndPlay, 15000);
@@ -8675,20 +8732,9 @@ function toggleQuranSubHeader() {
     const audioType = selectElement ? selectElement.value : 'makkah';
 
     if (typeof isPlayingTest !== 'undefined' && isPlayingTest) {
-        if (typeof currentAthanAudio !== 'undefined' && currentAthanAudio) {
-            currentAthanAudio.pause();
-            currentAthanAudio.currentTime = 0;
-        }
-        isPlayingTest = false;
-        if (btn) {
-            btn.innerHTML = '🔊 اختبار صوت الأذان';
-            btn.style.backgroundColor = ''; // العودة للون الأساسي
-        }
+        stopAthanAudio();
     } else {
-        if (typeof currentAthanAudio !== 'undefined' && currentAthanAudio) {
-            currentAthanAudio.pause();
-            currentAthanAudio.currentTime = 0;
-        }
+        stopAthanAudio();
 
         let audioFileName = 'athanMAK.mp3';
         if (audioType === 'madinah') {
@@ -8741,17 +8787,7 @@ function loadAthanOffset() {
         function toggleAutoAthan(checkbox) {
     autoAthanEnabled = checkbox.checked;
     localStorage.setItem('autoAthanEnabled', autoAthanEnabled);
-
-    const toggleBg = document.getElementById('toggleBg');
-    if (toggleBg) {
-        if (autoAthanEnabled) {
-            toggleBg.classList.remove('bg-slate-400', 'bg-slate-700');
-            toggleBg.classList.add('!bg-emerald-600');
-        } else {
-            toggleBg.classList.remove('!bg-emerald-600');
-            toggleBg.classList.add('bg-slate-400');
-        }
-    }
+    syncAutoAthanToggleUI(autoAthanEnabled);
 
     if (autoAthanEnabled) {
         alert('تم تفعيل تنبيهات الأذان التلقائية بنجاح وحفظ الإعداد.');
@@ -8759,6 +8795,8 @@ function loadAthanOffset() {
         if (prayerCheckInterval) clearInterval(prayerCheckInterval);
         prayerCheckInterval = setInterval(checkPrayerTimeAndPlay, 15000);
     } else {
+        stopAthanAudio();
+        hideAdhanToast();
         alert('تم إيقاف تنبيهات الأذان التلقائية.');
         if (prayerCheckInterval) clearInterval(prayerCheckInterval);
         if (countdownInterval) clearInterval(countdownInterval);
@@ -8853,9 +8891,9 @@ function loadAthanOffset() {
                 toast.classList.remove('-translate-y-20', 'opacity-0');
                 toast.classList.add('translate-y-0', 'opacity-100');
 
-                setTimeout(() => {
-                    toast.classList.remove('translate-y-0', 'opacity-100');
-                    toast.classList.add('-translate-y-20', 'opacity-0');
+                if (adhanToastTimeout) clearTimeout(adhanToastTimeout);
+                adhanToastTimeout = setTimeout(() => {
+                    hideAdhanToast();
                 }, 60000);
             }
         }
@@ -8877,25 +8915,18 @@ function loadAthanOffset() {
         'العشاء': timings.Isha
     };
 
-    // 1. جلب قيمة الدقائق المختارة من الذاكرة (افتراضياً 0 إذا لم يختار المستخدم)
     const offsetMinutes = parseInt(localStorage.getItem('athanOffsetMinutes') || '0', 10);
 
     for (const [prayer, time] of Object.entries(prayersMap)) {
         if (!time) continue;
 
-        // تحويل وقت الصلاة الأصلي (مثلا "17:42") إلى إجمالي الدقائق
         const [pHour, pMin] = time.split(':').map(Number);
         const totalPrayerMins = (pHour * 60) + pMin;
-
-        // طرح الدقائق المختارة للحصول على وقت التنبيه المستهدف
-        const targetMinsTotal = totalPrayerMins - offsetMinutes;
+        const targetMinsTotal = (((totalPrayerMins - offsetMinutes) % 1440) + 1440) % 1440;
         const targetHour = Math.floor(targetMinsTotal / 60);
         const targetMin = targetMinsTotal % 60;
-        
-        // تنسيق الوقت المستهدف بنفس شكل currentTime (HH:MM)
         const adjustedTargetTime = `${String(targetHour).padStart(2, '0')}:${String(targetMin).padStart(2, '0')}`;
 
-        // المقارنة الآن أصبحت مع الوقت المعدل (قبل الأذان بالدقائق المختارة)
         if (adjustedTargetTime === currentTime && lastPlayedPrayer !== `${prayer}-${currentTime}`) {
             lastPlayedPrayer = `${prayer}-${currentTime}`;
             showAdhanToast(prayer);
@@ -8907,15 +8938,14 @@ function loadAthanOffset() {
             if (audioType === 'madinah') audioFileName = 'athanMAD.mp3';
             if (audioType === 'riyadh') audioFileName = 'athanRiyadh.mp3';
 
-            if (currentAthanAudio) {
-                currentAthanAudio.pause();
-            }
+            stopAthanAudio();
             currentAthanAudio = new Audio(audioFileName);
             currentAthanAudio.play().catch(e => console.log("خطأ في تشغيل صوت الأذان:", e));
         }
     }
 }
-
+    </script>
+<script>
         let qiblaHeading = 115.1;
 let isCompassListening = false;
 
@@ -9526,47 +9556,54 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             .filter(p => p.points > 0);
 
-        players.sort((a, b) => b.points - a.points);
+        const mergedMap = new Map();
+        for (const p of players) {
+            const key = String((p && p.id) || '').trim();
+            if (!key) continue;
+            const isCurrent = myMutanafisId && p && p.id === myMutanafisId;
+            if (!mergedMap.has(key)) {
+                mergedMap.set(key, { ...p });
+            } else {
+                const prev = mergedMap.get(key);
+                const prevIsCurrent = myMutanafisId && prev && prev.id === myMutanafisId;
+                const best = isCurrent
+                    ? { ...prev, ...p, id: p.id }
+                    : (prevIsCurrent
+                        ? { ...p, ...prev, id: prev.id }
+                        : ((Number(p.points || 0) >= Number(prev.points || 0)) ? { ...prev, ...p } : { ...p, ...prev }));
+                best.points = Math.max(Number(prev.points || 0), Number(p.points || 0));
+                best.verses = Math.max(Number(prev.verses || 0), Number(p.verses || 0));
+                best.readingVerses = Math.max(Number(prev.readingVerses || 0), Number(p.readingVerses || 0));
+                best.reviewSurahs = Math.max(Number(prev.reviewSurahs || 0), Number(p.reviewSurahs || 0));
+                best.khatmat = Math.max(Number(prev.khatmat || 0), Number(p.khatmat || 0));
+                mergedMap.set(key, best);
+            }
+        }
+
+        const uniquePlayers = Array.from(mergedMap.values()).sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
+        const rankedPlayers = typeof dedupeLeaderboardPlayers === 'function'
+            ? dedupeLeaderboardPlayers(uniquePlayers)
+            : uniquePlayers;
 
         window.latestLeaderboardState = {
-            players: players,
+            players: rankedPlayers,
             myId: myMutanafisId
         };
         if (typeof updateLeaderboardModalGreeting === 'function') {
             updateLeaderboardModalGreeting();
         }
 
-        const myIndex = players.findIndex(p => myMutanafisId && p.id === myMutanafisId);
-        if (myIndex !== -1 && players[myIndex].points > 0) {
+        const myIndex = rankedPlayers.findIndex(p => myMutanafisId && p.id === myMutanafisId);
+        if (myIndex !== -1 && rankedPlayers[myIndex].points > 0) {
             if (rankEl) rankEl.innerText = getArabicRankText(myIndex + 1);
-            if (pointsEl) pointsEl.innerText = fmt(players[myIndex].points);
+            if (pointsEl) pointsEl.innerText = fmt(rankedPlayers[myIndex].points);
         } else {
             if (rankEl) rankEl.innerText = "غير مصنف"; // أو "—"
             if (pointsEl) pointsEl.innerText = "0";
         }
 
         if (listEl) {
-            const mergedMap = new Map();
-            for (const p of (Array.isArray(players) ? players : [])) {
-                const key = String((p && p.id) || '').trim();
-                if (!key) continue;
-                const isCurrent = myMutanafisId && p && p.id === myMutanafisId;
-                if (!mergedMap.has(key)) {
-                    mergedMap.set(key, { ...p });
-                } else {
-                    const prev = mergedMap.get(key);
-                    const prevIsCurrent = myMutanafisId && prev && prev.id === myMutanafisId;
-                    const best = isCurrent ? { ...prev, ...p, id: p.id } : (prevIsCurrent ? { ...p, ...prev, id: prev.id } : ((Number(p.points || 0) >= Number(prev.points || 0)) ? { ...prev, ...p } : { ...p, ...prev }));
-                    best.points = Math.max(Number(prev.points || 0), Number(p.points || 0));
-                    best.verses = Math.max(Number(prev.verses || 0), Number(p.verses || 0));
-                    best.readingVerses = Math.max(Number(prev.readingVerses || 0), Number(p.readingVerses || 0));
-                    best.reviewSurahs = Math.max(Number(prev.reviewSurahs || 0), Number(p.reviewSurahs || 0));
-                    best.khatmat = Math.max(Number(prev.khatmat || 0), Number(p.khatmat || 0));
-                    mergedMap.set(key, best);
-                }
-            }
-            const uniquePlayers = Array.from(mergedMap.values()).sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
-            const top10 = dedupeLeaderboardPlayers(uniquePlayers).slice(0, 10);
+            const top10 = rankedPlayers.slice(0, 10);
             if (top10.length === 0) {
                 listEl.innerHTML = `<div class="text-center text-slate-400 py-8 text-xs">لا توجد نقاط مسجلة بعد.. ابدأ الآن وتصدّر القائمة! 🚀</div>`;
                 return;
@@ -11348,7 +11385,7 @@ document.addEventListener('click', (e) => {
     }
 })();
 (() => {
-    const APP_VERSION = "v1.5.4";
+    const APP_VERSION = "v1.5.5";
     const STORAGE_KEY = "app_perf_mode";
     const VALID_MODES = ["auto", "full", "lite"];
 
@@ -11499,10 +11536,22 @@ document.addEventListener('click', (e) => {
 <script>
 (() => {
     const SEEN_VERSION_KEY = "app_last_seen_version";
-    const CURRENT_VERSION = window.APP_VERSION || "v1.5.4";
+    const CURRENT_VERSION = window.APP_VERSION || "v1.5.5";
 
     // سجل الإصدارات (أضف الإصدار الأحدث دائماً في الأعلى)
     const RELEASE_NOTES = [
+        {
+            version: "v1.5.5",
+            date: "2026-12-06",
+            title: "نوافذ الدعاء والاستعاذة، تطوير تنبيهات الأذان، وتحسين تسجيل الإنجاز والترتيب",
+            summary: "إعادة هيكلة نوافذ الدعاء والاستعاذة، وتحسين التفاعل مع إشعار الأذان وثبات حالة زر التفعيل، وضبط تسجيل الإنجاز وتوحيد الترتيب.",
+            changes: [
+                "تنقيح محتوى نافذة الدعاء (وإذا سألك عبادي عني...) ونافذة الاستعاذة والتركيز على الأدعية والأوامر المباشرة.",
+                "ربط إشعار الأذان بالإيقاف الفوري للصوت عند النقر وضبط حساب فروق الدقائق، مع الحفاظ على لون زر التفعيل الأخضر بعد التحديث.",
+                "تحسين تسجيل الإنجاز ومنع قفز الصفحة أثناء الإدخال مع الحفاظ على موضع التمرير تلقائياً.",
+                "توحيد بيانات المتصدرين ومنع التكرار لضمان تطابق الترتيب بين البطاقة الخارجية والقائمة الكاملة."
+            ]
+        },
         {
             version: "v1.5.4",
             date: "2026-11-30",
