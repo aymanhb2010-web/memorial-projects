@@ -5422,8 +5422,56 @@ window.dedupeLeaderboardPlayers = function(list) {
             });
             const uniqueCompletedHifz = [...new Set(completedHifzSurahs.map(e => e.surah))].length;
 
-            const totalHifzVerses = entries.filter(e => e.type === 'حفظ').reduce((acc, curr) => acc + Math.abs(curr.count || 0), 0);
-            const completedJuz = Math.min(30, Math.floor(totalHifzVerses / 208));
+            // قراءة جميع سجلات الحفظ وتحديد أقصى سورة وآية تم الوصول إليها في المصحف
+            const surahOrderMap = new Map(
+                (Array.isArray(surahsData) ? surahsData : []).map((s, idx) => [s.name, { num: idx + 1, total: s.total || 0 }])
+            );
+
+            // نهاية كل جزء في المصحف (رقم السورة، رقم الآية)
+            const juzEndings = [
+                [2, 141], [2, 252], [3, 92], [4, 23], [4, 147],
+                [5, 81], [6, 110], [7, 87], [8, 40], [8, 75],
+                [11, 5], [12, 52], [14, 52], [16, 128], [18, 74],
+                [20, 135], [22, 78], [25, 20], [27, 55], [29, 45],
+                [33, 30], [36, 27], [39, 31], [41, 46], [45, 37],
+                [51, 30], [57, 29], [66, 12], [77, 50], [114, 6]
+            ];
+
+            let maxSurahNum = 0;
+            let maxAyahInSurah = 0;
+
+            entries.forEach(e => {
+                if (e.type !== 'حفظ' || !e.surah) return;
+                const info = surahOrderMap.get(e.surah);
+                if (!info) return;
+
+                const fromNum = Number(e.from) || 0;
+                const toNum = Number(e.to) || 0;
+                const countNum = Math.abs(Number(e.count) || 0);
+                let reachedAyah = Math.max(fromNum, toNum);
+
+                if (!reachedAyah && countNum > 0) {
+                    reachedAyah = info.total ? Math.min(info.total, countNum) : countNum;
+                }
+
+                if (info.num > maxSurahNum) {
+                    maxSurahNum = info.num;
+                    maxAyahInSurah = reachedAyah;
+                } else if (info.num === maxSurahNum && reachedAyah > maxAyahInSurah) {
+                    maxAyahInSurah = reachedAyah;
+                }
+            });
+
+            let completedJuz = 0;
+            for (let j = 0; j < juzEndings.length; j++) {
+                const [endSurah, endAyah] = juzEndings[j];
+                if (maxSurahNum > endSurah || (maxSurahNum === endSurah && maxAyahInSurah >= endAyah)) {
+                    completedJuz = j + 1;
+                } else {
+                    break;
+                }
+            }
+            completedJuz = Math.min(30, completedJuz);
 
             let recitationLevel = "برونزي";
             if (totalVersesAll > 15000) recitationLevel = "أسطوري ⭐";
