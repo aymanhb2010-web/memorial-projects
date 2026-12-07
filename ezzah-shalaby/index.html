@@ -2506,6 +2506,21 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
     word-spacing: 0.05em;
 }
 
+.ayah-text.ayah-playing {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(245, 158, 11, 0.16));
+    color: #fef08a !important;
+    border-radius: 0.65rem;
+    padding: 0.15rem 0.45rem;
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55), 0 4px 16px rgba(16, 185, 129, 0.18);
+    transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.quran-ayah-active .ayah-number,
+.quran-ayah-active [data-ayah-num] {
+    color: #34d399 !important;
+    font-weight: 800;
+}
+
 </style>
 
     <div class="max-w-7xl mx-auto space-y-8">
@@ -3519,6 +3534,20 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
     <button type="button" onclick="toggleHifzChallengeMode()" id="btnHifzChallenge" class="bg-purple-950/70 border-2 border-purple-500/70 text-purple-300 px-3 py-1.5 rounded-xl font-bold hover:bg-purple-900 transition shadow-sm text-xs flex items-center gap-1.5 shrink-0" title="تحدي الحفظ المتقن: إخفاء أواخر الآيات لاختبار إكمالها">
         <span>🧠</span><span>تحدي الحفظ</span>
     </button>
+
+    <!-- التحكم في التمرير التلقائي للمصحف -->
+    <div id="autoScrollControls" class="inline-flex items-center gap-1 bg-slate-900/90 border border-teal-500/50 rounded-xl px-2 py-1 shrink-0 shadow-sm">
+        <button type="button" onclick="toggleQuranAutoScroll()" id="btnAutoScrollToggle" class="bg-teal-950/80 hover:bg-teal-900 text-teal-300 px-2.5 py-1 rounded-lg font-bold transition text-xs flex items-center gap-1 whitespace-nowrap" title="تمرير تلقائي لصفحة المصحف">
+            <span>📜</span><span id="autoScrollBtnLabel">تمرير تلقائي</span>
+        </button>
+        <select id="quranAutoScrollSpeed" onchange="changeQuranAutoScrollSpeed(this.value)" aria-label="سرعة التمرير التلقائي" class="bg-slate-800 border border-slate-600 text-teal-200 font-bold rounded-lg px-2 py-1 text-xs focus:outline-none cursor-pointer">
+            <option value="12">بطيء جداً</option>
+            <option value="22" selected>هادئ 1x</option>
+            <option value="36">متوسط 1.5x</option>
+            <option value="54">سريع 2x</option>
+            <option value="78">سريع جداً 3x</option>
+        </select>
+    </div>
 </div>
             
             <div id="quranSearchContainer" class="hidden w-full bg-slate-700 p-3 border-b border-slate-600 flex flex-col gap-3 transition-all z-10 shadow-inner shrink-0">
@@ -3559,42 +3588,57 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
             </div>
 
             <!-- شريط عائم سفلي في وضع ملء الشاشة -->
-            <div id="fullscreenFloatBar" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-900/90 backdrop-blur-md border border-emerald-500/40 px-5 py-3 rounded-2xl shadow-2xl z-50 hidden items-center gap-4 transition-all">
-                <div class="flex items-center gap-2">
-                    <span class="text-xs text-emerald-400 font-bold">الخط:</span>
-                    <button onclick="changeFontSize(2)" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded-lg text-xs font-bold border border-slate-700">A+</button>
-                    <button onclick="changeFontSize(-2)" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded-lg text-xs font-bold border border-slate-700">A-</button>
-                </div>
-                <div class="w-px h-5 bg-slate-700"></div>
-                <button onclick="toggleFullscreenQuran()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
-                    <span>🔲</span> إظهار اللوحات
-                </button>
-            </div>
+<div id="fullscreenFloatBar" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-md border border-emerald-500/40 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-2xl z-50 hidden items-center justify-center gap-2 sm:gap-3 transition-all w-fit max-w-[95vw]">
+    <div class="inline-flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/80 shrink-0">
+        <span class="text-xs text-emerald-400 font-bold hidden md:inline px-1">الخط:</span>
+        <button type="button" onclick="changeFontSize(2)" class="bg-slate-900 hover:bg-slate-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-700 cursor-pointer">A+</button>
+        <button type="button" onclick="changeFontSize(-2)" class="bg-slate-900 hover:bg-slate-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-700 cursor-pointer">A-</button>
+    </div>
 
-            <!-- محتوى المصحف -->
-            <div class="flex-grow w-full h-full bg-slate-900 overflow-y-auto p-4 md:p-8 quran-scroll" id="quranReaderContainer">
-                <div class="max-w-4xl mx-auto space-y-6 pb-8">
-                    <div id="surahInfoCard" class="hidden mb-6 transition-all duration-500"></div>
-                    <p class="text-center text-xs text-slate-500 mb-4 font-['Cairo']">اضغط على <b>نص الآية</b> للاستماع، واضغط على <b>رقم الآية</b> لوضع علامة توقف 🔖</p>
-                    <div id="hifzChallengeBanner" class="hidden bg-purple-950/60 border border-purple-500/50 rounded-2xl p-3 text-center space-y-2 shadow-lg">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-black text-purple-300 flex items-center gap-1.5"><span>🧠</span> وضع تحدي الحفظ المتقن مُفعّل: أواخر الآيات مخفية!</span>
-                            <div class="flex items-center gap-2">
-                                <span id="hifzChallengeScore" class="text-xs font-bold bg-slate-900 text-emerald-400 px-2.5 py-1 rounded-lg border border-emerald-500/40">المكشوفة: 0 / 0</span>
-                                <button onclick="revealAllChallengeAyahs()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-lg transition">كشف الكل 👁️</button>
-                                <button onclick="hideAllChallengeAyahs()" class="bg-slate-800 hover:bg-slate-700 text-purple-300 text-xs font-bold px-3 py-1 rounded-lg border border-purple-500/40 transition">إخفاء الكل 🙈</button>
-                            </div>
-                        </div>
-                        <p class="text-[11px] text-slate-300">سمّع تكملة الآية غيباً ثم اضغط على الجزء المخفي <span class="bg-purple-800/80 text-purple-200 px-2 py-0.5 rounded">••••••</span> للتحقق من حفظك.</p>
-                    </div>
-                    <div id="quranReaderContent" class="text-slate-100 min-h-[50vh]">
-                        <div class="animate-pulse text-emerald-500 text-center py-20 text-lg font-['Cairo']">جاري تحميل الآيات...</div>
-                    </div>
+    <div class="hidden sm:block w-px h-5 bg-slate-700 shrink-0"></div>
+
+    <div class="inline-flex items-center gap-1.5 bg-slate-800/80 p-1 rounded-xl border border-teal-500/40 shrink-0">
+        <button type="button" onclick="toggleQuranAutoScroll()" id="btnFloatAutoScroll" class="bg-teal-950/90 hover:bg-teal-900 border border-teal-500/50 text-teal-300 px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer">
+            📜 تمرير
+        </button>
+        <select id="floatAutoScrollSpeed" onchange="changeQuranAutoScrollSpeed(this.value)" aria-label="سرعة التمرير" class="bg-slate-900 border border-slate-700 text-teal-200 font-bold rounded-lg px-2 py-1 text-xs focus:outline-none cursor-pointer">
+            <option value="12">بطيء جداً</option>
+            <option value="22" selected>1x</option>
+            <option value="36">1.5x</option>
+            <option value="54">2x</option>
+            <option value="78">3x</option>
+        </select>
+    </div>
+
+    <div class="hidden sm:block w-px h-5 bg-slate-700 shrink-0"></div>
+
+    <button type="button" onclick="toggleFullscreenQuran()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+        <span>🔲</span>
+        <span>إظهار اللوحات</span>
+    </button>
+</div>
+
+<!-- محتوى المصحف -->
+<div class="flex-grow w-full h-full bg-slate-900 overflow-y-auto p-4 md:p-8 quran-scroll" id="quranReaderContainer">
+    <div class="max-w-4xl mx-auto space-y-6 pb-8">
+        <div id="surahInfoCard" class="hidden mb-6 transition-all duration-500"></div>
+        <p class="text-center text-xs text-slate-500 mb-4 font-['Cairo']">اضغط على <b>نص الآية</b> للاستماع، واضغط على <b>رقم الآية</b> لوضع علامة توقف 🔖</p>
+        <div id="hifzChallengeBanner" class="hidden bg-purple-950/60 border border-purple-500/50 rounded-2xl p-3 text-center space-y-2 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black text-purple-300 flex items-center gap-1.5"><span>🧠</span> وضع تحدي الحفظ المتقن مُفعّل: أواخر الآيات مخفية!</span>
+                <div class="flex items-center gap-2">
+                    <span id="hifzChallengeScore" class="text-xs font-bold bg-slate-900 text-emerald-400 px-2.5 py-1 rounded-lg border border-emerald-500/40">المكشوفة: 0 / 0</span>
+                    <button onclick="revealAllChallengeAyahs()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-lg transition">كشف الكل 👁️</button>
+                    <button onclick="hideAllChallengeAyahs()" class="bg-slate-800 hover:bg-slate-700 text-purple-300 text-xs font-bold px-3 py-1 rounded-lg border border-purple-500/40 transition">إخفاء الكل 🙈</button>
                 </div>
             </div>
-            
+            <p class="text-[11px] text-slate-300">سمّع تكملة الآية غيباً ثم اضغط على الجزء المخفي <span class="bg-purple-800/80 text-purple-200 px-2 py-0.5 rounded">••••••</span> للتحقق من حفظك.</p>
+        </div>
+        <div id="quranReaderContent" class="text-slate-100 min-h-[50vh]">
+            <div class="animate-pulse text-emerald-500 text-center py-20 text-lg font-['Cairo']">جاري تحميل الآيات...</div>
         </div>
     </div>
+</div>
 
     <!-- نافذة خدمات المُتَنَافِسُونَ والقبلة والأذان -->
     <div id="servicesModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -3897,17 +3941,87 @@ if (userInp) {
             }
         }
 
+function scrollPlayingAyahIntoContainer(el) {
+    const scrollContainer = document.getElementById('quranReaderContainer');
+    if (!el || !scrollContainer) return;
+
+    const boxRect = scrollContainer.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+
+    const outOfView = elRect.top < boxRect.top + 70 || elRect.bottom > boxRect.bottom - 90;
+    if (outOfView) {
+        const targetScrollTop = scrollContainer.scrollTop + (elRect.top - boxRect.top) - (boxRect.height * 0.35);
+        scrollContainer.scrollTo({
+            top: Math.max(0, targetScrollTop),
+            behavior: 'smooth'
+        });
+    }
+}
+
+function playAyahByIndex(index) {
+    if (index < 0 || index >= currentAudioList.length) return;
+
+    const audioEl = document.getElementById('quranAudioPlayer');
+    if (!audioEl) return;
+
+    if (currentPlayingIndex === index && !audioEl.paused) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        removeAudioHighlights();
+        currentPlayingIndex = -1;
+        return;
+    }
+
+    // إيقاف التمرير التلقائي الحر حتى لا يشتت تتبع الآية المقروءة صوتياً
+    if (typeof window.stopQuranAutoScroll === 'function') {
+        window.stopQuranAutoScroll();
+    }
+
+    audioEl.pause();
+    audioEl.currentTime = 0;
+
+    currentPlayingIndex = index;
+    audioEl.src = currentAudioList[index].url;
+
+    audioEl.play().catch(e => {
+        console.log("Audio play blocked by browser:", e);
+    });
+
+    removeAudioHighlights();
+    const currentEl = document.getElementById(`ayah-text-${index}`);
+    if (currentEl) {
+        currentEl.classList.add('ayah-playing');
+        scrollPlayingAyahIntoContainer(currentEl);
+    }
+}
+
+function playNextAyah() {
+    if (currentPlayingIndex >= 0 && currentPlayingIndex < currentAudioList.length - 1) {
+        playAyahByIndex(currentPlayingIndex + 1);
+    } else {
+        removeAudioHighlights();
+        currentPlayingIndex = -1;
+    }
+}
+
+function removeAudioHighlights() {
+    document.querySelectorAll('.ayah-text').forEach(el => {
+        el.classList.remove('ayah-playing', 'dark:bg-indigo-900/40', 'rounded-lg');
+    });
+}
+
 function formatLargeNumber(num) {
+    if (num === null || num === undefined || isNaN(num)) return '0';
     if (num >= 1000000000) {
         return (num / 1000000000).toFixed(1).replace(/\.0$/, '') + 'B';
     }
     if (num >= 1000000) {
         return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
     }
-    if (num >= 1000) { // 🌟 هنا التعديل: جعلناه يبدأ من 1000 وليس 10000
-        return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+    if (num >= 1000) {
+        return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
     }
-    return num.toLocaleString('en-US');
+    return Number(num).toLocaleString();
 }
 
 // دالة تحديث العدادات الجماعية
@@ -4062,59 +4176,87 @@ if (document.readyState === 'loading') {
 
 
         function toggleHadithModal() {
-            const modal = document.getElementById('hadithModal');
-            if(modal) modal.classList.toggle('hidden');
-        }
+    const modal = document.getElementById('hadithModal');
+    if(modal) modal.classList.toggle('hidden');
+}
 
-        function toggleFullscreenQuran() {
-    const modal = document.getElementById('quranModal');
+let quranUiFullscreenMode = false;
+
+function applyQuranFullscreenLayout(isFull) {
+    quranUiFullscreenMode = Boolean(isFull);
+
+    const panelsToHide = [
+        'quranTopHeader',
+        'quranSubHeader',
+        'quranAudioBar',
+        'quickLogBar'
+    ];
+
+    panelsToHide.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', quranUiFullscreenMode);
+    });
+
+    const floatBar = document.getElementById('fullscreenFloatBar');
+    if (floatBar) {
+        floatBar.classList.toggle('hidden', !quranUiFullscreenMode);
+        floatBar.classList.toggle('flex', quranUiFullscreenMode);
+    }
+
     const btnToggle = document.getElementById('btnFullscreenToggle');
-    
-    if(modal) {
-        // التحقق من حالة الشاشة الكاملة للمتصفح أو تبديل وضع التمدد الكامل
-        if (!document.fullscreenElement) {
-            modal.requestFullscreen().catch(err => {
-                console.log(`Error attempting to enable fullscreen: ${err.message}`);
-            });
-            if(btnToggle) btnToggle.innerHTML = 'تصغير الشاشة 🗗';
-        } else {
-            if (document.exitFullscreen) {
-                document.exitFullscreen();
-            }
-            if(btnToggle) btnToggle.innerHTML = 'ملء الشاشة ⛶';
-        }
+    if (btnToggle) {
+        btnToggle.innerHTML = quranUiFullscreenMode
+            ? '&#9974; &#1573;&#1606;&#1607;&#1575;&#1569; &#1605;&#1604;&#1569; &#1575;&#1604;&#1588;&#1575;&#1588;&#1577;'
+            : '&#9974; &#1605;&#1604;&#1569; &#1575;&#1604;&#1588;&#1575;&#1588;&#1577;';
+    }
+
+    const qModal = document.getElementById('quranModal');
+    if (qModal && !qModal.classList.contains('hidden')) {
+        document.body.style.overflow = 'hidden';
     }
 }
-      document.addEventListener("fullscreenchange", function () {
-        const btnToggle = document.getElementById("btnFullscreenToggle");
-        if (btnToggle) {
-          btnToggle.innerHTML = document.fullscreenElement ? "&#9974; &#1573;&#1606;&#1607;&#1575;&#1569; &#1605;&#1604;&#1569; &#1575;&#1604;&#1588;&#1575;&#1588;&#1577;" : "&#9974; &#1605;&#1604;&#1569; &#1575;&#1604;&#1588;&#1575;&#1588;&#1577;";
-        }
-        if (!document.fullscreenElement) {
-          document.body.style.pointerEvents = "";
-          document.documentElement.style.pointerEvents = "";
-          document.body.style.overflow = "auto";
-          const qModal = document.getElementById("quranModal");
-          const actionBars = document.getElementById("mainActionButtonsBar");
-          if (qModal && !qModal.classList.contains("hidden")) {
-            if (typeof toggleQuranModal === "function") {
-              toggleQuranModal();
-            } else {
-              qModal.classList.add("hidden");
-              if (actionBars) actionBars.style.display = "";
-            }
-          }
-        }
-      });
 
-        function toggleQuranModal() {
+async function toggleFullscreenQuran() {
+    const modal = document.getElementById('quranModal');
+    if (!modal) return;
+
+    const nextState = !quranUiFullscreenMode;
+    applyQuranFullscreenLayout(nextState);
+
+    try {
+        if (nextState) {
+            const target = document.getElementById('quranModalCard') || modal;
+            if (!document.fullscreenElement && target.requestFullscreen) {
+                await target.requestFullscreen();
+            }
+        } else {
+            if (document.fullscreenElement && document.exitFullscreen) {
+                await document.exitFullscreen();
+            }
+        }
+    } catch (err) {
+        console.log(`Error attempting to toggle fullscreen: ${err.message}`);
+    }
+}
+
+document.addEventListener("fullscreenchange", function () {
+    const isBrowserFull = Boolean(document.fullscreenElement);
+
+    if (!isBrowserFull && quranUiFullscreenMode) {
+        document.body.style.pointerEvents = "";
+        document.documentElement.style.pointerEvents = "";
+        applyQuranFullscreenLayout(false);
+    }
+});
+
+function toggleQuranModal() {
     const modal = document.getElementById('quranModal');
     const actionBars = document.getElementById('mainActionButtonsBar');
-    
+
     if(modal) {
         modal.classList.toggle('hidden');
         const isHidden = modal.classList.contains('hidden');
-        
+
         if(!isHidden) {
             document.body.style.overflow = 'hidden';
             if(actionBars) actionBars.style.display = 'none'; // إخفاء الأزرار الرئيسية تماماً
@@ -4125,12 +4267,14 @@ if (document.readyState === 'loading') {
             const targetSurah = bkmkSurah ? bkmkSurah : lastSurah;
             const sel = document.getElementById('quranReaderSurahSelect');
             if(sel) sel.value = targetSurah;
-            
+
             const qDate = document.getElementById('quickEntryDate');
             if(qDate && !qDate.value) qDate.valueAsDate = new Date();
 
             fetchSurah(targetSurah);
         } else {
+            quranUiFullscreenMode = false;
+            applyQuranFullscreenLayout(false);
             document.body.style.overflow = 'auto';
             if(actionBars) actionBars.style.display = ''; // إرجاع الأزرار عند الإغلاق
 
@@ -4138,7 +4282,7 @@ if (document.readyState === 'loading') {
             if(audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
             currentPlayingIndex = -1;
             removeAudioHighlights();
-            
+
             const searchEl = document.getElementById('quranSearchContainer');
             if(searchEl && !searchEl.classList.contains('hidden')) {
                 searchEl.classList.add('hidden');
@@ -4147,69 +4291,69 @@ if (document.readyState === 'loading') {
     }
 }
 
-        function toggleQuranSearch() {
-            const searchContainer = document.getElementById('quranSearchContainer');
-            if (searchContainer) {
-                searchContainer.classList.toggle('hidden');
-                if (!searchContainer.classList.contains('hidden')) {
-                    const inp = document.getElementById('quranSearchInput');
-                    if (inp) inp.focus();
-                }
-            }
+function toggleQuranSearch() {
+    const searchContainer = document.getElementById('quranSearchContainer');
+    if (searchContainer) {
+        searchContainer.classList.toggle('hidden');
+        if (!searchContainer.classList.contains('hidden')) {
+            const inp = document.getElementById('quranSearchInput');
+            if (inp) inp.focus();
         }
+    }
+}
 
-        async function searchQuran() {
-            const input = document.getElementById('quranSearchInput');
-            const resultsContainer = document.getElementById('quranSearchResults');
-            if(!input || !resultsContainer) return;
-            const query = input.value.trim();
-            if(!query) return;
+async function searchQuran() {
+    const input = document.getElementById('quranSearchInput');
+    const resultsContainer = document.getElementById('quranSearchResults');
+    if(!input || !resultsContainer) return;
+    const query = input.value.trim();
+    if(!query) return;
 
-            const t = translations.ar || {};
-            resultsContainer.innerHTML = `<div class="text-center text-sm text-indigo-400 py-4 animate-pulse">${t.searchLoading || 'جاري البحث...'}</div>`;
+    const t = translations.ar || {};
+    resultsContainer.innerHTML = `<div class="text-center text-sm text-indigo-400 py-4 animate-pulse">${t.searchLoading || 'جاري البحث...'}</div>`;
 
-            try {
-                const response = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(query)}/all/quran-simple-clean`);
-                const data = await response.json();
+    try {
+        const response = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(query)}/all/quran-simple-clean`);
+        const data = await response.json();
 
-                if (data.code === 200 && data.data.count > 0) {
-                    let resultFormat = t.searchResultCount || "تم العثور على {count} نتيجة";
-                    let html = `<div class="text-xs text-slate-400 mb-2 font-['Cairo']">${resultFormat.replace('{count}', data.data.count)}</div>`;
-                    
-                    data.data.matches.forEach(match => {
-                        html += `
-                            <div onclick="goToSearchResult(${match.surah.number}, ${match.numberInSurah})" class="bg-slate-800 p-3 rounded-xl border border-slate-700 cursor-pointer hover:border-indigo-500 transition shadow-sm text-right mb-2">
-                                <p class="text-base font-['Amiri_Quran'] text-slate-100 mb-2 leading-loose">${match.text}</p>
-                                <span class="text-xs text-emerald-400 font-bold bg-emerald-900/30 px-2 py-0.5 rounded-lg font-['Cairo']">سورة ${match.surah.name} - آية ${match.numberInSurah}</span>
-                            </div>
-                        `;
-                    });
-                    resultsContainer.innerHTML = html;
-                } else {
-                    resultsContainer.innerHTML = `<div class="text-center text-sm text-red-500 py-4 font-['Cairo']">${t.searchNoResults || 'لا توجد نتائج مطابقة.'}</div>`;
-                }
-            } catch(e) {
-                resultsContainer.innerHTML = `<div class="text-center text-sm text-red-500 py-4 font-['Cairo']">${t.searchError || 'حدث خطأ في البحث. حاول مرة أخرى.'}</div>`;
-            }
-        }
+        if (data.code === 200 && data.data.count > 0) {
+            let resultFormat = t.searchResultCount || "تم العثور على {count} نتيجة";
+            let html = `<div class="text-xs text-slate-400 mb-2 font-['Cairo']">${resultFormat.replace('{count}', data.data.count)}</div>`;
 
-        function goToSearchResult(surahNumber, ayahNumber) {
-            toggleQuranSearch();
-            const sel = document.getElementById('quranReaderSurahSelect');
-            if(sel) sel.value = surahNumber;
-            fetchSurah(surahNumber, false, ayahNumber);
-        }
-
-        function initQuranReaderDropdown() {
-            const select = document.getElementById('quranReaderSurahSelect');
-            if(!select || select.options.length > 0) return;
-            surahsData.forEach((s, index) => {
-                const opt = document.createElement('option');
-                opt.value = index + 1;
-                opt.textContent = `${index + 1}. سورة ${s.name}`;
-                select.appendChild(opt);
+            data.data.matches.forEach(match => {
+                html += `
+                    <div onclick="goToSearchResult(${match.surah.number}, ${match.numberInSurah})" class="bg-slate-800 p-3 rounded-xl border border-slate-700 cursor-pointer hover:border-indigo-500 transition shadow-sm text-right mb-2">
+                        <p class="text-base font-['Amiri_Quran'] text-slate-100 mb-2 leading-loose">${match.text}</p>
+                        <span class="text-xs text-emerald-400 font-bold bg-emerald-900/30 px-2 py-0.5 rounded-lg font-['Cairo']">سورة ${match.surah.name} - آية ${match.numberInSurah}</span>
+                    </div>
+                `;
             });
+            resultsContainer.innerHTML = html;
+        } else {
+            resultsContainer.innerHTML = `<div class="text-center text-sm text-red-500 py-4 font-['Cairo']">${t.searchNoResults || 'لا توجد نتائج مطابقة.'}</div>`;
         }
+    } catch(e) {
+        resultsContainer.innerHTML = `<div class="text-center text-sm text-red-500 py-4 font-['Cairo']">${t.searchError || 'حدث خطأ في البحث. حاول مرة أخرى.'}</div>`;
+    }
+}
+
+function goToSearchResult(surahNumber, ayahNumber) {
+    toggleQuranSearch();
+    const sel = document.getElementById('quranReaderSurahSelect');
+    if(sel) sel.value = surahNumber;
+    fetchSurah(surahNumber, false, ayahNumber);
+}
+
+function initQuranReaderDropdown() {
+    const select = document.getElementById('quranReaderSurahSelect');
+    if(!select || select.options.length > 0) return;
+    surahsData.forEach((s, index) => {
+        const opt = document.createElement('option');
+        opt.value = index + 1;
+        opt.textContent = `${index + 1}. سورة ${s.name}`;
+        select.appendChild(opt);
+    });
+}
 
         function changeFontSize(change) {
             quranFontSize += change;
@@ -21394,6 +21538,7 @@ document.addEventListener('click', (e) => {
   }
 })();
 
+
 // ==================== إيقاف صوت الأذان وإخفاء إشعار وقت الصلاة ====================
 window.dismissAdhanToast = function dismissAdhanToast() {
   document.querySelectorAll("audio").forEach((audio) => {
@@ -21463,6 +21608,141 @@ window.dismissAdhanToast = function dismissAdhanToast() {
     close: closeModal,
     returnFromQuran: returnFromQuran
   };
+})();
+</script>
+<script>
+(() => {
+    let quranAutoScrollActive = false;
+    let quranAutoScrollRaf = null;
+    let quranAutoScrollLastTs = null;
+    let quranAutoScrollSubPx = 0;
+    let quranAutoScrollSpeed = Number(localStorage.getItem('mutanafisoon_quran_scroll_speed')) || 22;
+
+    function syncSpeedSelects(val) {
+        const mainSel = document.getElementById('quranAutoScrollSpeed');
+        const floatSel = document.getElementById('floatAutoScrollSpeed');
+        if (mainSel) mainSel.value = String(val);
+        if (floatSel) floatSel.value = String(val);
+    }
+
+    function updateAutoScrollButtonsUI() {
+        const mainBtn = document.getElementById('btnAutoScrollToggle');
+        const mainLabel = document.getElementById('autoScrollBtnLabel');
+        const floatBtn = document.getElementById('btnFloatAutoScroll');
+
+        if (mainBtn && mainLabel) {
+            if (quranAutoScrollActive) {
+                mainBtn.className = 'bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded-lg font-bold transition text-xs flex items-center gap-1 whitespace-nowrap shadow';
+                mainLabel.textContent = 'إيقاف التمرير';
+            } else {
+                mainBtn.className = 'bg-teal-950/80 hover:bg-teal-900 text-teal-300 px-2.5 py-1 rounded-lg font-bold transition text-xs flex items-center gap-1 whitespace-nowrap';
+                mainLabel.textContent = 'تمرير تلقائي';
+            }
+        }
+
+        if (floatBtn) {
+            if (quranAutoScrollActive) {
+                floatBtn.className = 'bg-amber-600 hover:bg-amber-500 border border-amber-400 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap';
+                floatBtn.textContent = '⏸ إيقاف';
+            } else {
+                floatBtn.className = 'bg-teal-950/90 hover:bg-teal-900 border border-teal-500/50 text-teal-300 px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap';
+                floatBtn.textContent = '📜 تمرير';
+            }
+        }
+    }
+
+    function quranScrollTick(ts) {
+        if (!quranAutoScrollActive) return;
+
+        const container = document.getElementById('quranReaderContainer');
+        const modal = document.getElementById('quranModal');
+
+        // إيقاف تلقائي إذا أُغلقت نافذة المصحف
+        if (!container || !modal || modal.classList.contains('hidden')) {
+            stopQuranAutoScroll();
+            return;
+        }
+
+        if (quranAutoScrollLastTs === null) quranAutoScrollLastTs = ts;
+        const dt = (ts - quranAutoScrollLastTs) / 1000;
+        quranAutoScrollLastTs = ts;
+
+        const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+        if (container.scrollTop >= maxScroll - 1) {
+            stopQuranAutoScroll();
+            return;
+        }
+
+        quranAutoScrollSubPx += quranAutoScrollSpeed * dt;
+        const wholePx = Math.floor(quranAutoScrollSubPx);
+
+        if (wholePx >= 1) {
+            container.scrollTop = Math.min(maxScroll, container.scrollTop + wholePx);
+            quranAutoScrollSubPx -= wholePx;
+        }
+
+        quranAutoScrollRaf = requestAnimationFrame(quranScrollTick);
+    }
+
+    window.startQuranAutoScroll = function () {
+        const container = document.getElementById('quranReaderContainer');
+        if (!container) return;
+
+        const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+        if (maxScroll <= 0) return;
+
+        if (container.scrollTop >= maxScroll - 1) {
+            container.scrollTop = 0;
+        }
+
+        quranAutoScrollActive = true;
+        quranAutoScrollLastTs = null;
+        quranAutoScrollSubPx = 0;
+        updateAutoScrollButtonsUI();
+        if (quranAutoScrollRaf) cancelAnimationFrame(quranAutoScrollRaf);
+        quranAutoScrollRaf = requestAnimationFrame(quranScrollTick);
+    };
+
+    window.stopQuranAutoScroll = function () {
+        quranAutoScrollActive = false;
+        quranAutoScrollLastTs = null;
+        quranAutoScrollSubPx = 0;
+        if (quranAutoScrollRaf) {
+            cancelAnimationFrame(quranAutoScrollRaf);
+            quranAutoScrollRaf = null;
+        }
+        updateAutoScrollButtonsUI();
+    };
+
+    window.toggleQuranAutoScroll = function () {
+        if (quranAutoScrollActive) {
+            window.stopQuranAutoScroll();
+        } else {
+            window.startQuranAutoScroll();
+        }
+    };
+
+    window.changeQuranAutoScrollSpeed = function (val) {
+        const parsed = Number(val);
+        if (!parsed || parsed <= 0) return;
+        quranAutoScrollSpeed = parsed;
+        localStorage.setItem('mutanafisoon_quran_scroll_speed', String(parsed));
+        syncSpeedSelects(parsed);
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        syncSpeedSelects(quranAutoScrollSpeed);
+
+        const container = document.getElementById('quranReaderContainer');
+        if (container) {
+            // إيقاف فوري إذا حرّك المستخدم الشاشة بيده أو بعجلة الماوس
+            ['wheel', 'touchstart'].forEach((evt) => {
+                container.addEventListener(evt, () => {
+                    if (quranAutoScrollActive) window.stopQuranAutoScroll();
+                }, { passive: true });
+            });
+        }
+    });
 })();
 </script>
 </body>
