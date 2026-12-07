@@ -4859,12 +4859,38 @@ ayahs.forEach((ayah, index) => {
 
                 if (typeof html2canvas === 'undefined') return;
 
+                document.body.appendChild(templateElement);
+                templateElement.style.setProperty('display', 'flex', 'important');
+                templateElement.style.setProperty('flex-direction', 'column', 'important');
+                templateElement.style.setProperty('position', 'fixed', 'important');
+                templateElement.style.setProperty('left', '-9999px', 'important');
+                templateElement.style.setProperty('top', '0', 'important');
+                templateElement.style.setProperty('width', '620px', 'important');
+                templateElement.style.setProperty('height', 'auto', 'important');
+                templateElement.style.setProperty('opacity', '1', 'important');
+
                 const htmlEl = document.documentElement;
                 const originalTheme = htmlEl.className;
                 htmlEl.classList.remove('theme-light', 'theme-sepia');
                 htmlEl.classList.add('theme-dark', 'dark');
 
-                const canvas = await html2canvas(templateElement, { scale: 2, backgroundColor: '#0d0f12', useCORS: true });
+                const canvas = await html2canvas(templateElement, {
+                    scale: 2,
+                    backgroundColor: '#0d0f12',
+                    useCORS: true,
+                    allowTaint: false,
+                    ignoreElements: (el) => el.tagName === 'CANVAS',
+                    onclone: (clonedDoc) => {
+                        clonedDoc.querySelectorAll('canvas').forEach((c) => c.remove());
+                        const ct = clonedDoc.getElementById('exportCardTemplate');
+                        if (ct) {
+                            ct.style.position = 'static';
+                            ct.style.left = '0';
+                            ct.style.display = 'flex';
+                            ct.style.opacity = '1';
+                        }
+                    }
+                });
                 htmlEl.className = originalTheme;
 
                 const text = `إنجاز مبارك للقارئ ${currentUserName} في تطبيق مُتَنَافِسُونَ! سورة ${surahName} (${versesCount.toLocaleString()} آية - ${percentage}%) ✨`;
@@ -7013,23 +7039,49 @@ window.dedupeLeaderboardPlayers = function(list) {
                 const msgText = document.getElementById('tplPrayerEncouragementMsg');
                 if (msgText) {
                     if (isExceeded) {
-                        msgText.innerHTML = `<div>👑 <strong>هنيئاً لك يا ${currentUserName}!</strong> «إِذاً تُكْفَى هَمَّكَ، وَيُغْفَرُ لَكَ ذَنْبُكَ».. زادك الله بركة ونوراً وأجراً!</div><div style="font-size:11px; color:#34d399; margin-top:4px;">عن أُبَيِّ بن كعب رضي الله عنه — رواه الترمذي</div>`;
+                        msgText.innerHTML = `<div>👑 <strong>هنيئاً لك يا ${currentUserName}!</strong> «إِذاً تُكْفَى هَمَّكَ، وَيُغْفَرُ لَكَ ذَنْبُكَ».. زادك الله بركة ونوراً وأجراً!</div><div style="font-size:11px; color:#34d399; margin-top:4px;">عن أُبَيِّ بن كعب رضي الله عنه — رواه الترمذي</div>`;
                     } else {
-                        msgText.innerHTML = `<div>💪 <strong>استمر في الإكثار يا ${currentUserName}!</strong> «مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللهُ عَلَيْهِ عَشْرًا».. واصل لتبلغ الهدف الذهبي!</div><div style="font-size:11px; color:#34d399; margin-top:4px;">عن أبي هريرة رضي الله عنه — رواه مسلم</div>`;
+                        msgText.innerHTML = `<div>💪 <strong>استمر في الإكثار يا ${currentUserName}!</strong> «مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللهُ عَلَيْهِ عَشْرًا».. واصل لتبلغ الهدف الذهبي!</div><div style="font-size:11px; color:#34d399; margin-top:4px;">عن أبي هريرة رضي الله عنه — رواه مسلم</div>`;
                     }
                 }
 
                 if (typeof html2canvas === 'undefined') return;
+
+                document.body.appendChild(templateElement);
+                templateElement.style.setProperty('display', 'flex', 'important');
+                templateElement.style.setProperty('flex-direction', 'column', 'important');
+                templateElement.style.setProperty('position', 'fixed', 'important');
+                templateElement.style.setProperty('left', '-9999px', 'important');
+                templateElement.style.setProperty('top', '0', 'important');
+                templateElement.style.setProperty('width', '620px', 'important');
+                templateElement.style.setProperty('height', 'auto', 'important');
+                templateElement.style.setProperty('opacity', '1', 'important');
 
                 const htmlEl = document.documentElement;
                 const originalTheme = htmlEl.className;
                 htmlEl.classList.remove('theme-light', 'theme-sepia');
                 htmlEl.classList.add('theme-dark', 'dark');
 
-                const canvas = await html2canvas(templateElement, { scale: 2, backgroundColor: '#0d0f12', useCORS: true });
+                const canvas = await html2canvas(templateElement, {
+                    scale: 2,
+                    backgroundColor: '#0d0f12',
+                    useCORS: true,
+                    allowTaint: false,
+                    ignoreElements: (el) => el.tagName === 'CANVAS',
+                    onclone: (clonedDoc) => {
+                        clonedDoc.querySelectorAll('canvas').forEach((c) => c.remove());
+                        const ct = clonedDoc.getElementById('exportPrayerCardTemplate');
+                        if (ct) {
+                            ct.style.position = 'static';
+                            ct.style.left = '0';
+                            ct.style.display = 'flex';
+                            ct.style.opacity = '1';
+                        }
+                    }
+                });
                 htmlEl.className = originalTheme;
 
-                const text = `✨ عدد الصلوات على النبي ﷺ: ${totalCount.toLocaleString()} صلاة مباركة (${percentage}%) 💖\n\n«مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللهُ عَلَيْهِ عَشْرًا»\nعن أبي هريرة رضي الله عنه — رواه مسلم\n\n«إِذاً تُكْفَى هَمَّكَ، وَيُغْفَرُ لَكَ ذَنْبُكَ»\nعن أُبَيِّ بن كعب رضي الله عنه — رواه الترمذي\n\n(عبر تطبيق #مُتَنَافِسُون)`;
+                const text = `✨ عدد الصلوات على النبي ﷺ: ${totalCount.toLocaleString()} صلاة مباركة (${percentage}%) 💖\n\n«مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللهُ عَلَيْهِ عَشْرًا»\nعن أبي هريرة رضي الله عنه — رواه مسلم\n\n«إِذاً تُكْفَى هَمَّكَ، وَيُغْفَرُ لَكَ ذَنْبُكَ»\nعن أُبَيِّ بن كعب رضي الله عنه — رواه الترمذي\n\n(عبر تطبيق #مُتَنَافِسُون)`;
                 const dataUrl = canvas.toDataURL('image/png');
 
                 const res = await fetch(dataUrl);
@@ -8637,36 +8689,45 @@ window.expandedChartInstance = null;
 window.activeExpandedSourceCanvasId = null;
 
 window.closeExpandedChartModal = function closeExpandedChartModal() {
-    const modal = document.getElementById('expandedChartModal');
-    if (window.expandedChartInstance) {
-        window.expandedChartInstance.destroy();
-        window.expandedChartInstance = null;
-    }
-    window.activeExpandedSourceCanvasId = null;
-    if (modal) {
-        modal.classList.add('hidden');
-    }
-    document.body.classList.remove('overflow-hidden');
+  const modal = document.getElementById('expandedChartModal');
+  if (window.expandedChartInstance) {
+    window.expandedChartInstance.destroy();
+    window.expandedChartInstance = null;
+  }
+  window.activeExpandedSourceCanvasId = null;
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.style.display = 'none';
+  }
+  document.body.classList.remove('overflow-hidden');
 };
 
 window.openExpandedChartModal = function openExpandedChartModal(sourceCanvasId, titleText) {
-    const sourceCanvas = document.getElementById(sourceCanvasId);
-    const modal = document.getElementById('expandedChartModal');
-    const titleEl = document.getElementById('expandedChartTitle');
-    const targetCanvas = document.getElementById('expandedChartCanvas');
+  const sourceCanvas = document.getElementById(sourceCanvasId);
+  const modal = document.getElementById('expandedChartModal');
+  const titleEl = document.getElementById('expandedChartTitle');
+  const targetCanvas = document.getElementById('expandedChartCanvas');
 
-    if (!sourceCanvas || !modal || !targetCanvas || typeof Chart === 'undefined') return;
+  if (!sourceCanvas || !modal || !targetCanvas || typeof Chart === 'undefined') return;
 
-    const sourceChart = Chart.getChart ? Chart.getChart(sourceCanvas) : null;
-    if (!sourceChart) return;
+  const sourceChart = Chart.getChart ? Chart.getChart(sourceCanvas) : null;
+  if (!sourceChart) return;
 
-    if (titleEl) {
-        titleEl.textContent = titleText || 'عرض الشارت';
-    }
+  if (titleEl) {
+    titleEl.textContent = titleText || 'عرض الشارت';
+  }
 
-    window.activeExpandedSourceCanvasId = sourceCanvasId;
-    modal.classList.remove('hidden');
-    document.body.classList.add('overflow-hidden');
+  if (modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
+
+  window.activeExpandedSourceCanvasId = sourceCanvasId;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  modal.style.display = 'flex';
+  modal.style.zIndex = '99998';
+  document.body.classList.add('overflow-hidden');
 
     if (window.expandedChartInstance) {
         window.expandedChartInstance.destroy();
@@ -8843,9 +8904,21 @@ initApp();
 
         function toggleServicesModal() {
             const modal = document.getElementById('servicesModal');
-            if(modal) {
-                modal.classList.toggle('hidden');
-                if (modal.classList.contains('hidden')) {
+            if (!modal) return;
+            const willOpen = modal.classList.contains('hidden') || modal.style.display === 'none';
+            if (willOpen) {
+                if (modal.parentElement !== document.body) {
+                    document.body.appendChild(modal);
+                }
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                modal.style.display = 'flex';
+                modal.style.zIndex = '99998';
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                modal.style.display = 'none';
+                if (typeof stopAthanAudio === 'function') {
                     stopAthanAudio();
                 }
             }
@@ -8902,8 +8975,8 @@ function toggleQuranSubHeader() {
             if (toast) {
                 toast.style.cursor = 'pointer';
                 toast.addEventListener('click', () => {
-                    stopAthanAudio();
-                    hideAdhanToast();
+                    if (typeof stopAthanAudio === 'function') stopAthanAudio();
+                    if (typeof hideAdhanToast === 'function') hideAdhanToast();
                     if (adhanToastTimeout) {
                         clearTimeout(adhanToastTimeout);
                         adhanToastTimeout = null;
@@ -8918,12 +8991,16 @@ function toggleQuranSubHeader() {
             if (toggleCheckbox) {
                 toggleCheckbox.checked = isEnabled;
             }
-            syncAutoAthanToggleUI(isEnabled);
+            if (typeof syncAutoAthanToggleUI === 'function') {
+                syncAutoAthanToggleUI(isEnabled);
+            }
 
             if (isEnabled && toggleCheckbox) {
                 autoAthanEnabled = true;
-                fetchPrayerTimes();
-                prayerCheckInterval = setInterval(checkPrayerTimeAndPlay, 15000);
+                if (typeof fetchPrayerTimes === 'function') fetchPrayerTimes();
+                if (typeof checkPrayerTimeAndPlay === 'function') {
+                    prayerCheckInterval = setInterval(checkPrayerTimeAndPlay, 15000);
+                }
             }
         });
 
@@ -8933,9 +9010,9 @@ function toggleQuranSubHeader() {
     const audioType = selectElement ? selectElement.value : 'makkah';
 
     if (typeof isPlayingTest !== 'undefined' && isPlayingTest) {
-        stopAthanAudio();
+        if (typeof stopAthanAudio === 'function') stopAthanAudio();
     } else {
-        stopAthanAudio();
+        if (typeof stopAthanAudio === 'function') stopAthanAudio();
 
         let audioFileName = 'athanMAK.mp3';
         if (audioType === 'madinah') {
@@ -10143,9 +10220,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.shareLeaderboardAchievement = async function() {
+        const btn = document.getElementById('btnShareLeaderboard');
+        const origHtml = btn ? btn.innerHTML : '';
+        const tpl = document.getElementById('exportLeaderboardCardTemplate');
+        const htmlEl = document.documentElement;
+        const originalTheme = htmlEl.className;
+        const prevParent = tpl ? tpl.parentNode : null;
+        const prevNextSibling = tpl ? tpl.nextSibling : null;
+        const prevStyleAttr = tpl ? tpl.getAttribute('style') : null;
+
         try {
-            const btn = document.getElementById('btnShareLeaderboard');
-            const origHtml = btn ? btn.innerHTML : '';
             if (btn) btn.innerHTML = '<span>⏳</span><span>جاري تجهيز بطاقة الشرف...</span>';
 
             const state = window.latestLeaderboardState || { players: [], myId: myMutanafisId };
@@ -10240,23 +10324,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            const tpl = document.getElementById('exportLeaderboardCardTemplate');
             const shareText = `🏆 لوحة شرف المُتَنَافِسِينَ في القرآن الكريم!
 حقق (${myName}) ${getArabicRankText(myRank)} بمجموع ${fmt(myPoints)} نقطة ✨
 شاركنا التنافس في حفظ ومراجعة القرآن الكريم:
 ${window.location.href}`;
 
             if (typeof html2canvas !== 'undefined' && tpl) {
-                const htmlEl = document.documentElement;
-                const originalTheme = htmlEl.className;
                 htmlEl.classList.remove('theme-light', 'theme-sepia');
                 htmlEl.classList.add('theme-dark', 'dark');
+
+                document.body.appendChild(tpl);
+                tpl.style.setProperty('display', 'flex', 'important');
+                tpl.style.setProperty('flex-direction', 'column', 'important');
+                tpl.style.setProperty('justify-content', 'space-between', 'important');
+                tpl.style.setProperty('position', 'fixed', 'important');
+                tpl.style.setProperty('left', '-9999px', 'important');
+                tpl.style.setProperty('top', '0', 'important');
+                tpl.style.setProperty('width', '640px', 'important');
+                tpl.style.setProperty('height', 'auto', 'important');
+                tpl.style.setProperty('opacity', '1', 'important');
 
                 const canvas = await html2canvas(tpl, {
                     scale: 2,
                     backgroundColor: '#090d16',
                     useCORS: true,
+                    allowTaint: false,
                     onclone: (clonedDoc) => {
+                        const ct = clonedDoc.getElementById('exportLeaderboardCardTemplate');
+                        if (ct) {
+                            ct.style.position = 'static';
+                            ct.style.left = '0';
+                            ct.style.display = 'flex';
+                            ct.style.opacity = '1';
+                        }
                         const badges = clonedDoc.querySelectorAll('.badge-fix');
                         badges.forEach(el => {
                             el.style.paddingTop = '6px';
@@ -10269,6 +10369,7 @@ ${window.location.href}`;
                         });
                     }
                 });
+
                 htmlEl.className = originalTheme;
 
                 const dataUrl = canvas.toDataURL('image/png');
@@ -10276,41 +10377,50 @@ ${window.location.href}`;
                 const blob = await res.blob();
                 const file = new File([blob], 'Mutanafisun_Top10.png', { type: 'image/png' });
 
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({
-                        title: 'لوحة شرف المُتَنَافِسِينَ',
-                        text: shareText,
-                        files: [file]
-                    });
-                } else if (navigator.share) {
-                    await navigator.share({
-                        title: 'لوحة شرف المُتَنَافِسِينَ',
-                        text: shareText,
-                        url: window.location.href
-                    });
-                } else {
-                    const link = document.createElement('a');
-                    link.download = 'Mutanafisun_Top10.png';
-                    link.href = dataUrl;
-                    link.click();
-                    if (navigator.clipboard) {
-                        await navigator.clipboard.writeText(shareText);
+                if (!window.__mutanafisunSharingInProgress && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    window.__mutanafisunSharingInProgress = true;
+                    try {
+                        await navigator.share({
+                            title: 'لوحة شرف المُتَنَافِسِينَ',
+                            text: shareText,
+                            files: [file]
+                        });
+                        return;
+                    } catch (shareErr) {
+                        if (shareErr && shareErr.name === 'AbortError') return;
+                    } finally {
+                        window.__mutanafisunSharingInProgress = false;
                     }
-                    alert('📸 تم حفظ صورة لوحة الشرف ونسخ نص المشاركة بنجاح!');
                 }
-            } else if (navigator.share) {
-                await navigator.share({ title: 'لوحة شرف المُتَنَافِسِينَ', text: shareText, url: window.location.href });
-            }
 
-            if (btn) btn.innerHTML = origHtml;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    try {
+                        await navigator.clipboard.writeText(shareText);
+                    } catch (_) {}
+                }
+                window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank', 'noopener,noreferrer');
+            }
         } catch (err) {
             console.error('Error sharing leaderboard:', err);
-            const btn = document.getElementById('btnShareLeaderboard');
-            if (btn) btn.innerHTML = '<span>📲</span><span>مشاركة ترتيبي ولوحة الشرف</span>';
+        } finally {
+            htmlEl.className = originalTheme;
+            if (tpl) {
+                if (prevStyleAttr !== null) {
+                    tpl.setAttribute('style', prevStyleAttr);
+                } else {
+                    tpl.removeAttribute('style');
+                }
+                if (prevParent) {
+                    prevParent.insertBefore(tpl, prevNextSibling);
+                }
+            }
+            if (btn && origHtml) btn.innerHTML = origHtml;
         }
     };
 </script>
+
     <!-- 1. قالب بطاقة السور (المستقل) -->
+     
     <div id="exportCardTemplate" class="relative overflow-hidden text-white flex flex-col justify-between" style="position: fixed; left: -9999px; top: 0; width: 620px; background: radial-gradient(circle at center, #1e1b18 0%, #0d0f12 100%); border: 2px solid #f59e0b; border-radius: 24px; padding: 35px 30px; box-sizing: border-box; direction: rtl; font-family: 'Cairo', sans-serif; pointer-events: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 0 5px;">
             <div id="tplHeaderBadge" style="color: #f59e0b; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px;">👑 ختمة مباركة • السورة</div>
@@ -10721,7 +10831,20 @@ ${window.location.href}`;
     function toggleSmartAddonsModal() {
     const modal = document.getElementById('smartAddonsModal');
     if (!modal) return;
-    modal.classList.toggle('hidden');
+
+    // ضمان أن النافذة مرتبطة بـ body مباشرة حتى لا تختفي داخل حاوية مخفية أو مغلقة
+    if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+
+    const willOpen = modal.classList.contains('hidden');
+    if (willOpen) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+    } else {
+        modal.classList.add('hidden');
+        modal.style.display = '';
+    }
     const isOpen = !modal.classList.contains('hidden');
 
     // 1. إيقاف أنيميشن الإطارات الدوّارة والنبض في الخلفية لتوفير طاقة معالج الجوال بالكامل للنافذة
@@ -11403,13 +11526,23 @@ function renderVisualKhatmahMap() {
         if (!modal) return;
         const shouldOpen = typeof show === 'boolean' ? show : modal.classList.contains('hidden');
         if (shouldOpen) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
             modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.style.display = 'flex';
+            modal.style.zIndex = '99998';
             document.body.style.overflow = 'hidden';
             const bodyEl = document.getElementById('guidedTourScrollBody');
             if (bodyEl) bodyEl.scrollTop = 0;
-            updateTourScrollState();
+            if (typeof updateTourScrollState === 'function') {
+                updateTourScrollState();
+            }
         } else {
             modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.style.display = 'none';
             document.body.style.overflow = 'auto';
         }
     }
@@ -11841,19 +11974,25 @@ document.addEventListener('click', (e) => {
     }
 
     window.openReleaseModal = () => {
-        renderReleaseModal();
-        const modal = document.getElementById("releaseModal");
-        if (!modal) return;
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-    };
+  renderReleaseModal();
+  const modal = document.getElementById("releaseModal");
+  if (!modal) return;
+  if (modal.parentElement !== document.body) {
+    document.body.appendChild(modal);
+  }
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  modal.style.display = "flex";
+  modal.style.zIndex = "99998";
+};
 
-    window.closeReleaseModal = () => {
-        const modal = document.getElementById("releaseModal");
-        if (!modal) return;
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-    };
+window.closeReleaseModal = () => {
+  const modal = document.getElementById("releaseModal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  modal.style.display = "none";
+};
 
     window.dismissReleaseToast = () => {
         const toast = document.getElementById("releaseToast");
@@ -12002,6 +12141,7 @@ document.addEventListener('click', (e) => {
   }
 
   function setFeedback(text, isErr = true) {
+    if (!feedbackEl) return;
     feedbackEl.classList.remove("hidden", "bg-rose-500/15", "text-rose-300", "bg-emerald-500/15", "text-emerald-300");
     feedbackEl.classList.add(isErr ? "bg-rose-500/15" : "bg-emerald-500/15", isErr ? "text-rose-300" : "text-emerald-300");
     feedbackEl.textContent = text;
@@ -12023,7 +12163,42 @@ document.addEventListener('click', (e) => {
     return null;
   }
 
+  async function dispatchReportNotification(item) {
+    const cfg = window.AYMAN_REPORT_CONFIG || {};
+    const msgText = "🚨 بلاغ جديد في آراء المتنافسين\n👤 الكاتب: " + (item.author_name || "مشارك") + "\n💬 النص: " + (item.message || "");
+    const tasks = [];
+
+    if (cfg.token && cfg.chatId) {
+      tasks.push(
+        fetch("https://api.telegram.org/bot" + cfg.token + "/sendMessage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: cfg.chatId, text: msgText })
+        })
+      );
+    }
+
+    const endpoint = cfg.endpoint || cfg.webhookUrl || "/api/report-opinion";
+    tasks.push(
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: item.id,
+          author_name: item.author_name || "مشارك",
+          message: item.message || "",
+          text: msgText,
+          project_slug: "mutanafisoon"
+        })
+      })
+    );
+
+    const results = await Promise.allSettled(tasks);
+    return results.some(r => r.status === "fulfilled" && r.value && r.value.ok);
+  }
+
   async function renderList() {
+    if (!listEl) return;
     if (!sb) {
       listEl.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-400">تعذر تهيئة الاتصال بقاعدة البيانات.</div>';
       return;
@@ -12035,7 +12210,7 @@ document.addEventListener('click', (e) => {
       return;
     }
     const rows = (Array.isArray(data) ? data : []).filter(x => x.is_hidden !== true);
-    countEl.textContent = `${rows.length} مشاركة`;
+    if (countEl) countEl.textContent = `${rows.length} مشاركة`;
     if (!rows.length) {
       listEl.innerHTML = '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-5 text-center text-xs text-slate-400">لا توجد مشاركات بعد.</div>';
       return;
@@ -12043,7 +12218,9 @@ document.addEventListener('click', (e) => {
     listEl.innerHTML = "";
     rows.forEach(item => {
       const card = document.createElement("div");
-      card.className = "rounded-2xl border border-slate-700/80 p-4 space-y-2.5 shadow-sm transition"; card.style.background = "linear-gradient(135deg, rgba(30,41,59,0.88), rgba(15,23,42,0.95), rgba(16,185,129,0.08))"; const head = document.createElement("div");
+      card.className = "rounded-2xl border border-slate-700/80 p-4 space-y-2.5 shadow-sm transition";
+      card.style.background = "linear-gradient(135deg, rgba(30,41,59,0.88), rgba(15,23,42,0.95), rgba(16,185,129,0.08))";
+      const head = document.createElement("div");
       head.className = "flex items-center justify-between text-xs";
       const who = document.createElement("span");
       who.className = "font-bold text-emerald-300";
@@ -12051,52 +12228,105 @@ document.addEventListener('click', (e) => {
       const body = document.createElement("p");
       body.className = "text-xs sm:text-sm text-slate-100 whitespace-pre-line leading-relaxed";
       body.textContent = item.message;
-      const rep = document.createElement("button"); rep.type = "button"; rep.className = "text-[11px] text-slate-400 hover:text-amber-300 cursor-pointer"; rep.textContent = "إبلاغ"; rep.onclick = async () => { rep.disabled = true; rep.textContent = "تم التنبيه"; await sb.rpc("report_opinion", { row_id: item.id }); const msgText = "🚨 بلاغ جديد في آراء المتنافسين\n👤 الكاتب: " + (item.author_name || "مشارك") + "\n💬 النص: " + (item.message || ""); fetch("https://api.telegram.org/bot" + ((window.AYMAN_REPORT_CONFIG && window.AYMAN_REPORT_CONFIG.token) || "") + "/sendMessage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: ((window.AYMAN_REPORT_CONFIG && window.AYMAN_REPORT_CONFIG.chatId) || ""), text: msgText }) }).catch(() => {}); }; head.append(who, rep);
+      const rep = document.createElement("button");
+      rep.type = "button";
+      rep.className = "text-[11px] text-slate-400 hover:text-amber-300 cursor-pointer";
+      rep.textContent = "إبلاغ";
+      rep.onclick = async () => {
+        rep.disabled = true;
+        rep.textContent = "جاري الإرسال...";
+        try {
+          await sb.rpc("report_opinion", { row_id: item.id });
+          const sent = await dispatchReportNotification(item);
+          rep.textContent = sent ? "تم التنبيه" : "سُجل البلاغ";
+        } catch (err) {
+          console.error("Report error:", err);
+          rep.disabled = false;
+          rep.textContent = "إبلاغ";
+        }
+      };
+      head.append(who, rep);
       card.append(head, body);
       listEl.appendChild(card);
     });
   }
 
-  window.openOpinionsModal = function() {
+  window.openOpinionsModal = function(e) {
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    if (!overlay) return;
+    if (overlay.parentElement !== document.body) {
+      document.body.appendChild(overlay);
+    }
     overlay.classList.remove("hidden");
     overlay.classList.add("flex");
+    overlay.style.setProperty("display", "flex", "important");
+    overlay.style.setProperty("opacity", "1", "important");
+    overlay.style.setProperty("visibility", "visible", "important");
+    overlay.style.setProperty("pointer-events", "auto", "important");
+    overlay.style.setProperty("z-index", "99999", "important");
     renderList();
   };
 
   function closeModal() {
+    if (!overlay) return;
     overlay.classList.add("hidden");
     overlay.classList.remove("flex");
+    overlay.style.setProperty("display", "none", "important");
+    overlay.style.setProperty("opacity", "0", "important");
+    overlay.style.setProperty("pointer-events", "none", "important");
   }
 
-  closeBtn.addEventListener("click", closeModal);
-  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
-
-  form.addEventListener("submit", async (e) => {
-    if (!sb) return;
-    let resolvedName = getPageName();
-    if (!resolvedName) {
-      const entered = window.prompt("اكتب اسمك للمشاركة:");
-      if (entered === null) {
-        setFeedback("تم إلغاء النشر لأن الاسم مطلوب.", true);
-        return;
+  function bindOpinionButtons() {
+    const btns = Array.from(document.querySelectorAll("button, a, [role='button'], [onclick]"));
+    for (const btn of btns) {
+      if (!btn || (overlay && overlay.contains(btn))) continue;
+      if (btn.dataset.opinionsBound === "1") continue;
+      const txt = (btn.textContent || "").trim();
+      const meta = `${btn.id || ""} ${btn.className || ""} ${btn.getAttribute("data-action") || ""}`;
+      if (/آراء\s*المتنافسين|آراء\s*القراء|opinions/i.test(txt) || /opinion/i.test(meta)) {
+        btn.dataset.opinionsBound = "1";
+        btn.addEventListener("click", window.openOpinionsModal);
       }
-      resolvedName = entered.trim();
     }
-    const err = checkText(resolvedName, msgEl.value);
-    if (err) { setFeedback(err, true); return; }
-    submitEl.disabled = true;
-    const { error } = await sb.from("opinions").insert([{
-      author_name: resolvedName,
-      category: "dua",
-      message: msgEl.value.trim(),
-      project_slug: "mutanafisoon"
-    }]);
-    submitEl.disabled = false;
-    if (error) { setFeedback(error.message || "تعذر النشر", true); return; }
-    msgEl.value = "";
-    setFeedback("تم نشر مشاركتك بنجاح.", false);
-    renderList();
-  });
+  }
+
+  if (closeBtn) closeBtn.addEventListener("click", closeModal);
+  if (overlay) overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+  bindOpinionButtons();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindOpinionButtons, { once: true });
+  }
+  window.addEventListener("load", bindOpinionButtons, { once: true });
+
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sb) return;
+      let resolvedName = getPageName();
+      if (!resolvedName) {
+        const entered = window.prompt("اكتب اسمك للمشاركة:");
+        if (entered === null) {
+          setFeedback("تم إلغاء النشر لأن الاسم مطلوب.", true);
+          return;
+        }
+        resolvedName = entered.trim();
+      }
+      const err = checkText(resolvedName, msgEl.value);
+      if (err) { setFeedback(err, true); return; }
+      submitEl.disabled = true;
+      const { error } = await sb.from("opinions").insert([{
+        author_name: resolvedName,
+        category: "dua",
+        message: msgEl.value.trim(),
+        project_slug: "mutanafisoon"
+      }]);
+      submitEl.disabled = false;
+      if (error) { setFeedback(error.message || "تعذر النشر", true); return; }
+      msgEl.value = "";
+      setFeedback("تم نشر مشاركتك بنجاح.", false);
+      renderList();
+    });
+  }
 })();
 </script>
 <!-- OPINIONS_MODAL_SYSTEM_END -->
@@ -13553,19 +13783,28 @@ document.addEventListener('click', (e) => {
   window.openHisnModal = function () {
     const modal = document.getElementById("hisnQah-batch-modal");
     if (!modal) return;
-    renderHisnQah(false);
+    if (modal.parentElement !== document.body) {
+      document.body.appendChild(modal);
+    }
+    if (typeof renderHisnQah === "function") {
+      renderHisnQah(false);
+    }
     modal.classList.remove("hidden");
     modal.classList.add("flex");
+    modal.style.display = "flex";
+    modal.style.zIndex = "99998";
   };
 
   window.toggleHisnModal = function () {
     const modal = document.getElementById("hisnQah-batch-modal");
     if (!modal) return;
-    if (modal.classList.contains("hidden")) {
+    const isClosed = modal.classList.contains("hidden") || modal.style.display === "none";
+    if (isClosed) {
       window.openHisnModal();
     } else {
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+      modal.style.display = "none";
     }
   };
 
@@ -13577,6 +13816,7 @@ document.addEventListener('click', (e) => {
       closeBtn.addEventListener("click", function () {
         modal.classList.add("hidden");
         modal.classList.remove("flex");
+        modal.style.display = "none";
       });
     }
     if (modal && !modal.dataset.hisnQahBackdropBound) {
@@ -13585,6 +13825,7 @@ document.addEventListener('click', (e) => {
         if (e.target === modal) {
           modal.classList.add("hidden");
           modal.classList.remove("flex");
+          modal.style.display = "none";
         }
       });
     }
