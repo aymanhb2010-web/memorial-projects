@@ -4550,6 +4550,21 @@ ayahs.forEach((ayah, index) => {
             .trimStart();
     }
 
+    // فاصل بداية صفحة جديدة داخل السورة مع رقم الصفحة ومطلعها
+    const prevPage = index > 0 ? ayahs[index - 1].page : ayah.page;
+    if (index > 0 && ayah.page && ayah.page !== prevPage) {
+        const firstWords = text.trim().split(/\s+/).slice(0, 3).join(' ');
+        html += `
+            <div class="mushaf-page-divider my-6 flex items-center gap-3 select-none" data-page="${ayah.page}">
+                <div class="h-px flex-grow bg-gradient-to-l from-amber-500/50 to-transparent"></div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold font-['Cairo'] bg-slate-800/95 text-amber-300 border border-amber-500/40 shadow-sm">
+                    📄 صفحة ${ayah.page} • مطلعها: ${firstWords}...
+                </span>
+                <div class="h-px flex-grow bg-gradient-to-r from-amber-500/50 to-transparent"></div>
+            </div>
+        `;
+    }
+
     const isBookmarked = (savedBookmarkSurah == surahNumber && savedBookmarkAyah == ayah.numberInSurah);
     const markerColor = isBookmarked ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-800 border-emerald-500/30 text-emerald-400';
 
