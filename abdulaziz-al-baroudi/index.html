@@ -76,6 +76,18 @@
     line-height: 1.4 !important;
   }
 </style>
+
+<script>
+  window.__pwaInstallPrompt = null;
+  window.__pwaPromptReadyEvent = 'mutanafisoon:pwa-prompt-ready';
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.__pwaInstallPrompt = e;
+    window.dispatchEvent(new Event(window.__pwaPromptReadyEvent));
+  });
+</script>
+
 <style>@keyframes opinionDiagonalSheen{0%{transform:translateX(-160%) skewX(-24deg)}55%,100%{transform:translateX(260%) skewX(-24deg)}}.opinion-gold-sheen::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(252,211,77,.36),transparent);animation:opinionDiagonalSheen 2.8s ease-in-out infinite;pointer-events:none}
 
 @keyframes arrowUpFloatOnly {
@@ -100,6 +112,7 @@ body.perf-lite #backToTopBtn svg {
 }
 
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+
 </head>
 
 <body class="min-h-screen p-4 md:p-8 bg-slate-950 text-slate-100 overflow-x-hidden w-full max-w-[100vw]">
@@ -531,11 +544,6 @@ mask-composite: exclude;
   z-index: 1;
 }
 
-.reminder-shine-inner {
-  position: relative;
-  z-index: 1;
-}
-
 .smart-addons-pill-btn {
     position: relative;
     display: inline-flex;
@@ -640,7 +648,6 @@ mask-composite: exclude;
     transform: translateY(-1px);
     box-shadow: 0 0 24px rgba(16, 185, 129, 0.68) !important;
 }
-
 
 .reminder-days-box {
     border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
@@ -796,7 +803,6 @@ mask-composite: exclude;
     box-shadow: 0 0 22px rgba(16, 185, 129, 0.35), 0 0 28px rgba(168, 85, 247, 0.25);
 }
 
-
 .spectrum-card-inner {
     position: relative;
     z-index: 1;
@@ -804,7 +810,6 @@ mask-composite: exclude;
     height: 100%;
     width: 100%;
 }
-
 
 /* ==================================================================== */
 /* 🎨 التصحيح الشامل والنهائي لألوان النصوص، الخلفيات، والشارات في الثيمات */
@@ -846,7 +851,6 @@ mask-composite: exclude;
     opacity: 0.75 !important;
     font-weight: 900 !important;
 }
-
 
 /* ------------------ 2. الثيم الفاتح (Light) ------------------ */
 .theme-light body { background-color: #f8fafc !important; color: #0f172a !important; }
@@ -1172,7 +1176,6 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
         /* Interactive Ayah Hover */
         .ayah-text:hover { color: #10b981; transition: color 0.3s; }
         .ayah-playing { color: #10b981; font-weight: bold; background: rgba(16, 185, 129, 0.1); border-radius: 8px; padding: 0 4px; }
-        
 
         /* تحدي الحفظ المتقن */
         .hifz-challenge-active .ayah-hidden-part[data-revealed="false"] {
@@ -1370,7 +1373,6 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
 .smart-title-glow-inner {
     border-radius: calc(0.85rem - 1.5px);
 }
-
 
 /* === إطارات خارجية متحركة ناعمة دون أن ينعكس تأثيرها لداخل الإطار === */
 .ext-flow-wrap {
@@ -1635,15 +1637,15 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
 /* توحيد خلفية البطاقات داخل لوحة الشرف بلون داكن هادئ */
 [id*="leaderboard"] [class*="rounded-2xl"],
 [id*="leaderboard"] [class*="rounded-xl"],
-[class*="leaderboard"] [class*="rounded-2xl"],
-[class*="leaderboard"] [class*="rounded-xl"] {
+[id*="leaderboard"] [class*="rounded-2xl"],
+[id*="leaderboard"] [class*="rounded-xl"] {
     background-color: #0f172a !important;
     background-image: none !important;
 }
 
 /* تهدئة شارات النقاط والمراكز داخل لوحة الشرف */
 [id*="leaderboard"] [class*="rounded-full"],
-[class*="leaderboard"] [class*="rounded-full"] {
+[id*="leaderboard"] [class*="rounded-full"] {
     background-image: none !important;
 }
 
@@ -1888,8 +1890,7 @@ html.perf-lite *::after {
 /* ===== ضبط هيدر بطاقات الشارتات في الجوال لمنع خروج الأزرار ===== */
 @media (max-width: 640px) {
     .spectrum-card-wrap,
-    
-.spectrum-card-inner {
+    .spectrum-card-inner {
         max-width: 100% !important;
         overflow: hidden !important;
     }
@@ -1923,7 +1924,6 @@ html.perf-lite *::after {
 }
 
 /* ===== إضاءة ولمعة متحركة سلسة على إطار "القرآن الكريم" (#appBadge) ===== */
-/* حركة انسيابية ناعمة على حدود الإطار لإبرازه بوضوح بدون توهج خارجي */
 @keyframes quranBorderFlow {
     0%, 100% {
         border-color: rgba(16, 185, 129, 0.55);
@@ -1935,15 +1935,6 @@ html.perf-lite *::after {
         outline: 1px solid rgba(110, 231, 183, 0.32);
         outline-offset: 1px;
     }
-}
-
-#appBadge {
-    position: relative;
-    overflow: hidden;
-    box-shadow: none !important;
-    border-radius: 0.75rem;
-    animation: quranBorderFlow 3.4s ease-in-out infinite;
-    will-change: border-color, outline-offset;
 }
 
 /* وضوح أنسب للحدود في الثيم الفاتح والورقي */
@@ -1972,8 +1963,10 @@ html.perf-lite *::after {
 #appBadge {
     position: relative;
     overflow: hidden;
-    animation: quranBadgeGlow 3s ease-in-out infinite;
-    will-change: box-shadow, border-color;
+    box-shadow: none !important;
+    border-radius: 0.75rem;
+    animation: quranBorderFlow 3.4s ease-in-out infinite;
+    will-change: border-color, outline-offset;
 }
 
 #appBadge::after {
@@ -2000,34 +1993,6 @@ html.perf-lite *::after {
     opacity: 0.4;
 }
 
-/* حركة إطار ناعمة بدون توهج خارجي لشارة الختمة */
-@keyframes khatmahBadgeFlow {
-    0%, 100% {
-        border-color: rgba(251, 191, 36, 0.55);
-        outline: 1px solid rgba(253, 230, 138, 0.14);
-        outline-offset: 0px;
-    }
-    50% {
-        border-color: rgba(253, 230, 138, 0.92);
-        outline: 1px solid rgba(253, 230, 138, 0.34);
-        outline-offset: 1px;
-    }
-}
-
-/* حركة إطار ناعمة بدون توهج خارجي لشارة ختمة الحفظ */
-@keyframes hifzBadgeFlow {
-    0%, 100% {
-        border-color: rgba(129, 140, 248, 0.55);
-        outline: 1px solid rgba(165, 180, 252, 0.14);
-        outline-offset: 0px;
-    }
-    50% {
-        border-color: rgba(165, 180, 252, 0.92);
-        outline: 1px solid rgba(165, 180, 252, 0.34);
-        outline-offset: 1px;
-    }
-}
-
 /* ===== حركات الإطارات الانسيابية واللمعة الداخلية للشارات ===== */
 @keyframes khatmahReviewFlow {
     0%, 100% {
@@ -2051,19 +2016,6 @@ html.perf-lite *::after {
     50% {
         border-color: rgba(165, 180, 252, 0.92);
         outline: 1px solid rgba(165, 180, 252, 0.34);
-        outline-offset: 1px;
-    }
-}
-
-@keyframes khatmahTotalFlow {
-    0%, 100% {
-        border-color: rgba(52, 211, 153, 0.55);
-        outline: 1px solid rgba(110, 231, 183, 0.14);
-        outline-offset: 0px;
-    }
-    50% {
-        border-color: rgba(110, 231, 183, 0.92);
-        outline: 1px solid rgba(110, 231, 183, 0.34);
         outline-offset: 1px;
     }
 }
@@ -2327,18 +2279,14 @@ html.perf-lite #totalKhatmatBadge::after {
     opacity: 0.4 !important;
 }
 
-/* ===== راحة التمرير في الجوال: إيقاف اللمعات المتحركة الكثيرة أثناء التمرير ===== */
-/* ===== تنظيف وتخفيف الجوال: إبقاء اللمعة على العناصر الأساسية فقط ===== */
 /* ===== تنظيف وتخفيف الجوال: إبقاء اللمعة على العناصر الأساسية فقط وتخفيف blur ===== */
 @media (max-width: 768px) {
-    /* 1. إلغاء اللمعة المتحركة على الشارات الصغيرة الكثيرة لتخفيف الضغط عن الجوال */
     .achievement-pill-shine::after {
         display: none !important;
         animation: none !important;
         will-change: auto !important;
     }
 
-    /* 2. لمعة خفيفة وهادئة على الشارات والأزرار الأساسية فقط */
     #murWerdKhatmatBadge,
     #hifzKhatmatBadge,
     #totalKhatmatBadge,
@@ -2368,7 +2316,6 @@ html.perf-lite #totalKhatmatBadge::after {
         will-change: auto !important;
     }
 
-    /* 3. إخفاء الطبقات الضبابية الخلفية الكبيرة لتقليل ضغط GPU أثناء التمرير */
     html.perf-lite .spectrum-glow-box::before,
     html.perf-lite .ext-flow-wrap::before,
     html.perf-lite .surah-ext-box::before {
@@ -2384,7 +2331,6 @@ html.perf-lite #totalKhatmatBadge::after {
         animation: app-icon-blur-anim 3s ease-in-out alternate infinite !important;
     }
 
-    /* 4. تهدئة سرعة دوران الإطارات الزخرفية الكبيرة وإزالة الظلال الثقيلة على الجوال */
     html.perf-lite .spectrum-glow-box,
     html.perf-lite .spectrum-card-wrap,
     html.perf-lite .surah-rainbow-wrap,
@@ -2403,7 +2349,6 @@ html.perf-lite #totalKhatmatBadge::after {
         box-shadow: none !important;
     }
 
-    /* 5. تخفيف حجز الذاكرة ونبض الأزرار الصغيرة */
     html.perf-lite .surah-ext-box,
     html.perf-lite .surah-ext-plain,
     html.perf-lite .surah-rainbow-wrap,
@@ -2418,7 +2363,6 @@ html.perf-lite #totalKhatmatBadge::after {
         animation-duration: 4s !important;
     }
 
-    /* 6. إزالة backdrop-blur الثقيل عن زر العودة للأعلى في الجوال */
     html.perf-lite #backToTopBtn {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -2431,7 +2375,6 @@ html.perf-lite #totalKhatmatBadge::after {
   opacity: 0.92;
 }
 
-    
 @keyframes arrowUpFloatOnly {
     0%, 100% {
         transform: translateY(1.5px);
@@ -2471,6 +2414,7 @@ body.theme-sepia #entriesTableBody .bg-blue-900,
   background-color: #fef3c7 !important;
   color: #b45309 !important;
 }
+
 .ayah-mutashabih-badge {
   display: inline-flex;
   align-items: center;
@@ -2519,6 +2463,208 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
 .quran-ayah-active [data-ayah-num] {
     color: #34d399 !important;
     font-weight: 800;
+}
+
+/* مؤثرات النبض واللمعة لأيقونة التثبيت وزر التثبيت السفلي */
+@keyframes pwaIconNudgeGlow {
+  0%, 68%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    box-shadow:
+      0 0 0 0 rgba(251, 191, 36, 0.35),
+      0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+  74% {
+    transform: translateY(-2px) rotate(-6deg) scale(1.07);
+    box-shadow:
+      0 0 0 6px rgba(251, 191, 36, 0.14),
+      0 0 18px rgba(251, 191, 36, 0.45);
+  }
+  79% {
+    transform: translateY(-2px) rotate(6deg) scale(1.07);
+    box-shadow:
+      0 0 0 9px rgba(251, 191, 36, 0.05),
+      0 0 22px rgba(251, 191, 36, 0.5);
+  }
+  84% {
+    transform: translateY(-1px) rotate(-4deg) scale(1.04);
+  }
+  89% {
+    transform: translateY(-1px) rotate(4deg) scale(1.02);
+  }
+}
+
+@keyframes pwaIconSheen {
+  0%, 62% {
+    transform: translateX(-160%) skewX(-25deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.85;
+  }
+  92%, 100% {
+    transform: translateX(220%) skewX(-25deg);
+    opacity: 0;
+  }
+}
+
+/* الوضع العائم فوق مُتَنَافِسُونَ */
+#pwa-install-wrap:not(.pwa-docked):not(.pwa-installed-hide) {
+  position: fixed !important;
+  top: 158px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 60 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#pwa-install-wrap:not(.pwa-docked) #pwa-install-btn:not(.hidden) {
+  position: relative !important;
+  overflow: hidden !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 46px !important;
+  height: 46px !important;
+  transform-origin: center center !important;
+  border-color: rgba(251, 191, 36, 0.5) !important;
+  animation: pwaIconNudgeGlow 3.6s ease-in-out infinite !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+#pwa-install-wrap:not(.pwa-docked) #pwa-install-btn:not(.hidden) svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+#pwa-install-wrap:not(.pwa-docked) #pwa-install-btn:not(.hidden)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 55% !important;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(253, 224, 71, 0.45),
+    transparent
+  ) !important;
+  animation: pwaIconSheen 3.6s ease-in-out infinite !important;
+  pointer-events: none !important;
+}
+
+#pwa-install-wrap:not(.pwa-docked) .pwa-docked-label {
+  display: none !important;
+}
+
+/* الوضع الثابت في منتصف الأسفل بعد الضغط على × (زر واحد فقط) */
+#pwa-install-wrap.pwa-docked:not(.pwa-installed-hide) {
+  position: relative !important;
+  inset: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  transform: none !important;
+  float: none !important;
+  align-self: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 14px auto 18px !important;
+  padding: 0 16px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+
+#pwa-install-wrap.pwa-docked #pwa-install-btn:not(.hidden) {
+  position: relative !important;
+  width: auto !important;
+  height: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 8px 16px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(251, 191, 36, 0.45) !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #fcd34d !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  animation: pwaIconNudgeGlow 3.6s ease-in-out infinite !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#pwa-install-wrap.pwa-docked #pwa-install-btn:not(.hidden)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 55% !important;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(253, 224, 71, 0.45),
+    transparent
+  ) !important;
+  animation: pwaIconSheen 3.6s ease-in-out infinite !important;
+  pointer-events: none !important;
+}
+
+#pwa-install-wrap.pwa-docked .pwa-docked-label {
+  display: inline !important;
+}
+
+#pwa-install-wrap.pwa-docked #pwa-install-close {
+  display: none !important;
+}
+
+/* زر الإغلاق × بحجم أصغر ومتناسق مع أيقونة التثبيت */
+#pwa-install-close {
+  position: absolute !important;
+  top: -5px !important;
+  right: -5px !important;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 9999px !important;
+  background: rgba(15, 23, 42, 0.95) !important;
+  border: 1px solid rgba(148, 163, 184, 0.5) !important;
+  color: #e2e8f0 !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 65 !important;
+  pointer-events: auto !important;
+}
+
+#pwa-install-close:hover {
+  background: rgba(239, 68, 68, 0.9) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+
+/* إخفاء نهائي عند التثبيت أو في وضع التطبيق المثبت */
+.pwa-installed-hide,
+#pwa-install-wrap.pwa-installed-hide,
+#pwa-install-wrap:has(#pwa-install-btn.hidden),
+#pwa-install-wrap.pwa-installed-hide #pwa-install-close,
+#pwa-install-wrap:has(#pwa-install-btn.hidden) #pwa-install-close,
+#pwa-bottom-install-box {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  #pwa-install-wrap,
+  #pwa-install-btn,
+  #pwa-install-close,
+  #pwa-bottom-install-box {
+    display: none !important;
+    visibility: hidden !important;
+  }
 }
 
 </style>
@@ -2857,7 +3003,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
                         <div class="space-y-1">
                             <div class="flex justify-between text-[11px] font-bold">
                                 <span id="hifzPercentText">0.0%</span>
-                                <span class="text-slate-400" id="hifzCountText">0 / 6,236 آية</span>
+                                <span class="text-slate-400" id="hifzCountText" dir="ltr">0 / 6,236 آية</span>
                             </div>
                             <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden p-0.5 border border-indigo-500/30 shadow-inner">
                                 <div id="hifzBarFill" class="bg-gradient-to-r from-indigo-600 via-indigo-400 to-cyan-400 shadow-[0_0_12px_rgba(99,102,241,0.75)] h-full transition-all duration-700 ease-out rounded-full relative overflow-hidden" style="width: 0%">
@@ -2878,7 +3024,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
                         <div class="space-y-1">
                             <div class="flex justify-between text-[11px] font-bold">
                                 <span id="murWerdPercentText">0.0%</span>
-                                <span class="text-slate-400" id="murWerdCountText">0 / 6,236 آية</span>
+                                <span class="text-slate-400" id="murWerdCountText" dir="ltr">0 / 6,236 آية</span>
                             </div>
                             <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden p-0.5 border border-amber-500/30 shadow-inner">
                                 <div id="murWerdBarFill" class="bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300 shadow-[0_0_12px_rgba(245,158,11,0.75)] h-full transition-all duration-700 ease-out rounded-full relative overflow-hidden" style="width: 0%">
@@ -2899,7 +3045,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
                         <div class="space-y-1">
                             <div class="flex justify-between text-[11px] font-bold">
                                 <span id="totalPercentText">0.0%</span>
-                                <span class="text-slate-400" id="totalCountText">0 / 6,236 آية</span>
+                                <span class="text-slate-400" id="totalCountText" dir="ltr">0 / 6,236 آية</span>
                             </div>
                             <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden p-0.5 border border-emerald-500/30 shadow-inner">
                                 <div id="totalBarFill" class="bg-gradient-to-r from-teal-500 via-emerald-400 to-green-300 shadow-[0_0_12px_rgba(16,185,129,0.8)] h-full transition-all duration-700 ease-out rounded-full relative overflow-hidden" style="width: 0%">
@@ -5544,6 +5690,21 @@ window.dedupeLeaderboardPlayers = function(list) {
         if (el) el.textContent = val;
     };
 
+    const safeSetHtml = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+    };
+
+    const formatCountHtml = (remVal, gradientClass) =>
+    `<span class="inline-block bg-gradient-to-r ${gradientClass} bg-clip-text text-transparent font-extrabold text-xs">${formatLargeNumber(remVal)}</span> / <span class="text-slate-300 font-semibold">6,236</span> ${t.ayahSuffix}`;
+
+const formatPctHtml = (pct, gradientClass) =>
+    `<span class="inline-block bg-gradient-to-r ${gradientClass} bg-clip-text text-transparent font-extrabold text-xs">${pct.toFixed(1)}%</span>`;
+
+    const hifzGrad = 'from-indigo-600 via-indigo-400 to-cyan-400';
+    const murGrad = 'from-amber-600 via-amber-400 to-yellow-300';
+    const totalGrad = 'from-teal-500 via-emerald-400 to-green-300';
+
     // استخدام دالة الاختصار لجميع الإحصائيات لتبدأ من فوق الألف (1k)
     safeSetText('statHifzVerses', formatLargeNumber(hifzVerses));
     safeSetText('statMurajaahVerses', formatLargeNumber(murajaahVerses));
@@ -5563,8 +5724,8 @@ window.dedupeLeaderboardPlayers = function(list) {
     const hifzRem = hifzVerses % totalQuran;
     const hifzPct = (hifzRem / totalQuran) * 100;
     safeSetText('hifzKhatmatBadge', `${formatLargeNumber(hifzKhatmat)} ${t.badgeKhatmatSuffix}`);
-    safeSetText('hifzPercentText', hifzPct.toFixed(1) + '%');
-    safeSetText('hifzCountText', `${formatLargeNumber(hifzRem)} / 6,236 ${t.ayahSuffix}`);
+    safeSetHtml('hifzPercentText', formatPctHtml(hifzPct, hifzGrad));
+    safeSetHtml('hifzCountText', formatCountHtml(hifzRem, hifzGrad));
     const hb = document.getElementById('hifzBarFill');
     if(hb) hb.style.width = hifzPct.toFixed(1) + '%';
 
@@ -5572,8 +5733,8 @@ window.dedupeLeaderboardPlayers = function(list) {
     const murWerdRem = murajaahVerses % totalQuran;
     const murWerdPct = (murWerdRem / totalQuran) * 100;
     safeSetText('murWerdKhatmatBadge', `${formatLargeNumber(murWerdKhatmat)} ${t.badgeKhatmatSuffix}`);
-    safeSetText('murWerdPercentText', murWerdPct.toFixed(1) + '%');
-    safeSetText('murWerdCountText', `${formatLargeNumber(murWerdRem)} / 6,236 ${t.ayahSuffix}`);
+    safeSetHtml('murWerdPercentText', formatPctHtml(murWerdPct, murGrad));
+    safeSetHtml('murWerdCountText', formatCountHtml(murWerdRem, murGrad));
     const mb = document.getElementById('murWerdBarFill');
     if(mb) mb.style.width = murWerdPct.toFixed(1) + '%';
 
@@ -5582,11 +5743,12 @@ window.dedupeLeaderboardPlayers = function(list) {
     const totalRem = totalVersesRead % totalQuran;
     const totalPct = (totalRem / totalQuran) * 100;
     safeSetText('totalKhatmatBadge', `${formatLargeNumber(totalKhatmat)} ${t.badgeKhatmatSuffix}`);
-    safeSetText('totalPercentText', totalPct.toFixed(1) + '%');
-    safeSetText('totalCountText', `${formatLargeNumber(totalRem)} / 6,236 ${t.ayahSuffix}`);
+    safeSetHtml('totalPercentText', formatPctHtml(totalPct, totalGrad));
+    safeSetHtml('totalCountText', formatCountHtml(totalRem, totalGrad));
     const tb = document.getElementById('totalBarFill');
     if(tb) tb.style.width = totalPct.toFixed(1) + '%';
 }
+
 
         function renderBadges() {
             const container = document.getElementById('badgesContainer');
@@ -6810,8 +6972,8 @@ window.dedupeLeaderboardPlayers = function(list) {
                                         <div class="flex justify-between items-center text-[11px] font-bold px-1">
                                             <span class="${barConfig.textColor}">${formattedPrayerPct}%</span>
                                         </div>
-                                        <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden p-0.5 border ${isPrayerGoalAchieved ? 'border-amber-500/40' : 'border-emerald-500/30'} shadow-inner flex justify-end">
-                                            <div class="bg-gradient-to-l ${barConfig.gradient} ${barConfig.glowEffect} h-full rounded-full transition-all duration-700 ease-out relative overflow-hidden" style="width: ${Math.min(100, prayerPercentage)}%">
+                                        <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden p-0.5 border ${isPrayerGoalAchieved ? 'border-amber-500/40' : 'border-emerald-500/30'} shadow-inner flex">
+                                            <div class="ml-auto bg-gradient-to-l ${barConfig.gradient} ${barConfig.glowEffect} h-full rounded-full transition-all duration-700 ease-out relative overflow-hidden" style="width: ${prayerPercentage % 100}%">
                                                 <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_2s_infinite]"></div>
                                             </div>
                                         </div>
@@ -6933,8 +7095,8 @@ window.dedupeLeaderboardPlayers = function(list) {
                                         <div class="flex justify-between items-center text-[11px] font-bold px-1">
                                             <span class="${barConfig.textColor}">${formattedSurahPct}%</span>
                                         </div>
-                                        <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden p-0.5 border ${isKhatmExceeded ? 'border-amber-500/40' : 'border-slate-800'} shadow-inner flex justify-end">
-                                            <div class="bg-gradient-to-l ${barConfig.gradient} ${barConfig.glowEffect} h-full rounded-full transition-all duration-700 ease-out relative overflow-hidden" style="width: ${Math.min(100, percentageVal)}%">
+                                        <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden p-0.5 border ${isKhatmExceeded ? 'border-amber-500/40' : 'border-slate-800'} shadow-inner flex">
+                                            <div class="ml-auto bg-gradient-to-l ${barConfig.gradient} ${barConfig.glowEffect} h-full rounded-full transition-all duration-700 ease-out relative overflow-hidden" style="width: ${percentageVal % 100}%">
                                                 <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full animate-[shimmer_2s_infinite]"></div>
                                             </div>
                                         </div>
@@ -8860,358 +9022,346 @@ initApp();
     
 
     <!-- Services & Athan Script -->
-    <script>
-        function syncAutoAthanToggleUI(enabled) {
-            const toggleBg = document.getElementById('toggleBg');
-            if (!toggleBg) return;
-            if (enabled) {
-                toggleBg.classList.remove('bg-slate-400', 'bg-slate-700');
-                toggleBg.classList.add('!bg-emerald-600');
-            } else {
-                toggleBg.classList.remove('!bg-emerald-600');
-                toggleBg.classList.add('bg-slate-400');
+<script>
+    function syncAutoAthanToggleUI(enabled) {
+        const toggleBg = document.getElementById('toggleBg');
+        if (!toggleBg) return;
+        if (enabled) {
+            toggleBg.classList.remove('bg-slate-400', 'bg-slate-700');
+            toggleBg.classList.add('!bg-emerald-600');
+        } else {
+            toggleBg.classList.remove('!bg-emerald-600');
+            toggleBg.classList.add('bg-slate-400');
+        }
+    }
+
+    function stopAthanAudio() {
+        if (currentAthanAudio) {
+            currentAthanAudio.pause();
+            currentAthanAudio.currentTime = 0;
+        }
+        isPlayingTest = false;
+        const testBtn = document.getElementById('testAthanBtn');
+        if (testBtn) {
+            testBtn.innerHTML = '🔊 اختبار صوت الأذان';
+            testBtn.style.backgroundColor = '';
+        }
+    }
+
+    function hideAdhanToast() {
+        const toast = document.getElementById('adhanToast');
+        if (toast) {
+            toast.classList.remove('translate-y-0', 'opacity-100');
+            toast.classList.add('-translate-y-20', 'opacity-0');
+            toast.style.opacity = '0';
+            toast.style.transform = 'translate(-50%, -20px)';
+            toast.style.pointerEvents = 'none';
+            setTimeout(() => {
+                if (!toast.classList.contains('opacity-100')) {
+                    toast.style.display = 'none';
+                }
+            }, 300);
+        }
+    }
+
+    function saveAthanSelection() {
+        const select = document.getElementById('athanAudioSelect');
+        if (select) {
+            localStorage.setItem('quran_athan_audio', select.value);
+        }
+    }
+
+    function toggleServicesModal() {
+        const modal = document.getElementById('servicesModal');
+        if (!modal) return;
+        const willOpen = modal.classList.contains('hidden') || modal.style.display === 'none';
+        if (willOpen) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.style.display = 'flex';
+            modal.style.zIndex = '99998';
+        } else {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.style.display = 'none';
+            if (typeof stopAthanAudio === 'function') {
+                stopAthanAudio();
             }
         }
+    }
 
-        function stopAthanAudio() {
-            if (currentAthanAudio) {
+    let isSubHeaderVisible = true;
+
+    function toggleQuranSubHeader() {
+        const subHeader = document.getElementById('quranSubHeader');
+        const btn = document.getElementById('btnToggleSubHeader');
+
+        if (!subHeader) {
+            console.error("عنصر quranSubHeader غير موجود!");
+            return;
+        }
+
+        if (subHeader.style.display === 'none') {
+            subHeader.style.display = 'flex';
+            if (btn) btn.innerHTML = '<span>🔽</span><span>إخفاء الأدوات</span>';
+        } else {
+            subHeader.style.display = 'none';
+            if (btn) btn.innerHTML = '<span>▶️</span><span>إظهار الأدوات 🎵</span>';
+        }
+    }
+
+    let currentAthanAudio = null;
+    let isPlayingTest = false;
+    let autoAthanEnabled = false;
+    let prayerCheckInterval = null;
+    let countdownInterval = null;
+    let lastPlayedPrayer = "";
+    let adhanToastTimeout = null;
+
+    document.addEventListener('click', function unlockAudio() {
+        if (!currentAthanAudio) {
+            currentAthanAudio = new Audio('athanMAK.mp3');
+            currentAthanAudio.volume = 0;
+            currentAthanAudio.play().then(() => {
                 currentAthanAudio.pause();
                 currentAthanAudio.currentTime = 0;
-            }
-            isPlayingTest = false;
-            const testBtn = document.getElementById('testAthanBtn');
-            if (testBtn) {
-                testBtn.innerHTML = '🔊 اختبار صوت الأذان';
-                testBtn.style.backgroundColor = '';
-            }
+                currentAthanAudio.volume = 1.0;
+            }).catch(e => console.log("Audio unlocked"));
+        }
+    }, { once: true });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedAthan = localStorage.getItem('quran_athan_audio');
+        if (savedAthan) {
+            const athanSelect = document.getElementById('athanAudioSelect');
+            if (athanSelect) athanSelect.value = savedAthan;
         }
 
-        function hideAdhanToast() {
-            const toast = document.getElementById('adhanToast');
-            if (toast) {
-                toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('-translate-y-20', 'opacity-0');
+        const toast = document.getElementById('adhanToast');
+        if (toast) {
+            if (toast.parentElement !== document.body) {
+                document.body.appendChild(toast);
             }
-        }
-
-        function saveAthanSelection() {
-            const select = document.getElementById('athanAudioSelect');
-            if (select) {
-                localStorage.setItem('quran_athan_audio', select.value);
-            }
-        }
-
-
-        function toggleServicesModal() {
-            const modal = document.getElementById('servicesModal');
-            if (!modal) return;
-            const willOpen = modal.classList.contains('hidden') || modal.style.display === 'none';
-            if (willOpen) {
-                if (modal.parentElement !== document.body) {
-                    document.body.appendChild(modal);
+            toast.style.display = 'none';
+            toast.style.cursor = 'pointer';
+            toast.addEventListener('click', () => {
+                if (typeof stopAthanAudio === 'function') stopAthanAudio();
+                if (typeof hideAdhanToast === 'function') hideAdhanToast();
+                if (adhanToastTimeout) {
+                    clearTimeout(adhanToastTimeout);
+                    adhanToastTimeout = null;
                 }
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                modal.style.display = 'flex';
-                modal.style.zIndex = '99998';
-            } else {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                modal.style.display = 'none';
-                if (typeof stopAthanAudio === 'function') {
-                    stopAthanAudio();
-                }
-            }
-        }
-        let isSubHeaderVisible = true;
-
-function toggleQuranSubHeader() {
-    const subHeader = document.getElementById('quranSubHeader');
-    const btn = document.getElementById('btnToggleSubHeader');
-    
-    if (!subHeader) {
-        console.error("عنصر quranSubHeader غير موجود!");
-        return;
-    }
-
-    // فحص حالة العرض الحالية وتغييرها مباشرة
-    if (subHeader.style.display === 'none') {
-        subHeader.style.display = 'flex'; // أو 'block' حسب تصميمك
-        if (btn) btn.innerHTML = '<span>🔽</span><span>إخفاء الأدوات</span>';
-    } else {
-        subHeader.style.display = 'none';
-        if (btn) btn.innerHTML = '<span>▶️</span><span>إظهار الأدوات 🎵</span>';
-    }
-}
-
-        let currentAthanAudio = null;
-        let isPlayingTest = false;
-        let autoAthanEnabled = false;
-        let prayerCheckInterval = null;
-        let countdownInterval = null;
-        let lastPlayedPrayer = "";
-        let adhanToastTimeout = null;
-
-        document.addEventListener('click', function unlockAudio() {
-            if (!currentAthanAudio) {
-                currentAthanAudio = new Audio('athanMAK.mp3');
-                currentAthanAudio.volume = 0;
-                currentAthanAudio.play().then(() => {
-                    currentAthanAudio.pause();
-                    currentAthanAudio.currentTime = 0;
-                    currentAthanAudio.volume = 1.0;
-                }).catch(e => console.log("Audio unlocked"));
-            }
-        }, { once: true });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedAthan = localStorage.getItem('quran_athan_audio');
-            if (savedAthan) {
-                const athanSelect = document.getElementById('athanAudioSelect');
-                if (athanSelect) athanSelect.value = savedAthan;
-            }
-
-            const toast = document.getElementById('adhanToast');
-            if (toast) {
-                toast.style.cursor = 'pointer';
-                toast.addEventListener('click', () => {
-                    if (typeof stopAthanAudio === 'function') stopAthanAudio();
-                    if (typeof hideAdhanToast === 'function') hideAdhanToast();
-                    if (adhanToastTimeout) {
-                        clearTimeout(adhanToastTimeout);
-                        adhanToastTimeout = null;
-                    }
-                });
-            }
-
-            const savedToggleState = localStorage.getItem('autoAthanEnabled');
-            const toggleCheckbox = document.getElementById('autoAthanToggle');
-            const isEnabled = savedToggleState === 'true';
-
-            if (toggleCheckbox) {
-                toggleCheckbox.checked = isEnabled;
-            }
-            if (typeof syncAutoAthanToggleUI === 'function') {
-                syncAutoAthanToggleUI(isEnabled);
-            }
-
-            if (isEnabled && toggleCheckbox) {
-                autoAthanEnabled = true;
-                if (typeof fetchPrayerTimes === 'function') fetchPrayerTimes();
-                if (typeof checkPrayerTimeAndPlay === 'function') {
-                    prayerCheckInterval = setInterval(checkPrayerTimeAndPlay, 15000);
-                }
-            }
-        });
-
-        function toggleTestAthanAudio() {
-    const btn = document.getElementById('testAthanBtn');
-    const selectElement = document.getElementById('athanAudioSelect') || document.getElementById('athanaAudioSelect');
-    const audioType = selectElement ? selectElement.value : 'makkah';
-
-    if (typeof isPlayingTest !== 'undefined' && isPlayingTest) {
-        if (typeof stopAthanAudio === 'function') stopAthanAudio();
-    } else {
-        if (typeof stopAthanAudio === 'function') stopAthanAudio();
-
-        let audioFileName = 'athanMAK.mp3';
-        if (audioType === 'madinah') {
-            audioFileName = 'athanMAD.mp3';
-        } else if (audioType === 'riyadh') {
-            audioFileName = 'athanRiyadh.mp3';
+            });
         }
 
-        currentAthanAudio = new Audio(audioFileName);
-        currentAthanAudio.play().then(() => {
-            isPlayingTest = true;
-            if (btn) {
-                btn.innerHTML = '⏹️ إيقاف صوت الأذان';
-                btn.style.setProperty('background-color', '#d97706', 'important'); // برتقالي دافئ متناسق
+        const savedToggleState = localStorage.getItem('autoAthanEnabled');
+        const toggleCheckbox = document.getElementById('autoAthanToggle');
+        const isEnabled = savedToggleState === 'true';
+
+        if (toggleCheckbox) {
+            toggleCheckbox.checked = isEnabled;
+        }
+        if (typeof syncAutoAthanToggleUI === 'function') {
+            syncAutoAthanToggleUI(isEnabled);
+        }
+
+        if (isEnabled && toggleCheckbox) {
+            autoAthanEnabled = true;
+            if (typeof fetchPrayerTimes === 'function') fetchPrayerTimes();
+            if (typeof checkPrayerTimeAndPlay === 'function') {
+                prayerCheckInterval = setInterval(checkPrayerTimeAndPlay, 15000);
             }
-        }).catch(error => {
-            console.error('خطأ في التشغيل:', error);
-            alert('يرجى التأكد من وجود ملفات الصوت في مجلد المشروع.');
-        });
+        }
+    });
 
-        currentAthanAudio.onended = () => {
-            isPlayingTest = false;
-            if (btn) {
-                btn.innerHTML = '🔊 اختبار صوت الأذان';
-                btn.style.backgroundColor = '';
+    function toggleTestAthanAudio() {
+        const btn = document.getElementById('testAthanBtn');
+        const selectElement = document.getElementById('athanAudioSelect') || document.getElementById('athanaAudioSelect');
+        const audioType = selectElement ? selectElement.value : 'makkah';
+
+        if (typeof isPlayingTest !== 'undefined' && isPlayingTest) {
+            if (typeof stopAthanAudio === 'function') stopAthanAudio();
+        } else {
+            if (typeof stopAthanAudio === 'function') stopAthanAudio();
+
+            let audioFileName = 'athanMAK.mp3';
+            if (audioType === 'madinah') {
+                audioFileName = 'athanMAD.mp3';
+            } else if (audioType === 'riyadh') {
+                audioFileName = 'athanRiyadh.mp3';
             }
-        };
-    }
-}
 
-// حفظ القيمة عند تغيير الاختيار
-function saveAthanOffset() {
-    const selectEl = document.getElementById('athanOffsetSelect');
-    if (selectEl) {
-        localStorage.setItem('athanOffsetMinutes', selectEl.value);
-    }
-}
+            currentAthanAudio = new Audio(audioFileName);
+            currentAthanAudio.play().then(() => {
+                isPlayingTest = true;
+                if (btn) {
+                    btn.innerHTML = '⏹️ إيقاف صوت الأذان';
+                    btn.style.setProperty('background-color', '#d97706', 'important');
+                }
+            }).catch(error => {
+                console.error('خطأ في التشغيل:', error);
+                alert('يرجى التأكد من وجود ملفات الصوت في مجلد المشروع.');
+            });
 
-// استرجاع القيمة وتثبيتها عند تحميل الصفحة
-function loadAthanOffset() {
-    const savedOffset = localStorage.getItem('athanOffsetMinutes');
-    if (savedOffset !== null) {
+            currentAthanAudio.onended = () => {
+                isPlayingTest = false;
+                if (btn) {
+                    btn.innerHTML = '🔊 اختبار صوت الأذان';
+                    btn.style.backgroundColor = '';
+                }
+            };
+        }
+    }
+
+    function saveAthanOffset() {
         const selectEl = document.getElementById('athanOffsetSelect');
         if (selectEl) {
-            selectEl.value = savedOffset;
+            localStorage.setItem('athanOffsetMinutes', selectEl.value);
         }
     }
-}
 
-        function toggleAutoAthan(checkbox) {
-    autoAthanEnabled = checkbox.checked;
-    localStorage.setItem('autoAthanEnabled', autoAthanEnabled);
-    syncAutoAthanToggleUI(autoAthanEnabled);
-
-    if (autoAthanEnabled) {
-        alert('تم تفعيل تنبيهات الأذان التلقائية بنجاح وحفظ الإعداد.');
-        fetchPrayerTimes();
-        if (prayerCheckInterval) clearInterval(prayerCheckInterval);
-        prayerCheckInterval = setInterval(checkPrayerTimeAndPlay, 15000);
-    } else {
-        stopAthanAudio();
-        hideAdhanToast();
-        alert('تم إيقاف تنبيهات الأذان التلقائية.');
-        if (prayerCheckInterval) clearInterval(prayerCheckInterval);
-        if (countdownInterval) clearInterval(countdownInterval);
-        const infoElement = document.getElementById('nextPrayerInfo');
-        if (infoElement) infoElement.innerText = 'التنبيه التلقائي متوقف.';
-    }
-}
-
-    function fetchPrayerTimes() {
-      const infoEl = document.getElementById('nextPrayerInfo');
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(position => {
-          const lat = position.coords.latitude;
-          const lon = position.coords.longitude;
-          const today = new Date();
-          const dateStr = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
-          fetch(`https://api.aladhan.com/v1/timings/${dateStr}?latitude=${lat}&longitude=${lon}&method=4`)
-            .then(response => response.json())
-            .then(data => {
-              if (data && data.data) {
-                window.currentPrayerTimes = data.data.timings;
-                startCountdownTimer();
-              }
-            })
-            .catch(err => console.log('خطأ في جلب مواقيت الصلاة:', err));
-        }, err => {
-          if (infoEl) infoEl.textContent = 'تعذر تحديد الموقع الجغرافي لمواقيت الصلاة (يرجى السماح بالوصول للموقع)';
-          console.warn('تم رفض أو تعذر تحديد الموقع الجغرافي لمواقيت الصلاة:', err);
-        });
-      } else if (infoEl) {
-        infoEl.textContent = 'المتصفح لا يدعم تحديد الموقع الجغرافي لمواقيت الصلاة';
-      }
-    }
-
-        function startCountdownTimer() {
-            if (countdownInterval) clearInterval(countdownInterval);
-
-            countdownInterval = setInterval(() => {
-                if (!window.currentPrayerTimes) return;
-
-                const now = new Date();
-                const timings = window.currentPrayerTimes;
-                const prayersList = [
-                    { name: 'الفجر', time: timings.Fajr },
-                    { name: 'الظهر', time: timings.Dhuhr },
-                    { name: 'العصر', time: timings.Asr },
-                    { name: 'المغرب', time: timings.Maghrib },
-                    { name: 'العشاء', time: timings.Isha }
-                ];
-
-                let nextPrayer = null;
-                let nextPrayerTimeDate = null;
-
-                for (const prayer of prayersList) {
-                    const [pHours, pMinutes] = prayer.time.split(':');
-                    const prayerDate = new Date();
-                    prayerDate.setHours(parseInt(pHours), parseInt(pMinutes), 0);
-
-                    if (prayerDate > now) {
-                        nextPrayer = prayer.name;
-                        nextPrayerTimeDate = prayerDate;
-                        break;
-                    }
-                }
-
-                if (!nextPrayer) {
-                    nextPrayer = 'الفجر (غداً)';
-                    const [pHours, pMinutes] = timings.Fajr.split(':');
-                    const prayerDate = new Date();
-                    prayerDate.setDate(prayerDate.getDate() + 1);
-                    prayerDate.setHours(parseInt(pHours), parseInt(pMinutes), 0);
-                    nextPrayerTimeDate = prayerDate;
-                }
-
-                const diffMs = nextPrayerTimeDate - now;
-                const diffHrs = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-                const diffSecs = Math.floor((diffMs % (1000 * 60)) / 1000);
-
-                const infoElement = document.getElementById('nextPrayerInfo');
-                if (infoElement) {
-                    infoElement.innerHTML = `<span class="text-slate-800 dark:text-slate-100 font-medium">الصلاة القادمة:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${nextPrayer}</span> <span class="text-slate-700 dark:text-slate-300">بعد (${diffHrs}س ${diffMins}د ${diffSecs}ث)</span>`;
-                }
-            }, 1000);
-        }
-
-        function showAdhanToast(prayerName) {
-            const toast = document.getElementById('adhanToast');
-            const toastText = document.getElementById('adhanToastText');
-            if (toast && toastText) {
-                toastText.innerText = `حان الآن وقت أذان صلاة ${prayerName}`;
-                toast.classList.remove('-translate-y-20', 'opacity-0');
-                toast.classList.add('translate-y-0', 'opacity-100');
-
-                if (adhanToastTimeout) clearTimeout(adhanToastTimeout);
-                adhanToastTimeout = setTimeout(() => {
-                    hideAdhanToast();
-                }, 60000);
+    function loadAthanOffset() {
+        const savedOffset = localStorage.getItem('athanOffsetMinutes');
+        if (savedOffset !== null) {
+            const selectEl = document.getElementById('athanOffsetSelect');
+            if (selectEl) {
+                selectEl.value = savedOffset;
             }
         }
+    }
 
-        function checkPrayerTimeAndPlay() {
-    if (!autoAthanEnabled || !window.currentPrayerTimes) return;
+    function toggleAutoAthan(checkbox) {
+        autoAthanEnabled = checkbox.checked;
+        localStorage.setItem('autoAthanEnabled', autoAthanEnabled);
+        syncAutoAthanToggleUI(autoAthanEnabled);
 
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    const currentTime = `${hours}:${minutes}`;
+        if (autoAthanEnabled) {
+            alert('تم تفعيل تنبيهات الأذان التلقائية بنجاح وحفظ الإعداد.');
+            fetchPrayerTimes();
+            if (prayerCheckInterval) clearInterval(prayerCheckInterval);
+            prayerCheckInterval = setInterval(checkPrayerTimeAndPlay, 15000);
+        } else {
+            stopAthanAudio();
+            hideAdhanToast();
+            alert('تم إيقاف تنبيهات الأذان التلقائية.');
+            if (prayerCheckInterval) clearInterval(prayerCheckInterval);
+            if (countdownInterval) clearInterval(countdownInterval);
+            const infoElement = document.getElementById('nextPrayerInfo');
+            if (infoElement) infoElement.innerText = 'التنبيه التلقائي متوقف.';
+        }
+    }
 
-    const timings = window.currentPrayerTimes;
-    const prayersMap = {
-        'الفجر': timings.Fajr,
-        'الظهر': timings.Dhuhr,
-        'العصر': timings.Asr,
-        'المغرب': timings.Maghrib,
-        'العشاء': timings.Isha
-    };
+    function fetchPrayerTimes() {
+        const infoEl = document.getElementById('nextPrayerInfo');
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(position => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                const today = new Date();
+                const dateStr = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
+                fetch(`https://api.aladhan.com/v1/timings/${dateStr}?latitude=${lat}&longitude=${lon}&method=4`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data && data.data) {
+                            window.currentPrayerTimes = data.data.timings;
+                            startCountdownTimer();
+                        }
+                    })
+                    .catch(err => console.log('خطأ في جلب مواقيت الصلاة:', err));
+            }, err => {
+                if (infoEl) infoEl.textContent = 'تعذر تحديد الموقع الجغرافي لمواقيت الصلاة (يرجى السماح بالوصول للموقع)';
+                console.warn('تم رفض أو تعذر تحديد الموقع الجغرافي لمواقيت الصلاة:', err);
+            });
+        } else if (infoEl) {
+            infoEl.textContent = 'المتصفح لا يدعم تحديد الموقع الجغرافي لمواقيت الصلاة';
+        }
+    }
 
-    const offsetMinutes = parseInt(localStorage.getItem('athanOffsetMinutes') || '0', 10);
+    function startCountdownTimer() {
+        if (countdownInterval) clearInterval(countdownInterval);
 
-    for (const [prayer, time] of Object.entries(prayersMap)) {
-        if (!time) continue;
+        countdownInterval = setInterval(() => {
+            if (!window.currentPrayerTimes) return;
 
-        const [pHour, pMin] = time.split(':').map(Number);
-        const totalPrayerMins = (pHour * 60) + pMin;
-        const targetMinsTotal = (((totalPrayerMins - offsetMinutes) % 1440) + 1440) % 1440;
-        const targetHour = Math.floor(targetMinsTotal / 60);
-        const targetMin = targetMinsTotal % 60;
-        const adjustedTargetTime = `${String(targetHour).padStart(2, '0')}:${String(targetMin).padStart(2, '0')}`;
+            const now = new Date();
+            const timings = window.currentPrayerTimes;
+            const prayersList = [
+                { name: 'الفجر', time: timings.Fajr },
+                { name: 'الظهر', time: timings.Dhuhr },
+                { name: 'العصر', time: timings.Asr },
+                { name: 'المغرب', time: timings.Maghrib },
+                { name: 'العشاء', time: timings.Isha }
+            ];
 
-        if (adjustedTargetTime === currentTime && lastPlayedPrayer !== `${prayer}-${currentTime}`) {
-            lastPlayedPrayer = `${prayer}-${currentTime}`;
-            showAdhanToast(prayer);
+            let nextPrayer = null;
+            let nextPrayerTimeDate = null;
 
+            for (const prayer of prayersList) {
+                const [pHours, pMinutes] = prayer.time.split(':');
+                const prayerDate = new Date();
+                prayerDate.setHours(parseInt(pHours), parseInt(pMinutes), 0);
+
+                if (prayerDate > now) {
+                    nextPrayer = prayer.name;
+                    nextPrayerTimeDate = prayerDate;
+                    break;
+                }
+            }
+
+            if (!nextPrayer) {
+                nextPrayer = 'الفجر (غداً)';
+                const [pHours, pMinutes] = timings.Fajr.split(':');
+                const prayerDate = new Date();
+                prayerDate.setDate(prayerDate.getDate() + 1);
+                prayerDate.setHours(parseInt(pHours), parseInt(pMinutes), 0);
+                nextPrayerTimeDate = prayerDate;
+            }
+
+            const diffMs = nextPrayerTimeDate - now;
+            const diffHrs = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            const diffSecs = Math.floor((diffMs % (1000 * 60)) / 1000);
+
+            const infoElement = document.getElementById('nextPrayerInfo');
+            if (infoElement) {
+                infoElement.innerHTML = `<span class="text-slate-800 dark:text-slate-100 font-medium">الصلاة القادمة:</span> <span class="text-emerald-600 dark:text-emerald-400 font-bold">${nextPrayer}</span> <span class="text-slate-700 dark:text-slate-300">بعد (${diffHrs}س ${diffMins}د ${diffSecs}ث)</span>`;
+            }
+        }, 1000);
+    }
+
+    function showAdhanToast(prayerName, playSound = false) {
+        const toast = document.getElementById('adhanToast');
+        const toastText = document.getElementById('adhanToastText');
+        if (toast && toastText) {
+            if (toast.parentElement !== document.body) {
+                document.body.appendChild(toast);
+            }
+            toastText.innerText = `حان الآن وقت أذان صلاة ${prayerName}`;
+            toast.style.display = 'flex';
+            toast.style.position = 'fixed';
+            toast.style.top = '20px';
+            toast.style.left = '50%';
+            toast.style.transform = 'translate(-50%, 0)';
+            toast.style.zIndex = '999999';
+            toast.style.opacity = '1';
+            toast.style.visibility = 'visible';
+            toast.style.pointerEvents = 'auto';
+
+            toast.classList.remove('-translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (adhanToastTimeout) clearTimeout(adhanToastTimeout);
+            adhanToastTimeout = setTimeout(() => {
+                hideAdhanToast();
+            }, 60000);
+        }
+
+        if (playSound) {
             const audioSelect = document.getElementById('athanAudioSelect');
             const audioType = (audioSelect && audioSelect.value) ? audioSelect.value : (localStorage.getItem('quran_athan_audio') || 'makkah');
-
             let audioFileName = 'athanMAK.mp3';
             if (audioType === 'madinah') audioFileName = 'athanMAD.mp3';
             if (audioType === 'riyadh') audioFileName = 'athanRiyadh.mp3';
@@ -9221,8 +9371,43 @@ function loadAthanOffset() {
             currentAthanAudio.play().catch(e => console.log("خطأ في تشغيل صوت الأذان:", e));
         }
     }
-}
-    </script>
+
+    function checkPrayerTimeAndPlay() {
+        if (!autoAthanEnabled || !window.currentPrayerTimes) return;
+
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const currentTime = `${hours}:${minutes}`;
+
+        const timings = window.currentPrayerTimes;
+        const prayersMap = {
+            'الفجر': timings.Fajr,
+            'الظهر': timings.Dhuhr,
+            'العصر': timings.Asr,
+            'المغرب': timings.Maghrib,
+            'العشاء': timings.Isha
+        };
+
+        const offsetMinutes = parseInt(localStorage.getItem('athanOffsetMinutes') || '0', 10);
+
+        for (const [prayer, time] of Object.entries(prayersMap)) {
+            if (!time) continue;
+
+            const [pHour, pMin] = time.split(':').map(Number);
+            const totalPrayerMins = (pHour * 60) + pMin;
+            const targetMinsTotal = (((totalPrayerMins - offsetMinutes) % 1440) + 1440) % 1440;
+            const targetHour = Math.floor(targetMinsTotal / 60);
+            const targetMin = targetMinsTotal % 60;
+            const adjustedTargetTime = `${String(targetHour).padStart(2, '0')}:${String(targetMin).padStart(2, '0')}`;
+
+            if (adjustedTargetTime === currentTime && lastPlayedPrayer !== `${prayer}-${currentTime}`) {
+                lastPlayedPrayer = `${prayer}-${currentTime}`;
+                showAdhanToast(prayer, true);
+            }
+        }
+    }
+</script>
 <script>
         let qiblaHeading = 115.1;
 let isCompassListening = false;
@@ -11484,6 +11669,8 @@ function renderVisualKhatmahMap() {
         </div>
     </div>
 </div>
+        </div> <!-- إغلاق quranModalCard -->
+    </div> <!-- إغلاق quranModal -->
 
 <script>
     function setActiveTourTab(secId) {
@@ -12393,19 +12580,6 @@ window.closeReleaseModal = () => {
 </script>
 </html>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 <script id="giftGeneratorScript">
 (function(){
   function ensureGiftModal(){
@@ -12425,11 +12599,6 @@ window.closeReleaseModal = () => {
   window.openGiftGeneratorModal=function(n){ ensureGiftModal(); const d=document.getElementById('giftGeneratorModal'), inp=document.getElementById('giftRecipientInput'); if(typeof n==='string'&&n.trim()){ inp.value=n.trim(); inp.dispatchEvent(new Event('input')); } d.classList.remove('hidden'); d.classList.add('flex'); setTimeout(()=>inp?.focus(),50); };
 })();
 </script>
-
-
-
-
-
 
 <script id="giftButtonInjector">
 (function(){
@@ -12482,10 +12651,6 @@ window.closeReleaseModal = () => {
   else startTopInjection();
 })();
 </script>
-
-
-
-
 
 <script id="giftModalHadith">
 (function(){
@@ -22001,5 +22166,130 @@ window.dismissAdhanToast = function dismissAdhanToast() {
     });
 })();
 </script>
+<!-- زر تثبيت التطبيق المخصص (يظهر دائماً خارج وضع التطبيق المثبت) -->
+<button
+  id="pwa-install-btn"
+  type="button"
+  title="تثبيت التطبيق"
+  aria-label="تثبيت التطبيق"
+  class="hidden p-2.5 rounded-full border border-slate-700/80 bg-slate-900/90 text-amber-300 hover:border-amber-400/60 shadow-lg"
+>
+  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3v12" />
+    <path d="m7 10 5 5 5-5" />
+    <path d="M5 21h14" />
+  </svg>
+</button>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    let refreshing = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((registration) => {
+          registration.update().catch(() => {});
+          setInterval(() => {
+            registration.update().catch(() => {});
+          }, 30 * 60 * 1000);
+        })
+        .catch((err) => {
+          console.error('فشل تسجيل Service Worker:', err);
+        });
+    });
+  }
+
+  (function () {
+    const installBtn = document.getElementById('pwa-install-btn');
+    if (!installBtn) return;
+
+    // إزالة أي زر سفلي قديم مكرر إن وُجد
+    document.getElementById('pwa-bottom-install-box')?.remove();
+
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    sessionStorage.removeItem('pwaFloatingDocked');
+
+    if (!installBtn.querySelector('.pwa-docked-label')) {
+      const span = document.createElement('span');
+      span.className = 'pwa-docked-label';
+      span.textContent = 'تثبيت التطبيق';
+      installBtn.appendChild(span);
+    }
+
+    let wrap = document.getElementById('pwa-install-wrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'pwa-install-wrap';
+      installBtn.parentNode.insertBefore(wrap, installBtn);
+      wrap.appendChild(installBtn);
+
+      const closeBtn = document.createElement('button');
+      closeBtn.id = 'pwa-install-close';
+      closeBtn.type = 'button';
+      closeBtn.title = 'إرجاع الزر إلى مكانه';
+      closeBtn.setAttribute('aria-label', 'إرجاع الزر إلى مكانه');
+      closeBtn.textContent = '×';
+
+      const dockNow = (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+        }
+        wrap.classList.add('pwa-docked');
+      };
+
+      closeBtn.addEventListener('click', dockNow, true);
+      closeBtn.addEventListener('pointerdown', dockNow, true);
+      wrap.appendChild(closeBtn);
+    }
+
+    const hideInstalledControls = () => {
+      wrap.classList.add('pwa-installed-hide');
+      installBtn.classList.add('hidden');
+      window.__pwaInstallPrompt = null;
+    };
+
+    if (isStandalone) {
+      hideInstalledControls();
+      return;
+    }
+
+    wrap.classList.remove('pwa-docked');
+    installBtn.classList.remove('hidden');
+
+    installBtn.addEventListener('click', async () => {
+      const promptEvent = window.__pwaInstallPrompt;
+      if (promptEvent) {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          hideInstalledControls();
+        }
+        window.__pwaInstallPrompt = null;
+        return;
+      }
+
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      alert(
+        isIOS
+          ? 'لتثبيت التطبيق على آيفون/آيباد:\n1. اضغط على زر المشاركة (المربع والسهم للأعلى) في أسفل المتصفح.\n2. اختر "إضافة إلى الصفحة الرئيسية" (Add to Home Screen).'
+          : 'لتثبيت التطبيق على جهازك:\n1. اضغط على أيقونة التثبيت في شريط العنوان بالأعلى (أو قائمة المتصفح ⋮ / ⋯).\n2. اختر "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية".'
+      );
+    });
+
+    window.addEventListener('appinstalled', hideInstalledControls);
+  })();
+</script>
+
 </body>
 </html>
