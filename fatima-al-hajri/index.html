@@ -21354,6 +21354,54 @@ window.closeReleaseModal = () => {
     return bulkCachePromise;
   }
 
+  const _inFlightVersePromises = new Map();
+  const _verseQueue = [];
+  let _activeVerseFetches = 0;
+  const _MAX_CONCURRENT_VERSES = 3;
+
+  function _enqueueVerseFetch(fn) {
+    return new Promise((resolve, reject) => {
+      const run = () => {
+        _activeVerseFetches++;
+        Promise.resolve()
+          .then(fn)
+          .then(resolve, reject)
+          .finally(() => {
+            _activeVerseFetches--;
+            const next = _verseQueue.shift();
+            if (next) next();
+          });
+      };
+
+      if (_activeVerseFetches < _MAX_CONCURRENT_VERSES) {
+        run();
+      } else {
+        _verseQueue.push(run);
+      }
+    });
+  }
+
+  function _fetchSingleVerseWithRetry(url, retries = 1) {
+    return fetch(url)
+      .then(res => (res && res.ok ? res.json() : null))
+      .then(data => {
+        const text =
+          data && data.code === 200 && data.data && data.data.text
+            ? String(data.data.text).trim()
+            : "";
+        if (!text) throw new Error("Empty verse text");
+        return text;
+      })
+      .catch(err => {
+        if (retries > 0) {
+          return new Promise(r => setTimeout(r, 400)).then(() =>
+            _fetchSingleVerseWithRetry(url, retries - 1)
+          );
+        }
+        throw err;
+      });
+  }
+
   function fetchQuranVerseFromApi(surah, ayah) {
     const key = `${Number(surah)}:${Number(ayah)}`;
     const fromMushaf = getFromMushafCache(key);
@@ -21367,31 +21415,35 @@ window.closeReleaseModal = () => {
     if (failedVerseKeys.has(key)) {
       return Promise.resolve(FALLBACK_VERSES[key] || "");
     }
+    if (_inFlightVersePromises.has(key)) {
+      return _inFlightVersePromises.get(key);
+    }
 
-    return warmUpMushafCacheInBackground().then(() => {
-      const afterWarmup = getFromMushafCache(key);
-      if (afterWarmup) {
-        verseCache.set(key, afterWarmup);
-        return afterWarmup;
-      }
+    const promise = warmUpMushafCacheInBackground()
+      .then(() => {
+        const afterWarmup = getFromMushafCache(key);
+        if (afterWarmup) {
+          verseCache.set(key, afterWarmup);
+          return afterWarmup;
+        }
 
-      const url = `https://api.alquran.cloud/v1/ayah/${key}/quran-uthmani`;
-      return fetch(url)
-        .then(res => (res && res.ok ? res.json() : null))
-        .then(data => {
-          const text = data && data.code === 200 && data.data && data.data.text ? String(data.data.text).trim() : "";
-          if (text) {
+        const url = `https://api.alquran.cloud/v1/ayah/${key}/quran-uthmani`;
+        return _enqueueVerseFetch(() => _fetchSingleVerseWithRetry(url, 1))
+          .then(text => {
             verseCache.set(key, text);
             return text;
-          }
-          failedVerseKeys.add(key);
-          return FALLBACK_VERSES[key] || "";
-        })
-        .catch(() => {
-          failedVerseKeys.add(key);
-          return FALLBACK_VERSES[key] || "";
-        });
-    });
+          })
+          .catch(() => {
+            failedVerseKeys.add(key);
+            return FALLBACK_VERSES[key] || "";
+          });
+      })
+      .finally(() => {
+        _inFlightVersePromises.delete(key);
+      });
+
+    _inFlightVersePromises.set(key, promise);
+    return promise;
   }
 
   function getQuranVerseText(surah, ayah) {
@@ -21623,9 +21675,9 @@ window.closeReleaseModal = () => {
       state.category = ctx.category;
       state.prophet = ctx.prophet;
       state.search = ctx.search;
-      openModal(ctx.mode, ctx);
+      openJdtModal(ctx.mode, ctx);
     } else {
-      openModal(state.mode);
+      openJdtModal(state.mode);
     }
   }
 
@@ -21818,7 +21870,7 @@ window.closeReleaseModal = () => {
     });
   }
 
-  function openModal(mode, restoreCtx) {
+  function openJdtModal(mode, restoreCtx) {
     const modal = ensureModal();
     if (!restoreCtx) {
       state.mode = mode === "taawudh" ? "taawudh" : "dua";
@@ -21854,136 +21906,136 @@ window.closeReleaseModal = () => {
   }
 
   // ==================== أداة تنظيف التكرارات محلياً فقط ====================
-(function setupLocalDedupTool() {
-  const isLocalHost =
-    location.hostname === "127.0.0.1" || location.hostname === "localhost";
+  (function setupLocalDedupTool() {
+    const isLocalHost =
+      location.hostname === "127.0.0.1" || location.hostname === "localhost";
 
-  if (!isLocalHost || typeof DATA === "undefined" || !Array.isArray(DATA)) {
-    return;
-  }
-
-  function getUniqueDataItems(list) {
-    const seen = new Set();
-    const cleaned = [];
-    const removed = [];
-
-    for (const item of list) {
-      const modeVal = String(item.mode || "");
-      const surahNum = Number(item.surah);
-      const ayahNum = Number(item.ayah);
-
-      if (!surahNum || !ayahNum) {
-        cleaned.push(item);
-        continue;
-      }
-
-      const key = `${modeVal}:${surahNum}:${ayahNum}`;
-      if (seen.has(key)) {
-        removed.push({ id: item.id, key, title: item.title });
-      } else {
-        seen.add(key);
-        cleaned.push(item);
-      }
-    }
-
-    return { cleaned, removed };
-  }
-
-  function renderLocalDedupButton() {
-    const { removed } = getUniqueDataItems(DATA);
-    const existingBtn = document.getElementById("local-dedup-btn");
-
-    if (removed.length === 0) {
-      if (existingBtn) existingBtn.remove();
+    if (!isLocalHost || typeof DATA === "undefined" || !Array.isArray(DATA)) {
       return;
     }
 
-    if (existingBtn) return;
+    function getUniqueDataItems(list) {
+      const seen = new Set();
+      const cleaned = [];
+      const removed = [];
 
-    const btn = document.createElement("button");
-    btn.id = "local-dedup-btn";
-    btn.type = "button";
-    btn.textContent = `تنظيف ${removed.length} تكرار ونسخ DATA`;
-    Object.assign(btn.style, {
-      position: "fixed",
-      bottom: "52px",
-      left: "14px",
-      zIndex: "99999",
-      padding: "8px 14px",
-      borderRadius: "8px",
-      border: "1px solid rgba(255,255,255,0.22)",
-      background: "#b91c1c",
-      color: "#fff",
-      fontSize: "12px",
-      fontWeight: "700",
-      cursor: "pointer",
-      boxShadow: "0 6px 18px rgba(0,0,0,0.45)"
-    });
+      for (const item of list) {
+        const modeVal = String(item.mode || "");
+        const surahNum = Number(item.surah);
+        const ayahNum = Number(item.ayah);
 
-    btn.addEventListener("click", async () => {
-      const { cleaned, removed: currentRemoved } = getUniqueDataItems(DATA);
-      const formattedOutput =
-        "const DATA = [\n" +
-        cleaned.map((obj) => "  " + JSON.stringify(obj)).join(",\n") +
-        "\n];";
+        if (!surahNum || !ayahNum) {
+          cleaned.push(item);
+          continue;
+        }
 
-      try {
-        await navigator.clipboard.writeText(formattedOutput);
-        console.info(
-          `تم تجهيز DATA بدون ${currentRemoved.length} تكرار ونسخها إلى الحافظة.`
-        );
-        btn.textContent = "تم النسخ! الصق في DATA وأعد التحميل";
-        btn.style.background = "#15803d";
-      } catch (err) {
-        const blob = new Blob([formattedOutput], {
-          type: "application/javascript;charset=utf-8"
-        });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "DATA_clean.js";
-        a.click();
-        URL.revokeObjectURL(url);
-        btn.textContent = "تم تنزيل DATA_clean.js";
-        btn.style.background = "#15803d";
+        const key = `${modeVal}:${surahNum}:${ayahNum}`;
+        if (seen.has(key)) {
+          removed.push({ id: item.id, key, title: item.title });
+        } else {
+          seen.add(key);
+          cleaned.push(item);
+        }
+      }
+
+      return { cleaned, removed };
+    }
+
+    function renderLocalDedupButton() {
+      const { removed } = getUniqueDataItems(DATA);
+      const existingBtn = document.getElementById("local-dedup-btn");
+
+      if (removed.length === 0) {
+        if (existingBtn) existingBtn.remove();
+        return;
+      }
+
+      if (existingBtn) return;
+
+      const btn = document.createElement("button");
+      btn.id = "local-dedup-btn";
+      btn.type = "button";
+      btn.textContent = `تنظيف ${removed.length} تكرار ونسخ DATA`;
+      Object.assign(btn.style, {
+        position: "fixed",
+        bottom: "52px",
+        left: "14px",
+        zIndex: "99999",
+        padding: "8px 14px",
+        borderRadius: "8px",
+        border: "1px solid rgba(255,255,255,0.22)",
+        background: "#b91c1c",
+        color: "#fff",
+        fontSize: "12px",
+        fontWeight: "700",
+        cursor: "pointer",
+        boxShadow: "0 6px 18px rgba(0,0,0,0.45)"
+      });
+
+      btn.addEventListener("click", async () => {
+        const { cleaned, removed: currentRemoved } = getUniqueDataItems(DATA);
+        const formattedOutput =
+          "const DATA = [\n" +
+          cleaned.map((obj) => "  " + JSON.stringify(obj)).join(",\n") +
+          "\n];";
+
+        try {
+          await navigator.clipboard.writeText(formattedOutput);
+          console.info(
+            `تم تجهيز DATA بدون ${currentRemoved.length} تكرار ونسخها إلى الحافظة.`
+          );
+          btn.textContent = "تم النسخ! الصق في DATA وأعد التحميل";
+          btn.style.background = "#15803d";
+        } catch (err) {
+          const blob = new Blob([formattedOutput], {
+            type: "application/javascript;charset=utf-8"
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "DATA_clean.js";
+          a.click();
+          URL.revokeObjectURL(url);
+          btn.textContent = "تم تنزيل DATA_clean.js";
+          btn.style.background = "#15803d";
+        }
+      });
+
+      document.body.appendChild(btn);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderLocalDedupButton);
+    } else {
+      renderLocalDedupButton();
+    }
+  })();
+
+  // ==================== إيقاف صوت الأذان وإخفاء إشعار وقت الصلاة ====================
+  window.dismissAdhanToast = function dismissAdhanToast() {
+    document.querySelectorAll("audio").forEach((audio) => {
+      if (!audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
       }
     });
 
-    document.body.appendChild(btn);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", renderLocalDedupButton);
-  } else {
-    renderLocalDedupButton();
-  }
-})();
-
-
-// ==================== إيقاف صوت الأذان وإخفاء إشعار وقت الصلاة ====================
-window.dismissAdhanToast = function dismissAdhanToast() {
-  document.querySelectorAll("audio").forEach((audio) => {
-    if (!audio.paused) {
-      audio.pause();
-      audio.currentTime = 0;
+    if (typeof adhanAudio !== "undefined" && adhanAudio && typeof adhanAudio.pause === "function") {
+      adhanAudio.pause();
+      adhanAudio.currentTime = 0;
     }
-  });
 
-  if (typeof adhanAudio !== "undefined" && adhanAudio && typeof adhanAudio.pause === "function") {
-    adhanAudio.pause();
-    adhanAudio.currentTime = 0;
-  }
+    if (typeof stopAdhanSound === "function") {
+      stopAdhanSound();
+    }
 
-  if (typeof stopAdhanSound === "function") {
-    stopAdhanSound();
-  }
+    const toastEl = document.getElementById("adhanToast");
+    if (toastEl) {
+      toastEl.classList.add("-translate-y-20", "opacity-0", "pointer-events-none");
+      toastEl.classList.remove("translate-y-0", "opacity-100");
+    }
+  };
 
-  const toastEl = document.getElementById("adhanToast");
-  if (toastEl) {
-    toastEl.classList.add("-translate-y-20", "opacity-0", "pointer-events-none");
-    toastEl.classList.remove("translate-y-0", "opacity-100");
-  }
-};
   function closeModal() {
     const modal = document.getElementById("quranDuaTaawudhModal");
     if (modal) modal.style.display = "none";
@@ -21996,14 +22048,14 @@ window.dismissAdhanToast = function dismissAdhanToast() {
     if (target.closest("#btnQuranDua")) {
       e.preventDefault();
       e.stopPropagation();
-      openModal("dua");
+      openJdtModal("dua");
       return;
     }
 
     if (target.closest("#btnQuranTaawudh")) {
       e.preventDefault();
       e.stopPropagation();
-      openModal("taawudh");
+      openJdtModal("taawudh");
       return;
     }
 
@@ -22015,16 +22067,16 @@ window.dismissAdhanToast = function dismissAdhanToast() {
   }, true);
 
   window.openQuranDuaModal = function (mode) {
-    openModal(mode || "dua");
+    openJdtModal(mode || "dua");
   };
 
   window.openModal = function (mode, restoreCtx) {
-    openModal(mode || "dua", restoreCtx);
+    openJdtModal(mode || "dua", restoreCtx);
   };
 
   window.QuranDuaTaawudhModule = {
     open: function (mode, restoreCtx) {
-      openModal(mode || "dua", restoreCtx);
+      openJdtModal(mode || "dua", restoreCtx);
     },
     close: closeModal,
     returnFromQuran: returnFromQuran
