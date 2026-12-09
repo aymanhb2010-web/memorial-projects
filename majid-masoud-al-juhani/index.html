@@ -12517,7 +12517,17 @@ window.closeReleaseModal = () => {
 })();
 </script>
 <!-- OPINIONS_MODAL_SYSTEM_END -->
-<script src="./telegram-report-config.js"></script>
+<script>
+  (function () {
+    const h = location.hostname.toLowerCase();
+    const p = location.pathname.toLowerCase();
+    if (h.startsWith("ayman-roan.") || p.includes("/ayman-roan")) {
+      const s = document.createElement("script");
+      s.src = "./telegram-report-config.js";
+      document.head.appendChild(s);
+    }
+  })();
+</script>
 <script>
 (function () {
   const GIFT_STORAGE_KEY = 'mutanafisoon_gift_recipient';
