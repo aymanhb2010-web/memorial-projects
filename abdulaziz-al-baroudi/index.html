@@ -2934,61 +2934,65 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
             <button type="button" id="futurCollapseBtn" onclick="if(typeof window.applySectionCollapseState==='function'){var isCollapsed=document.getElementById('futurTimelineBody')&&document.getElementById('futurTimelineBody').style.display==='none';window.applySectionCollapseState('futurTimelineBody',this,!isCollapsed);}else{var b=document.getElementById('futurTimelineBody');if(b){var h=b.classList.toggle('hidden');this.textContent=h?'➕':'➖';}}" title="طي المحتوى" aria-expanded="true" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-400 font-bold flex items-center justify-center text-sm leading-none transition cursor-pointer shrink-0">➖</button>
             <div class="flex items-center gap-2">
                 <span class="text-lg">📉</span>
-                <h3 class="text-sm sm:text-base font-bold text-rose-300">سجل ولوحة الفتور الزمنية (من واقع السجلات)</h3>
+                <h3 class="text-sm sm:text-base font-bold text-rose-300">سجل ولوحة الفتور الزمنية</h3>
             </div>
         </div>
         <span id="futurPanelStatus" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700/80">جاري الحساب...</span>
     </div>
     <div id="futurTimelineBody" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4">
-        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 text-center">
             <div class="text-xs text-slate-400 font-bold mb-1">فتور الأسبوع (آخر 7 أيام)</div>
             <div id="futurWeekDays" class="text-xl font-extrabold text-rose-400">0 يوم</div>
             <div id="futurWeekDetail" class="text-[11px] text-slate-400 mt-1">أيام بلا سجل خلال 7 أيام</div>
         </div>
-        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 text-center">
             <div class="text-xs text-slate-400 font-bold mb-1">فتور الشهر (آخر 30 يوماً)</div>
             <div id="futurMonthDays" class="text-xl font-extrabold text-rose-400">0 يوم</div>
             <div id="futurMonthDetail" class="text-[11px] text-slate-400 mt-1">أيام بلا سجل خلال 30 يوماً</div>
         </div>
-        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5">
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 text-center">
             <div class="text-xs text-slate-400 font-bold mb-1">فتور السنة (من بداية السنة)</div>
             <div id="futurYearDays" class="text-xl font-extrabold text-rose-400">0 يوم</div>
             <div id="futurYearDetail" class="text-[11px] text-slate-400 mt-1">أيام بلا سجل منذ بداية العام</div>
         </div>
     </div>
 </section>
-<!-- FUTUR_PANEL_END --><!-- Multi-Track Khatmah Dashboard -->
+<!-- FUTUR_PANEL_END -->
 <div id="khatmatSection" class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-xl scroll-mt-24 space-y-6 transition-colors duration-300">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-slate-800">
         
         <!-- القسم الأيمن: عنوان مسارات الختمات -->
-        <div class="flex items-center gap-3">
-            <button onclick="toggleSectionCollapse('tracksGridContent', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار النافذة">➖</button>
-            <div>
-                <h3 id="trackTitle" class="font-bold text-white text-base flex items-center gap-2">
-                    <span>🎯</span> مسارات الختمات الثلاث
-                </h3>
-                <p id="trackSubtitle" class="text-xs text-slate-400 mt-0.5">متابعة دقيقة ومفتوحة بلا حدود لكل مسار قرآني على حدة</p>
-            </div>
-        </div>
+<div class="flex items-center gap-3">
+    <button onclick="toggleSectionCollapse('tracksGridContent', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار النافذة">➖</button>
+    <div>
+        <h3 id="trackTitle" class="font-bold text-white text-base flex items-center gap-2">
+            <span>🎯</span> مسارات الختمات الثلاث
+        </h3>
+        <p id="trackSubtitle" class="text-xs text-slate-400 mt-0.5">متابعة دقيقة ومفتوحة بلا حدود لكل مسار قرآني على حدة</p>
+    </div>
+</div>
 
-        <!-- في المنتصف تماماً: زر التنبيه الشرعي والحسبة البشرية (بدون بوكس كبير) -->
-        <button onclick="toggleHadithModal()" id="btnHadithModal" class="inline-flex items-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 dark:text-amber-300 border border-amber-500/70 font-bold px-4 py-2 rounded-xl text-xs transition-all cursor-pointer animate-pulse-amber shrink-0">
-    <span>💡</span>
-    <span>التنبيه الشرعي والحسبة البشرية</span>
-</button>
+<!-- مجموعة العناصر الثلاثة: في المنتصف وفوق بعض -->
+<div class="flex flex-col items-center justify-center gap-2 w-full my-1">
+    <!-- زر التنبيه الشرعي والحسبة البشرية -->
+    <button onclick="toggleHadithModal()" id="btnHadithModal" class="inline-flex items-center justify-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 dark:text-amber-300 border border-amber-500/70 font-bold px-4 py-2 rounded-xl text-xs transition-all cursor-pointer animate-pulse-amber shrink-0">
+        <span>💡</span>
+        <span>التنبيه الشرعي والحسبة البشرية</span>
+    </button>
 
-        <!-- القسم الأيسر: أيام الاستمرارية النشطة -->
-        <div class="streak-pill-glow bg-emerald-950/60 border border-emerald-800 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 flex items-center gap-1.5 shrink-0">
-            🔥 <span id="streakLabel">أيام الاستمرارية النشطة:</span> <span id="streakCountVal">0</span> <span id="streakDays">أيام</span>
-        </div>
-<!-- FUTUR_STREAK_START -->
-                        <div id="futurStreakBadge" class="bg-rose-950/65 border border-rose-500/80 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-300 flex items-center gap-1.5 shrink-0">
-                            <span>الفتور من آخر سجل:</span>
-                            <span id="futurDaysVal" class="text-rose-400 underline decoration-rose-500/70">0</span>
-                            <span>يوم</span>
-                        </div>
-<!-- FUTUR_STREAK_END -->
+    <!-- أيام الاستمرارية النشطة -->
+    <div class="streak-pill-glow bg-emerald-950/60 border border-emerald-800 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 inline-flex items-center justify-center gap-1.5 shrink-0">
+        🔥 <span id="streakLabel">أيام الاستمرارية النشطة:</span> <span id="streakCountVal">0</span> <span id="streakDays">أيام</span>
+    </div>
+
+    <!-- FUTUR_STREAK_START -->
+    <div id="futurStreakBadge" class="bg-rose-950/65 border border-rose-500/80 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-300 inline-flex items-center justify-center gap-1.5 shrink-0">
+        <span>الفتور من آخر سجل:</span>
+        <span id="futurDaysVal" class="text-rose-400 underline decoration-rose-500/70">0</span>
+        <span>يوم</span>
+    </div>
+    <!-- FUTUR_STREAK_END -->
+</div>
 
     </div>
 
@@ -5927,8 +5931,8 @@ const formatPctHtml = (pct, gradientClass) =>
                         ? ('فتور حالي: ' + futurGapDays + ' يوم')
                         : 'نشط اليوم (0 يوم فتور حالي)';
                     stEl.className = (typeof futurGapDays !== 'undefined' && futurGapDays > 0)
-                        ? 'text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-950/70 text-rose-300 border border-rose-500/50'
-                        : 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-950/60 text-emerald-300 border border-emerald-700/60';
+                        ? 'w-full sm:w-auto text-center text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-950/70 text-rose-300 border border-rose-500/50'
+                        : 'w-full sm:w-auto text-center text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-950/60 text-emerald-300 border border-emerald-700/60';
                 }
             })();
 /* FUTUR_PANEL_JS_END */
