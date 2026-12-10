@@ -2982,14 +2982,14 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
 
     <!-- أيام الاستمرارية النشطة -->
     <div class="streak-pill-glow bg-emerald-950/60 border border-emerald-800 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-300 inline-flex items-center justify-center gap-1.5 shrink-0">
-        🔥 <span id="streakLabel">أيام الاستمرارية النشطة:</span> <span id="streakCountVal">0</span> <span id="streakDays">أيام</span>
+        🔥 <span id="streakLabel">الاستمرارية النشطة:</span> <span id="streakCountVal">0</span> <span id="streakDays">يوم</span>
     </div>
 
     <!-- FUTUR_STREAK_START -->
     <div id="futurStreakBadge" class="bg-rose-950/65 border border-rose-500/80 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-300 inline-flex items-center justify-center gap-1.5 shrink-0">
         <span>الفتور من آخر سجل:</span>
         <span id="futurDaysVal" class="text-rose-400 underline decoration-rose-500/70">0</span>
-        <span>يوم</span>
+        <span id="futurDaysUnit">يوم</span>
     </div>
     <!-- FUTUR_STREAK_END -->
 </div>
@@ -3159,7 +3159,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
                         </span>
                     </h3>
                 </div>
-                <span id="khatmahCardsCountBadge" class="bg-slate-800 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full shrink-0">0 بطاقات</span>
+                <span id="khatmahCardsCountBadge" class="bg-slate-800 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full shrink-0">0 بطاقة</span>
             </div>
             <div id="khatmahCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 transition-all duration-300"></div>
         </div>
@@ -3408,7 +3408,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
                 <option value="قراءة" id="filterReading">قراءة</option>
                 <option value="صلاة على النبي" id="filterPrayer">صلاة على النبي ﷺ</option>
             </select>
-            <span id="entriesCountBadge" class="bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-full">0 سجلات</span>
+            <span id="entriesCountBadge" class="bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-full">0 سجل</span>
         </div>
     </div>
 
@@ -5671,7 +5671,15 @@ window.dedupeLeaderboardPlayers = function(list) {
             }
         }
 
-        function renderStats() {
+        function formatKhatmahLabel(count, fallbackSuffix) {
+    const n = Math.abs(Number(count) || 0);
+    if (n === 1) return 'ختمة واحدة';
+    if (n === 2) return 'ختمتان';
+    const suffix = (n >= 3 && n <= 10) ? 'ختمات' : (fallbackSuffix || 'ختمة');
+    return `${formatLargeNumber(n)} ${suffix}`;
+}
+
+function renderStats() {
     const t = translations.ar || {};
     let totalPrayers = entries.filter(e => e.type === 'صلاة على النبي').reduce((acc, curr) => acc + Math.abs(curr.count || 0), 0);
     let hifzVerses = entries.filter(e => e.type === 'حفظ').reduce((acc, curr) => acc + Math.abs(curr.count || 0), 0);
@@ -5719,7 +5727,9 @@ const formatPctHtml = (pct, gradientClass) =>
     safeSetText('statHifzCount', formatLargeNumber(hifzCount));
     safeSetText('statTotalLetters', formatLargeNumber(totalLetters));
     safeSetText('statTotalRewards', formatLargeNumber(totalRewards));
-    safeSetText('streakCountVal', formatLargeNumber(entries.length > 0 ? new Set(entries.map(e => e.date)).size : 0));
+    const streakDaysCount = entries.length > 0 ? new Set(entries.map(e => e.date)).size : 0;
+    safeSetText('streakCountVal', formatLargeNumber(streakDaysCount));
+    safeSetText('streakDays', typeof getArabicDayUnit === 'function' ? getArabicDayUnit(streakDaysCount) : (streakDaysCount >= 3 && streakDaysCount <= 10 ? 'أيام' : (streakDaysCount >= 11 ? 'يوماً' : 'يوم')));
     safeSetText('statTotalPrayers', formatLargeNumber(totalPrayers));
 
     const totalQuran = 6236;
@@ -5727,7 +5737,7 @@ const formatPctHtml = (pct, gradientClass) =>
     const hifzKhatmat = Math.floor(hifzVerses / totalQuran);
     const hifzRem = hifzVerses % totalQuran;
     const hifzPct = (hifzRem / totalQuran) * 100;
-    safeSetText('hifzKhatmatBadge', `${formatLargeNumber(hifzKhatmat)} ${t.badgeKhatmatSuffix}`);
+    safeSetText('hifzKhatmatBadge', formatKhatmahLabel(hifzKhatmat, t.badgeKhatmatSuffix));
     safeSetHtml('hifzPercentText', formatPctHtml(hifzPct, hifzGrad));
     safeSetHtml('hifzCountText', formatCountHtml(hifzRem, hifzGrad));
     const hb = document.getElementById('hifzBarFill');
@@ -5736,7 +5746,7 @@ const formatPctHtml = (pct, gradientClass) =>
     const murWerdKhatmat = Math.floor(murajaahVerses / totalQuran);
     const murWerdRem = murajaahVerses % totalQuran;
     const murWerdPct = (murWerdRem / totalQuran) * 100;
-    safeSetText('murWerdKhatmatBadge', `${formatLargeNumber(murWerdKhatmat)} ${t.badgeKhatmatSuffix}`);
+    safeSetText('murWerdKhatmatBadge', formatKhatmahLabel(murWerdKhatmat, t.badgeKhatmatSuffix));
     safeSetHtml('murWerdPercentText', formatPctHtml(murWerdPct, murGrad));
     safeSetHtml('murWerdCountText', formatCountHtml(murWerdRem, murGrad));
     const mb = document.getElementById('murWerdBarFill');
@@ -5746,7 +5756,7 @@ const formatPctHtml = (pct, gradientClass) =>
     const totalKhatmat = Math.floor(totalVersesRead / totalQuran);
     const totalRem = totalVersesRead % totalQuran;
     const totalPct = (totalRem / totalQuran) * 100;
-    safeSetText('totalKhatmatBadge', `${formatLargeNumber(totalKhatmat)} ${t.badgeKhatmatSuffix}`);
+    safeSetText('totalKhatmatBadge', formatKhatmahLabel(totalKhatmat, t.badgeKhatmatSuffix));
     safeSetHtml('totalPercentText', formatPctHtml(totalPct, totalGrad));
     safeSetHtml('totalCountText', formatCountHtml(totalRem, totalGrad));
     const tb = document.getElementById('totalBarFill');
@@ -5855,6 +5865,8 @@ const formatPctHtml = (pct, gradientClass) =>
             var futurValEl = document.getElementById('futurDaysVal');
             var futurPillEl = document.getElementById('futurStreakBadge');
             if (futurValEl) futurValEl.textContent = String(futurGapDays);
+            var futurUnitEl = document.getElementById('futurDaysUnit');
+            if (futurUnitEl) futurUnitEl.textContent = getArabicDayUnit(futurGapDays);
             if (futurPillEl) {
                 futurPillEl.className = futurGapDays > 0
                     ? 'bg-rose-950/65 border border-rose-500/80 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-300 flex items-center gap-1.5 shrink-0'
@@ -5913,9 +5925,9 @@ const formatPctHtml = (pct, gradientClass) =>
                     }
                 };
 
-                setText('futurWeekDays', wRes.gap + ' يوم', wRes.gap > 0);
-                setText('futurMonthDays', mRes.gap + ' يوم', mRes.gap > 0);
-                setText('futurYearDays', yRes.gap + ' يوم', yRes.gap > 0);
+                setText('futurWeekDays', formatArabicDaysPhrase(wRes.gap), wRes.gap > 0);
+                setText('futurMonthDays', formatArabicDaysPhrase(mRes.gap), mRes.gap > 0);
+                setText('futurYearDays', formatArabicDaysPhrase(yRes.gap), yRes.gap > 0);
 
                 var setSub = function(id, txt) {
                     var el = document.getElementById(id);
@@ -5928,7 +5940,7 @@ const formatPctHtml = (pct, gradientClass) =>
                 var stEl = document.getElementById('futurPanelStatus');
                 if (stEl) {
                     stEl.textContent = (typeof futurGapDays !== 'undefined' && futurGapDays > 0)
-                        ? ('فتور حالي: ' + futurGapDays + ' يوم')
+                        ? ('فتور حالي: ' + formatArabicDaysPhrase(futurGapDays))
                         : 'نشط اليوم (0 يوم فتور حالي)';
                     stEl.className = (typeof futurGapDays !== 'undefined' && futurGapDays > 0)
                         ? 'w-full sm:w-auto text-center text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-950/70 text-rose-300 border border-rose-500/50'
@@ -6821,7 +6833,7 @@ const formatPctHtml = (pct, gradientClass) =>
 
                 var summary = document.getElementById('futurHeatmapSummary');
                 if (summary) {
-                    summary.textContent = 'فتور ' + gapDaysCount + ' يوم | نشط ' + activeDaysCount + ' من ' + totalDays;
+                    summary.textContent = 'فتور ' + formatArabicDaysPhrase(gapDaysCount) + ' | نشط ' + activeDaysCount + ' من ' + totalDays;
                 }
 
                 window.syncFuturViewButtons(window._futurChartView || 'ecg');
@@ -6834,10 +6846,10 @@ const formatPctHtml = (pct, gradientClass) =>
             const badges = [
                 { title: "قاريء الهمة", desc: `إنجاز ${totalPctAll}% من القرآن`, icon: '⭐' },
                 { title: "حافظ السور", desc: `${uniqueCompletedHifz} سورة حفظ مكتملة`, icon: '🏆' },
-                { title: "حافظ الأجزاء", desc: `${completedJuz} من 30 جزءاً`, icon: '📖' },
+                { title: "حافظ الأجزاء", desc: `${formatArabicCount(completedJuz, "جزء", "جزءان", "أجزاء", "جزءاً")} من 30 جزءاً`, icon: '📖' },
                 { title: "مكثر التلاوة", desc: `مستوى ${recitationLevel} · ${formatLargeNumber(totalVersesAll)} آية`, icon: '🌟' },
                 { title: "الصلاة على النبي", desc: `${formatLargeNumber(totalSalat)} صلاة مسجلة 💖`, icon: '<span class="text-emerald-400 text-3xl sm:text-4xl font-extrabold leading-none">ﷺ</span>' },
-                { title: "همة الطاعات", desc: `${activeDays} يوم استمرارية`, icon: '🔥' },
+                { title: "همة الطاعات", desc: `${formatArabicDaysPhrase(activeDays)} استمرارية`, icon: '🔥' },
                 { title: "سفير الخير", desc: "تطبيق مُتَنَافِسُونَ المعتمد", icon: '👑' }
             ];
 /* FUTUR_BADGE_CARD_START */
@@ -7138,7 +7150,7 @@ const formatPctHtml = (pct, gradientClass) =>
 
             // 4. عرض البطاقات وتحديث العداد
             const cardsCountBadge = document.getElementById('khatmahCardsCountBadge');
-            if (cardsCountBadge) cardsCountBadge.textContent = `${masterCardsArray.length} بطاقات`;
+            if (cardsCountBadge) cardsCountBadge.textContent = formatArabicCount(masterCardsArray.length, "بطاقة", "بطاقتان", "بطاقات", "بطاقة");
             masterCardsArray.forEach(item => {
                 container.appendChild(item.elementCreator());
             });
@@ -7268,7 +7280,41 @@ const formatPctHtml = (pct, gradientClass) =>
             }
         }
 
-        function renderTable() {
+        function formatArabicCount(count, singular, dual, fewPlural, manySingular) {
+    const n = Math.abs(Number(count) || 0);
+    if (n === 0) return `0 ${singular}`;
+    if (n === 1) return dual ? singular : `1 ${singular}`;
+    if (n === 2) return dual || `2 ${singular}`;
+    if (n >= 3 && n <= 10) return `${n} ${fewPlural}`;
+    return `${n} ${manySingular || singular}`;
+}
+
+function formatArabicCount(count, singular, dual, fewPlural, manySingular) {
+    const n = Math.abs(Number(count) || 0);
+    if (n === 0) return `0 ${singular}`;
+    if (n === 1) return `1 ${singular}`;
+    if (n === 2) return dual || `2 ${singular}`;
+    if (n >= 3 && n <= 10) return `${n} ${fewPlural}`;
+    return `${n} ${manySingular || singular}`;
+}
+
+function getArabicDayUnit(count) {
+    const n = Math.abs(Number(count) || 0);
+    if (n >= 3 && n <= 10) return 'أيام';
+    if (n >= 11) return 'يوماً';
+    return 'يوم';
+}
+
+function formatArabicDaysPhrase(count) {
+    const n = Math.abs(Number(count) || 0);
+    if (n === 0) return '0 يوم';
+    if (n === 1) return 'يوم واحد';
+    if (n === 2) return 'يومان';
+    if (n >= 3 && n <= 10) return `${n} أيام`;
+    return `${n} يوماً`;
+}
+
+function renderTable() {
             const tbody = document.getElementById('entriesTableBody');
             if (!tbody) return;
             tbody.innerHTML = '';
@@ -7287,8 +7333,9 @@ const formatPctHtml = (pct, gradientClass) =>
 
             const badge = document.getElementById('entriesCountBadge');
             if (badge) {
-                let formatTxt = t.entriesCountFormat || "من {total} سجلات";
-                badge.textContent = `${filteredEntries.length} ${formatTxt.replace('{total}', entries.length)}`;
+                const filteredLabel = formatArabicCount(filteredEntries.length, 'سجل', 'سجلان', 'سجلات', 'سجلاً');
+                const totalLabel = formatArabicCount(entries.length, 'سجل', 'سجلان', 'سجلات', 'سجلاً');
+                badge.textContent = `${filteredLabel} من ${totalLabel}`;
             }
 
             if (filteredEntries.length === 0) {
@@ -10770,7 +10817,7 @@ ${window.location.href}`;
             </div>
             <div class="ext-flow-wrap ext-flow-red shrink-0">
                 <button onclick="scrollToSmartSection('smartSecMutafallit')" class="ext-flow-inner whitespace-nowrap bg-slate-950 hover:bg-slate-900 text-red-300 text-xs font-bold px-3.5 py-1.5 transition flex items-center gap-1.5">
-                    <span>🔔 مراجعة المتفلت (<span id="mutafallitNavDaysLabel">14</span> يوماً)</span>
+                    <span>🔔 مراجعة المتفلت (<span id="mutafallitNavDaysLabel">14 يوماً</span>)</span>
                     <span id="mutafallitNavBadge" class="bg-red-600 text-white text-[10px] px-1.5 py-0.2 rounded-full font-black">0</span>
                 </button>
             </div>
@@ -10877,7 +10924,7 @@ ${window.location.href}`;
             <div class="smart-title-glow-red inline-block mb-1">
                 <div class="smart-title-glow-inner bg-slate-950 px-3.5 py-1.5">
                     <h3 class="font-black text-sm sm:text-base md:text-lg text-red-400 flex items-center gap-2 whitespace-nowrap">
-                        <span>🔔</span> 3. تنبيه المتفلت (<span id="mutafallitTitleDaysLabel">14</span> ي)
+                        <span>🔔</span> 3. تنبيه المتفلت (<span id="mutafallitTitleDaysLabel">14 يوماً</span>)
                     </h3>
                 </div>
             </div>
@@ -10888,7 +10935,7 @@ ${window.location.href}`;
                 <div class="reminder-shine-inner flex items-center gap-1.5 px-3 py-1.5">
                     <label for="mutafallitDaysInput" class="text-[11px] font-bold text-slate-300">مدة التذكير (بالأيام):</label>
                     <input type="number" id="mutafallitDaysInput" min="1" max="365" value="14" oninput="saveMutafallitDays()" onchange="saveMutafallitDays()" class="w-16 bg-slate-900 border border-red-500/50 rounded-lg px-2 py-1 text-center text-red-300 font-black text-xs focus:outline-none focus:border-red-400">
-                    <span class="text-[11px] text-slate-400 font-bold">يوم</span>
+                    <span id="mutafallitInputDaysUnit" class="text-[11px] text-slate-400 font-bold">يوم</span>
                 </div>
             </div>
             <span id="mutafallitStatusPill" class="text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700 px-3 py-1.5 rounded-xl">جميع سورك متعاهدة ✅</span>
@@ -11346,10 +11393,33 @@ function renderVisualKhatmahMap() {
         if (daysInp && document.activeElement !== daysInp) {
             daysInp.value = thresholdDays;
         }
+
         const titleDaysEl = document.getElementById('mutafallitTitleDaysLabel');
         const navDaysEl = document.getElementById('mutafallitNavDaysLabel');
-        if (titleDaysEl) titleDaysEl.textContent = thresholdDays;
-        if (navDaysEl) navDaysEl.textContent = thresholdDays;
+        const inputUnitEl = document.getElementById('mutafallitInputDaysUnit');
+
+        const formatThresholdPhrase = (days) => {
+            if (typeof formatArabicDaysPhrase === 'function') {
+                return formatArabicDaysPhrase(days);
+            }
+            const n = Math.abs(Number(days) || 0);
+            if (n === 1) return 'يوم واحد';
+            if (n === 2) return 'يومان';
+            if (n >= 3 && n <= 10) return `${n} أيام`;
+            return `${n} يوماً`;
+        };
+
+        const resolveDayUnit = (days) => {
+            const n = Math.abs(Number(days) || 0);
+            if (n === 2) return 'يومان';
+            if (n >= 3 && n <= 10) return 'أيام';
+            if (n >= 11) return 'يوماً';
+            return 'يوم';
+        };
+
+        if (titleDaysEl) titleDaysEl.textContent = formatThresholdPhrase(thresholdDays);
+        if (navDaysEl) navDaysEl.textContent = formatThresholdPhrase(thresholdDays);
+        if (inputUnitEl) inputUnitEl.textContent = resolveDayUnit(thresholdDays);
 
         const lastReviewMap = {};
         entries.forEach(e => {
@@ -11399,15 +11469,40 @@ function renderVisualKhatmahMap() {
         const listContainer = document.getElementById('mutafallitListContainer');
         if (!listContainer) return;
 
+        const formatOverdueSurahsCount = (count) => {
+            if (typeof formatArabicCount === 'function') {
+                return formatArabicCount(count, 'سورة', 'سورتان', 'سور', 'سورة');
+            }
+            const n = Math.abs(Number(count) || 0);
+            if (n === 1) return '1 سورة';
+            if (n === 2) return 'سورتان';
+            if (n >= 3 && n <= 10) return `${n} سور`;
+            return `${n} سورة`;
+        };
+
+        const formatSinceDays = (days) => {
+            if (typeof formatArabicDaysPhrase === 'function') {
+                return formatArabicDaysPhrase(days);
+            }
+            const n = Math.abs(Number(days) || 0);
+            if (n === 1) return 'يوم واحد';
+            if (n === 2) return 'يومان';
+            if (n >= 3 && n <= 10) return `${n} أيام`;
+            return `${n} يوماً`;
+        };
+
         if (overdueList.length === 0) {
             if (statusPill) {
                 statusPill.textContent = 'جميع سورك متعاهدة ✅';
                 statusPill.className = 'mutafallit-status-ok text-xs font-black px-3.5 py-1.5 rounded-xl border inline-flex items-center gap-1.5';
             }
-            listContainer.innerHTML = `<div class="col-span-full text-center text-xs text-slate-300 py-4 bg-slate-950/80 rounded-xl border border-slate-800">ما شاء الله! لا توجد أي سورة مضى عليها ${thresholdDays} يوماً فأكثر دون مراجعة.</div>`;
+            const thresholdPhrase = typeof formatArabicDaysPhrase === 'function'
+                ? formatArabicDaysPhrase(thresholdDays)
+                : `${thresholdDays} يوماً`;
+            listContainer.innerHTML = `<div class="col-span-full text-center text-xs text-slate-300 py-4 bg-slate-950/80 rounded-xl border border-slate-800">ما شاء الله! لا توجد أي سورة مضى عليها ${thresholdPhrase} فأكثر دون مراجعة.</div>`;
         } else {
             if (statusPill) {
-                statusPill.textContent = `⚠️ ${overdueList.length} سورة تحتاج مراجعة عاجلة`;
+                statusPill.textContent = `⚠️ ${formatOverdueSurahsCount(overdueList.length)} تحتاج مراجعة عاجلة`;
                 statusPill.className = 'mutafallit-status-urgent text-xs font-black px-3.5 py-1.5 rounded-xl border inline-flex items-center gap-1.5 animate-pulse';
             }
             listContainer.innerHTML = overdueList.map(item => `
@@ -11418,7 +11513,7 @@ function renderVisualKhatmahMap() {
                                 <span>سورة ${item.surahName}</span>
                                 ${item.lastType === 'قراءة' ? '<span class="text-[10px] bg-sky-950 text-sky-300 border border-sky-700 px-1.5 py-0.2 rounded-md font-bold">📖 قراءة</span>' : ''}
                             </div>
-                            <div class="text-[11px] text-red-300 font-bold mt-0.5">منذ ${item.daysAgo} يوماً (${item.lastDateStr})</div>
+                            <div class="text-[11px] text-red-300 font-bold mt-0.5">منذ ${formatSinceDays(item.daysAgo)} (${item.lastDateStr})</div>
                         </div>
                         <button onclick="openSurahFromSmartAddons(${item.surahNum})" class="btn-review-now-pulse bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shrink-0 cursor-pointer">
                             مراجعة الآن 📖
@@ -22359,3 +22454,7 @@ window.closeReleaseModal = () => {
 
 </body>
 </html>
+
+
+
+
