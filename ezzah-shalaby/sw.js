@@ -1,10 +1,11 @@
-﻿const APP_VERSION = 'mutanafisun-pwa-v1.5.5';
+﻿const APP_VERSION = 'mutanafisun-pwa-v1.5.6';
 const CORE_CACHE = `${APP_VERSION}-core`;
 const RUNTIME_CACHE = `${APP_VERSION}-runtime`;
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './tailwind.min.css',
   './manifest.json',
   './preview.png'
 ];
