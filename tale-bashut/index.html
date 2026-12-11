@@ -30,7 +30,7 @@
     <!-- Google Fonts (Non-blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;700&display=swap" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;700&display=swap" crossorigin media="print" onload="this.media='all'">
     <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;700&display=swap">
     </noscript>
@@ -714,15 +714,17 @@ mask-composite: exclude;
     #onlineCountersContent {
         min-height: 62px;
     }
-}
 
 .max-w-7xl.mx-auto.space-y-8 {
+    min-height: 520px;
     overflow-anchor: none;
 }
 
-html.theme-dark body {
-    background-color: #020617;
-    color: #f1f5f9;
+@media (min-width: 1024px) {
+    .max-w-7xl.mx-auto.space-y-8 {
+        min-height: 420px;
+    }
+}
 }
 
 #totalMutanafisunCount,
@@ -2760,7 +2762,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
     </div>
 
     <!-- شريط الانتقال السريع للأقسام (مناسب للجوال واللاب توب) -->
-<div id="quickSectionNavBar" class="w-full min-h-[38px] mt-2.5 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1">
+<div id="quickSectionNavBar" class="w-full mt-2.5 pt-2.5 border-t border-slate-800/80 flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1">
     <span class="text-[11px] font-bold text-slate-400 whitespace-nowrap shrink-0">انتقال سريع:</span>
     <button type="button" onclick="jumpToAppSection('khatmatSection', 'tracksGridContent')" class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-emerald-500/20 text-emerald-300 border border-slate-700 hover:border-emerald-400/40 transition cursor-pointer">🎯 الختمات</button>
     <button type="button" onclick="jumpToAppSection('badgesSection', 'badgesContainer')" class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 bg-slate-800/90 hover:bg-amber-500/20 text-amber-300 border border-slate-700 hover:border-amber-400/40 transition cursor-pointer">🏅 الأوسمة</button>
@@ -2792,7 +2794,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
     </div>
 
     <button type="button" id="openOpinionsModalBtn" onclick="window.openOpinionsModal && window.openOpinionsModal()" class="opinion-gold-sheen relative mx-auto inline-flex shrink-0 items-center gap-2.5 overflow-hidden rounded-xl border border-amber-300/40 bg-slate-950/95 px-5 py-3 text-sm md:text-base font-extrabold text-amber-300 shadow-lg transition hover:border-amber-300/75 hover:bg-slate-900"><span class="h-2.5 w-2.5 rounded-full bg-amber-300"></span><span>آراء الْمُتَنَافِسِينَ</span></button>
-  <div id="onlineCountersContent" class="flex flex-wrap items-center justify-center gap-3.5 w-full lg:w-auto">
+  <div id="onlineCountersContent" class="flex flex-wrap items-center justify-center gap-3.5 w-full lg:w-auto transition-all duration-300">
 <!-- مستطيل إجمالي المتنافسين ببرواز طيفي متحرك هادئ -->
         <div class="spectrum-glow-box">
             <div class="spectrum-glow-inner flex items-center gap-2.5 bg-slate-950/95 px-4 py-2.5">
@@ -3226,7 +3228,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
         </div>
 
         <!-- Charts Section -->
-        <div id="chartsSection" class="bg-slate-900 border border-slate-800 min-h-[420px] p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-4">
+        <div id="chartsSection" class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-xl scroll-mt-24 transition-colors duration-300 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div class="flex items-center gap-3">
                     <button onclick="toggleSectionCollapse('chartsGridContent', this)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-lg shadow transition shrink-0" title="طي / إظهار الرسوم البيانية">➖</button>
@@ -7515,52 +7517,13 @@ window.setSalawatChartRange = function setSalawatChartRange(range) {
     }
 };
 
-let __chartsVisibleOnce = false;
-let __pendingChartArgs = null;
-let __chartObserverStarted = false;
-
-function __ensureChartVisibilityObserver() {
-  if (__chartObserverStarted || typeof IntersectionObserver === "undefined") return;
-  __chartObserverStarted = true;
-  const target = document.getElementById("murajaahChart")
-    || document.getElementById("hifzChart")
-    || document.getElementById("qiraahChart")
-    || document.getElementById("salawatChart");
-  if (!target) {
-    __chartsVisibleOnce = true;
-    return;
-  }
-  const container = target.closest("section, .max-w-7xl, div") || target;
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        __chartsVisibleOnce = true;
-        observer.disconnect();
-        if (__pendingChartArgs) {
-          const queued = __pendingChartArgs;
-          __pendingChartArgs = null;
-          renderCharts(...queued);
-        }
-        break;
-      }
-    }
-  }, { rootMargin: "200px 0px" });
-  observer.observe(container);
-}
-
 function renderCharts(...args) {
-  __ensureChartVisibilityObserver();
   if (typeof Chart === "undefined") {
     window.addEventListener("load", () => {
       try { if (typeof Chart !== "undefined") renderCharts(...args); } catch (_) {}
     }, { once: true });
     return;
   }
-  if (!__chartsVisibleOnce && typeof IntersectionObserver !== "undefined") {
-    __pendingChartArgs = args;
-    return;
-  }
-  __chartsVisibleOnce = true;
   return __renderChartsImpl.apply(this, args);
 }
 function __renderChartsImpl() {
@@ -9710,14 +9673,12 @@ function changeAppTheme(themeName) {
             Chart.defaults.color = chartTextColor;
             Chart.defaults.borderColor = chartGridColor;
         }
-        requestAnimationFrame(() => {
-            if (typeof murajaahChartInstance !== 'undefined' && murajaahChartInstance) {
-                murajaahChartInstance.update('none');
-            }
-            if (typeof hifzChartInstance !== 'undefined' && hifzChartInstance) {
-                hifzChartInstance.update('none');
-            }
-        });
+        if (typeof murajaahChartInstance !== 'undefined' && murajaahChartInstance) {
+            murajaahChartInstance.update();
+        }
+        if (typeof hifzChartInstance !== 'undefined' && hifzChartInstance) {
+            hifzChartInstance.update();
+        }
     } catch(error) {}
 }
 
@@ -12848,15 +12809,15 @@ window.addEventListener("load", scheduleReleaseToastAfterLoad, { once: true });
 (function(){
   function placeInTopBar(){
     if(document.getElementById('openGiftAppBtn')) return true;
-    const candidates = Array.from(document.querySelectorAll('header button, header a, nav button, nav a, button, a'));
-    const anchorEl = candidates.find(el => {
+    const all = Array.from(document.querySelectorAll('button, a, span, div'));
+    const anchorEl = all.find(el => {
       const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
       return (
         t.includes('\u0627\u0644\u0625\u0636\u0627\u0641\u0627\u062a \u0627\u0644\u0630\u0643\u064a\u0629') ||
         t.includes('\u062c\u0648\u0644\u0629 \u062a\u0639\u0631\u064a\u0641\u064a\u0629') ||
         t.includes('\u062e\u062f\u0645\u0627\u062a \u0627\u0644\u0645\u062a\u0646\u0627\u0641\u0633\u0648\u0646') ||
         t.includes('\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637')
-      ) && t.length <= 45;
+      ) && t.length <= 45 && el.querySelectorAll('button, a').length === 0;
     });
     if(!anchorEl) return false;
     const btnAnchor = anchorEl.closest('button, a') || anchorEl;
@@ -12880,21 +12841,14 @@ window.addEventListener("load", scheduleReleaseToastAfterLoad, { once: true });
 
   function startTopInjection(){
     if(placeInTopBar()) return;
-    let settled = false;
-    const finish = () => {
-      settled = true;
-      mo.disconnect();
-      clearInterval(iv);
-    };
     const mo = new MutationObserver(function(){
-      if(!settled && placeInTopBar()) finish();
+      if(placeInTopBar()) mo.disconnect();
     });
-    const observeRoot = document.querySelector('header') || document.body || document.documentElement;
-    mo.observe(observeRoot, { childList: true, subtree: true });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
     let ticks = 0;
     const iv = setInterval(function(){
       ticks++;
-      if(settled || placeInTopBar() || ticks >= 20) finish();
+      if(placeInTopBar() || ticks >= 30) clearInterval(iv);
     }, 200);
   }
 
@@ -22604,6 +22558,7 @@ window.addEventListener("load", scheduleReleaseToastAfterLoad, { once: true });
 
 </body>
 </html>
+
 
 
 
