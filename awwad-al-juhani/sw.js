@@ -1,4 +1,4 @@
-﻿const APP_VERSION = 'mutanafisun-pwa-v1.5.6';
+﻿const APP_VERSION = 'mutanafisun-pwa-v1.5.7';
 const CORE_CACHE = `${APP_VERSION}-core`;
 const RUNTIME_CACHE = `${APP_VERSION}-runtime`;
 
@@ -7,7 +7,9 @@ const ASSETS_TO_CACHE = [
   './index.html',
   './tailwind.min.css',
   './manifest.json',
-  './preview.png'
+  './preview.png',
+  './data/hisn_azkar.json',
+  './data/quran_mutashabihat.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -88,3 +90,4 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
+
