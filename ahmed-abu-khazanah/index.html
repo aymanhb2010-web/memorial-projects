@@ -1213,9 +1213,18 @@ html { transition: background-color 0.5s ease, color 0.5s ease; }
 body { font-family: 'Cairo', 'Cairo Fallback', sans-serif; }
         select option { background-color: #0f172a; color: #f8fafc; }
         @media print {
-            body { background: white !important; color: black !important; }
-            no-print { display: none !important; }
-        }
+    section,
+    section *,
+    .spectrum-card-wrap,
+    .khatmah-card,
+    [class*="opacity-"],
+    [class*="animate-"] {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        animation: none !important;
+    }
+}
         /* Custom Scrollbar */
         .quran-scroll::-webkit-scrollbar { width: 6px; }
         .quran-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -5575,10 +5584,13 @@ window.dedupeLeaderboardPlayers = function(list) {
 
         function resetDataDrawer() {
             if (confirm('هل تريد إعادة تعيين البيانات وإفراغ السجل بالكامل؟')) {
+                const currentList = Array.isArray(window.entries)
+                    ? window.entries
+                    : (typeof entries !== 'undefined' && Array.isArray(entries) ? entries : []);
+
                 // 1. حساب الصلوات والآيات الموجودة في السجل لخصمها من السحاب
                 let totalSalawatToDeduct = 0, totalVersesToDeduct = 0;
-        const entries = Array.isArray(window.entries) ? window.entries : (typeof records !== 'undefined' && Array.isArray(records) ? records : []);
-                entries.forEach(item => {
+                currentList.forEach(item => {
                     const c = Math.abs(item.count || 0);
                     if (item.type === 'صلاة على النبي') {
                         totalSalawatToDeduct += c;
@@ -5594,8 +5606,12 @@ window.dedupeLeaderboardPlayers = function(list) {
                     window.updateCloudVerses(-totalVersesToDeduct);
                 }
 
-                // 2. إفراغ السجل وتحديث البقية (سور المراجعة والختمات ستُخصم تلقائياً عبر renderAll)
-                entries = [];
+                // 2. إفراغ المصفوفة العامة و window.entries معاً
+                window.entries = [];
+                if (typeof entries !== 'undefined') {
+                    entries = [];
+                }
+
                 saveToLocalStorage();
                 renderAll();
             }
@@ -5628,28 +5644,36 @@ window.dedupeLeaderboardPlayers = function(list) {
                 reader.onload = function(e) {
                     try {
                         const importedData = JSON.parse(e.target.result);
-                        
+                        if (!Array.isArray(importedData)) {
+                            alert('ملف JSON غير صالح!');
+                            event.target.value = '';
+                            return;
+                        }
+
+                        const currentList = Array.isArray(window.entries)
+                            ? window.entries
+                            : (typeof entries !== 'undefined' && Array.isArray(entries) ? entries : []);
+
                         // 1. حساب الإحصائيات القديمة قبل الاستيراد لمعرفة الفارق (للصلوات والآيات فقط)
                         let oldSalawat = 0, oldVerses = 0;
-        let entries = Array.isArray(window.entries) ? window.entries : (typeof records !== 'undefined' && Array.isArray(records) ? records : []);
-                        entries.forEach(item => {
+                        currentList.forEach(item => {
                             const c = Math.abs(item.count || 0);
                             if (item.type === 'صلاة على النبي') oldSalawat += c;
                             else oldVerses += c;
                         });
 
                         // 2. معالجة البيانات المستوردة وتصحيح نطاقاتها
-                        entries = importedData.map(item => {
+                        const updatedEntries = importedData.map(item => {
                             const sObj = surahsData.find(s => s.name === item.surah);
                             let originalFrom = item.from !== undefined ? parseInt(item.from) : 1;
                             let originalTo = item.to !== undefined ? parseInt(item.to) : originalFrom;
-                            
+
                             if (isNaN(originalFrom)) originalFrom = 1;
                             if (isNaN(originalTo)) originalTo = originalFrom;
-                            
+
                             let f = Math.min(originalFrom, originalTo);
                             let t = Math.max(originalFrom, originalTo);
-                            
+
                             let c = item.type === 'صلاة على النبي' ? Math.abs(item.count || originalTo) : Math.abs((t - f) + 1);
                             if (item.type !== 'صلاة على النبي' && sObj && c > sObj.total) c = sObj.total;
 
@@ -5662,15 +5686,21 @@ window.dedupeLeaderboardPlayers = function(list) {
                             };
                         });
 
+                        // تحديث المصفوفة العامة و window.entries معاً
+                        window.entries = updatedEntries;
+                        if (typeof entries !== 'undefined') {
+                            entries = updatedEntries;
+                        }
+
                         // 3. حساب الإحصائيات الجديدة بعد الاستيراد
                         let newSalawat = 0, newVerses = 0;
-                        entries.forEach(item => {
+                        updatedEntries.forEach(item => {
                             const c = Math.abs(item.count || 0);
                             if (item.type === 'صلاة على النبي') newSalawat += c;
                             else newVerses += c;
                         });
 
-                        // 4. 🌟 رفع الفارق تلقائياً إلى سحابة Firebase (أما سور المراجعة والختمات فسترفعها renderAll تلقائياً)
+                        // 4. رفع الفارق تلقائياً إلى سحابة Firebase (أما سور المراجعة والختمات فسترفعها renderAll تلقائياً)
                         const diffSalawat = newSalawat - oldSalawat;
                         const diffVerses = newVerses - oldVerses;
 
@@ -5683,10 +5713,12 @@ window.dedupeLeaderboardPlayers = function(list) {
 
                         saveToLocalStorage();
                         renderAll();
+                        event.target.value = '';
                         alert('تم استيراد ملف JSON ومزامنة الأرقام مع السحابة بنجاح!');
                     } catch (err) {
                         console.error(err);
                         alert('ملف JSON غير صالح!');
+                        event.target.value = '';
                     }
                 };
                 reader.readAsText(file);
@@ -5710,6 +5742,7 @@ function renderStats() {
     let hifzCount = entries.filter(e => e.type === 'حفظ').length;
     
     let totalLetters = entries.reduce((acc, curr) => {
+        if (curr.type === 'صلاة على النبي') return acc;
         if (curr.letters) return acc + curr.letters;
         const sObj = surahsData.find(s => s.name === curr.surah);
         const count = Math.abs(curr.count || 5);
