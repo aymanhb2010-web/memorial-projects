@@ -4343,10 +4343,12 @@ async function updateAllGroupCounters() {
 
     const actorPrevKey = 'mutanafisun_last_review_' + reviewActorId;
     const fallbackPrev = localStorage.getItem('mutanafisun_synced_review');
-    const lastSyncedReview = parseInt(
-        localStorage.getItem(actorPrevKey) ?? (fallbackPrev !== null ? fallbackPrev : '0'),
-        10
-    ) || 0;
+    const rawPrev = localStorage.getItem(actorPrevKey) ?? fallbackPrev;
+
+    // عند أول فتح في أصل/متصفح جديد بدون مرجع سابق، نعتمد القيمة الحالية كنقطة بداية دون قفزة وهمية
+    const lastSyncedReview = rawPrev !== null
+        ? (parseInt(rawPrev, 10) || 0)
+        : totalReviewSurahCompletions;
 
     const diffReview = totalReviewSurahCompletions - lastSyncedReview;
     if (diffReview !== 0 && typeof window.updateCloudReview === 'function') {
@@ -4356,14 +4358,18 @@ async function updateAllGroupCounters() {
     localStorage.setItem('mutanafisun_synced_review', String(totalReviewSurahCompletions));
 
     // 4. مزامنة الختمات الكاملة مع السحاب
-    const lastSyncedKhatmat = parseInt(localStorage.getItem('mutanafisun_synced_khatmat') || '0', 10);
+    const rawKhatmatPrev = localStorage.getItem('mutanafisun_synced_khatmat');
+    const lastSyncedKhatmat = rawKhatmatPrev !== null
+        ? (parseInt(rawKhatmatPrev, 10) || 0)
+        : userCompletedKhatmat;
+
     const diffKhatmat = userCompletedKhatmat - lastSyncedKhatmat;
     if (diffKhatmat !== 0 && typeof window.updateCloudKhatmat === 'function') {
         window.updateCloudKhatmat(diffKhatmat);
-        localStorage.setItem('mutanafisun_synced_khatmat', userCompletedKhatmat.toString());
     }
+    localStorage.setItem('mutanafisun_synced_khatmat', userCompletedKhatmat.toString());
 
-    // 5. حساب إحصائيات المستخدم الشخصية ومزامنتها مع لوحة المتصدرين (Leaderboard - يشمل الحفظ والمراجعة والقراءة)
+    // 5. حساب إحصائيات المستخدم الشخصية ومزامنتها مع لوحة المتصدرين
     let myPersonalVerses = 0;
     let myPersonalSalawat = 0;
     let myReadingVerses = 0;
@@ -5619,39 +5625,25 @@ window.dedupeLeaderboardPlayers = function(list) {
         }
 
         function resetDataDrawer() {
-            if (confirm('هل تريد إعادة تعيين البيانات وإفراغ السجل بالكامل؟')) {
-                const currentList = Array.isArray(window.entries)
-                    ? window.entries
-                    : (typeof entries !== 'undefined' && Array.isArray(entries) ? entries : []);
-
-                // 1. حساب الصلوات والآيات الموجودة في السجل لخصمها من السحاب
-                let totalSalawatToDeduct = 0, totalVersesToDeduct = 0;
-                currentList.forEach(item => {
-                    const c = Math.abs(item.count || 0);
-                    if (item.type === 'صلاة على النبي') {
-                        totalSalawatToDeduct += c;
-                    } else {
-                        totalVersesToDeduct += c;
-                    }
-                });
-
-                if (totalSalawatToDeduct > 0 && typeof window.updateCloudSalawat === 'function') {
-                    window.updateCloudSalawat(-totalSalawatToDeduct);
-                }
-                if (totalVersesToDeduct > 0 && typeof window.updateCloudVerses === 'function') {
-                    window.updateCloudVerses(-totalVersesToDeduct);
-                }
-
-                // 2. إفراغ المصفوفة العامة و window.entries معاً
-                window.entries = [];
-                if (typeof entries !== 'undefined') {
-                    entries = [];
-                }
-
-                saveToLocalStorage();
-                renderAll();
-            }
+    if (confirm('هل تريد إعادة تعيين البيانات وإفراغ السجل بالكامل؟')) {
+        // 1. إفراغ المصفوفة العامة و window.entries معاً دون خصم من العدادات السحابية
+        window.entries = [];
+        if (typeof entries !== 'undefined') {
+            entries = [];
         }
+
+        // 2. مواءمة مرجع مزامنة سور المراجعة والختمات محلياً حتى لا يُحسب تفريغ المحلي كخصم سحابي
+        const uid = localStorage.getItem('mutanafisun_stable_uid');
+        if (uid) {
+            localStorage.setItem('mutanafisun_last_review_' + uid, '0');
+        }
+        localStorage.setItem('mutanafisun_synced_review', '0');
+        localStorage.setItem('mutanafisun_synced_khatmat', '0');
+
+        saveToLocalStorage();
+        renderAll();
+    }
+}
 
         function printReport() {
             window.print();
@@ -9129,7 +9121,9 @@ function renderAll() {
     renderKhatmahCards();
     renderTable();
     renderCharts();
-    updateAllGroupCounters();
+    if (typeof updateAllGroupCounters === 'function') {
+        updateAllGroupCounters();
+    }
 }
 
 // التهيئة عند تحميل الصفحة واسترجاع آخر نوع إدخال مفضل
@@ -9905,12 +9899,69 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let heartbeatTimer = null;
 
+    function getRegisteredCloudNameStatus() {
+        const rawInput = document.getElementById('usernameInput')?.value;
+        const rawStorage = localStorage.getItem('quran_username') || '';
+        const cleanName = String((rawInput !== undefined && rawInput !== null && String(rawInput).trim() !== '') ? rawInput : rawStorage)
+            .trim()
+            .replace(/\s+/g, ' ');
+
+        if (!cleanName || cleanName.length < 2) {
+            return { ok: false, reason: 'تم الحفظ محلياً فقط. للمشاركة في السحابة سجّل اسماً غير مكرر.' };
+        }
+
+        const isPlaceholder = (typeof isPlaceholderLeaderboardName === 'function')
+            ? isPlaceholderLeaderboardName(cleanName)
+            : /^(متنافس|منافس|مستخدم|ضيف|تجربة|زائر|مجهول)(\s*\d*)?$/i.test(cleanName);
+
+        if (isPlaceholder) {
+            return { ok: false, reason: 'تم الحفظ محلياً فقط. للمشاركة في السحابة سجّل اسماً غير مكرر.' };
+        }
+
+        const state = window.latestLeaderboardState || {};
+        const myId = String(state.myId || localStorage.getItem('mutanafisun_stable_uid') || localStorage.getItem('mutanafisun_user_id') || '').trim();
+        const players = Array.isArray(state.players) ? state.players : [];
+
+        const isDuplicate = players.some(p => {
+            if (!p) return false;
+            const pid = String(p.id || p.uid || '').trim();
+            if (myId && pid && pid === myId) return false;
+            const pname = String(p.name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+            return pname && pname === cleanName.toLowerCase();
+        });
+
+        if (isDuplicate) {
+            return { ok: false, reason: 'الاسم مكرر (تم الحفظ محلياً فقط). غيّر الاسم للمشاركة في السحابة.' };
+        }
+
+        return { ok: true, name: cleanName };
+    }
+
+    function canApplyCloudDelta(amount, notifyOnBlock = false) {
+        const num = Number(amount);
+        if (!Number.isFinite(num) || num === 0) return false;
+        if (num < 0) return true;
+
+        const status = getRegisteredCloudNameStatus();
+        if (!status.ok) {
+            if (notifyOnBlock && !window.__cloudNameAlertShown) {
+                window.__cloudNameAlertShown = true;
+                alert(status.reason);
+                setTimeout(() => { window.__cloudNameAlertShown = false; }, 1500);
+            }
+            return false;
+        }
+        return true;
+    }
+
     // دوال التحديث السحابي (متاحة عند الطلب الفعلي)
     window.updateCloudSalawat = async function(amount) {
+        const delta = Number(amount);
+        if (!canApplyCloudDelta(delta, true)) return;
         try {
             await ensureAnonAuth();
             await runTransaction(totalSalawatRef, (currentVal) => {
-                return Math.max(0, (currentVal || 0) + amount);
+                return Math.max(0, (currentVal || 0) + delta);
             });
         } catch (err) {
             console.warn('Cloud sync skipped:', err);
@@ -9918,10 +9969,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.updateCloudVerses = async function(amount) {
+        const delta = Number(amount);
+        if (!canApplyCloudDelta(delta, true)) return;
         try {
             await ensureAnonAuth();
             await runTransaction(totalVersesRef, (currentVal) => {
-                return Math.max(0, (currentVal || 0) + amount);
+                return Math.max(0, (currentVal || 0) + delta);
             });
         } catch (err) {
             console.warn('Cloud sync skipped:', err);
@@ -9929,24 +9982,28 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.updateCloudReview = async function(amount, syncedTotal) {
-    try {
-        await ensureAnonAuth();
-        await runTransaction(totalReviewRef, (currentVal) => {
-            return Math.max(0, (currentVal || 0) + amount);
-        });
-        if (typeof syncedTotal !== 'undefined') {
-            localStorage.setItem('mutanafisun_synced_review', String(syncedTotal));
+        const delta = Number(amount);
+        if (!canApplyCloudDelta(delta, false)) return;
+        try {
+            await ensureAnonAuth();
+            await runTransaction(totalReviewRef, (currentVal) => {
+                return Math.max(0, (currentVal || 0) + delta);
+            });
+            if (typeof syncedTotal !== 'undefined') {
+                localStorage.setItem('mutanafisun_synced_review', String(syncedTotal));
+            }
+        } catch (err) {
+            console.warn('Cloud sync skipped:', err);
         }
-    } catch (err) {
-        console.warn('Cloud sync skipped:', err);
-    }
-};
+    };
 
     window.updateCloudKhatmat = async function(amount) {
+        const delta = Number(amount);
+        if (!canApplyCloudDelta(delta, false)) return;
         try {
             await ensureAnonAuth();
             await runTransaction(totalKhatmatRef, (currentVal) => {
-                return Math.max(0, (currentVal || 0) + amount);
+                return Math.max(0, (currentVal || 0) + delta);
             });
         } catch (err) {
             console.warn('Cloud sync skipped:', err);
@@ -10063,6 +10120,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    function bindLiveStatCounter(statRef, elementId, fallbackValue = 0) {
+        onValue(statRef, (snap) => {
+            const val = snap.exists() ? snap.val() : fallbackValue;
+            const num = Number(val);
+            const safeVal = Number.isFinite(num) && num >= 0 ? num : fallbackValue;
+            const el = document.getElementById(elementId);
+            if (el) {
+                el.innerText = typeof formatLargeNumber === 'function'
+                    ? formatLargeNumber(safeVal)
+                    : safeVal.toLocaleString('en-US');
+            }
+        });
+    }
+
     // تشغيل المستمعات الحية بعد استقرار الصفحة لتخفيف الحمل الابتدائي على الجوال
     function startRealtimeListeners() {
         if (window.__rtListenersStarted) return;
@@ -10123,39 +10194,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }).catch(err => console.error("Transaction failed:", err));
         }
 
-        onValue(totalVisitorsRef, (snap) => {
-            const total = snap.val() || 1;
-            const totalEl = document.getElementById("totalMutanafisunCount");
-            if (totalEl) totalEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(total) : total.toLocaleString('en-US');
-        });
+        bindLiveStatCounter(totalVisitorsRef, "totalMutanafisunCount", 1);
 
         // 3. 🌟 عداد الصلاة على النبي الإجمالي
-        onValue(totalSalawatRef, (snap) => {
-            const totalSalawat = snap.val() || 0;
-            const salawatEl = document.getElementById("totalSalawatCounter");
-            if (salawatEl) salawatEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(totalSalawat) : totalSalawat.toLocaleString('en-US');
-        });
+        bindLiveStatCounter(totalSalawatRef, "totalSalawatCounter", 0);
 
         // 4. 🌟 عداد إجمالي الآيات الشاملة (جماعي سحابي)
-        onValue(totalVersesRef, (snap) => {
-            const totalVerses = snap.val() || 0;
-            const versesEl = document.getElementById("totalCombinedVersesCounter");
-            if (versesEl) versesEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(totalVerses) : totalVerses.toLocaleString('en-US');
-        });
+        bindLiveStatCounter(totalVersesRef, "totalCombinedVersesCounter", 0);
 
         // 5. 🌟 عداد سور المراجعة (جماعي سحابي)
-        onValue(totalReviewRef, (snap) => {
-            const totalReview = snap.val() || 0;
-            const reviewEl = document.getElementById("totalReviewSurahsCounter");
-            if (reviewEl) reviewEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(totalReview) : totalReview.toLocaleString('en-US');
-        });
+        bindLiveStatCounter(totalReviewRef, "totalReviewSurahsCounter", 0);
 
         // 6. 🌟 عداد ختم القرآن كاملاً (114 سورة كاملة الآيات)
-        onValue(totalKhatmatRef, (snap) => {
-            const totalKhatmat = snap.val() || 0;
-            const khatamatEl = document.getElementById("totalHifzKhatamatCounter");
-            if (khatamatEl) khatamatEl.innerText = typeof formatLargeNumber === 'function' ? formatLargeNumber(totalKhatmat) : totalKhatmat.toLocaleString('en-US');
-        });
+        bindLiveStatCounter(totalKhatmatRef, "totalHifzKhatamatCounter", 0);
 
         // مستمع لوحة المتصدرين
         onValue(leaderboardRef, (snap) => {
@@ -10551,6 +10602,52 @@ document.addEventListener('DOMContentLoaded', () => {
             if (data.mutafallitDays) localStorage.setItem('mutanafisun_mutafallit_days', data.mutafallitDays);
 
             try { await remove(activeCodeRef); } catch (e) {}
+
+            try {
+                let syncedReviewCount = 0;
+                let khatmatCount = 0;
+                if (typeof surahsData !== 'undefined' && Array.isArray(surahsData) && Array.isArray(entries)) {
+                    const allTrackSurahCompletions = {};
+                    surahsData.forEach(s => {
+                        const reviewCounts = new Array(s.total + 1).fill(0);
+                        const allCounts = new Array(s.total + 1).fill(0);
+                        entries.forEach(entry => {
+                            const type = (entry.type || '').trim();
+                            if (entry.surah === s.name) {
+                                const f = Math.max(1, parseInt(entry.from, 10) || 1);
+                                const t = Math.min(s.total, parseInt(entry.to, 10) || s.total);
+                                if (type.includes('مراجعة') || type === 'Review') {
+                                    for (let i = f; i <= t; i++) reviewCounts[i]++;
+                                }
+                                if (type.includes('حفظ') || type.includes('مراجعة') || type === 'Hifz' || type === 'Review') {
+                                    for (let i = f; i <= t; i++) allCounts[i]++;
+                                }
+                            }
+                        });
+                        let minReview = Infinity;
+                        let minAll = Infinity;
+                        for (let i = 1; i <= s.total; i++) {
+                            if (reviewCounts[i] < minReview) minReview = reviewCounts[i];
+                            if (allCounts[i] < minAll) minAll = allCounts[i];
+                        }
+                        syncedReviewCount += (minReview === Infinity ? 0 : minReview);
+                        allTrackSurahCompletions[s.name] = (minAll === Infinity ? 0 : minAll);
+                    });
+
+                    let minKhatmat = Infinity;
+                    surahsData.forEach(s => {
+                        if (allTrackSurahCompletions[s.name] < minKhatmat) {
+                            minKhatmat = allTrackSurahCompletions[s.name];
+                        }
+                    });
+                    khatmatCount = (minKhatmat === Infinity ? 0 : minKhatmat);
+                }
+
+                localStorage.setItem('mutanafisun_synced_review', String(syncedReviewCount));
+                localStorage.setItem('mutanafisun_synced_khatmat', String(khatmatCount));
+                const uid = localStorage.getItem('mutanafisun_stable_uid') || localStorage.getItem('mutanafisun_user_id');
+                if (uid) localStorage.setItem('mutanafisun_last_review_' + uid, String(syncedReviewCount));
+            } catch (e) {}
 
             if (typeof renderAll === 'function') renderAll();
             if (typeof renderSmartAddonsDashboard === 'function') renderSmartAddonsDashboard();
