@@ -4255,8 +4255,15 @@ function formatLargeNumber(num) {
 }
 
 // دالة تحديث العدادات الجماعية
-function updateAllGroupCounters() {
-    if (!Array.isArray(entries)) return;
+async function updateAllGroupCounters() {
+    const sourceEntries = (typeof entries !== 'undefined' && Array.isArray(entries))
+        ? entries
+        : (Array.isArray(window.entries)
+            ? window.entries
+            : ((typeof records !== 'undefined' && Array.isArray(records)) ? records : null));
+
+    if (!Array.isArray(sourceEntries)) return;
+    window.entries = sourceEntries;
 
     let totalReviewSurahCompletions = 0; // إجمالي السور المكتملة في المراجعة (شامل التكرار الكامل)
     let allTrackSurahCompletions = {};   // لتتبع اكتمال الـ 114 سورة لحساب الختمات الكاملة
@@ -4265,12 +4272,11 @@ function updateAllGroupCounters() {
         let reviewAyahCounts = new Array(s.total + 1).fill(0);
         let allAyahCounts = new Array(s.total + 1).fill(0);
 
-        const entries = Array.isArray(window.entries) ? window.entries : (typeof records !== 'undefined' && Array.isArray(records) ? records : []);
-        entries.forEach(entry => {
+        sourceEntries.forEach(entry => {
             const type = (entry.type || '').trim();
             if (entry.surah === s.name) {
-                let f = Math.max(1, parseInt(entry.from) || 1);
-                let t = Math.min(s.total, parseInt(entry.to) || s.total);
+                let f = Math.max(1, parseInt(entry.from, 10) || 1);
+                let t = Math.min(s.total, parseInt(entry.to, 10) || s.total);
 
                 // 1. تتبع آيات المراجعة فقط
                 if (type.includes('مراجعة') || type === 'Review') {
@@ -4311,13 +4317,43 @@ function updateAllGroupCounters() {
     });
     if (userCompletedKhatmat === Infinity) userCompletedKhatmat = 0;
 
-    // 3. مزامنة سور المراجعة المكتملة مع السحاب
-    const lastSyncedReview = parseInt(localStorage.getItem('mutanafisun_synced_review') || '0', 10);
+    // 3. مزامنة سور المراجعة المكتملة مع السحاب (مرتبط مباشرة بمعرّف لوحة المتصدرين عند توفره)
+    const leaderboardId = (window.latestLeaderboardState && window.latestLeaderboardState.myId)
+        ? String(window.latestLeaderboardState.myId).trim()
+        : '';
+
+    const uidKey = 'mutanafisun_stable_uid';
+    let reviewActorId = localStorage.getItem(uidKey) || '';
+
+    if (leaderboardId) {
+        if (reviewActorId && reviewActorId !== leaderboardId) {
+            const oldKey = 'mutanafisun_last_review_' + reviewActorId;
+            const newKey = 'mutanafisun_last_review_' + leaderboardId;
+            const oldVal = localStorage.getItem(oldKey);
+            if (oldVal !== null && localStorage.getItem(newKey) === null) {
+                localStorage.setItem(newKey, oldVal);
+            }
+        }
+        reviewActorId = leaderboardId;
+        localStorage.setItem(uidKey, reviewActorId);
+    } else if (!reviewActorId) {
+        reviewActorId = 'u_' + Math.random().toString(36).slice(2, 11);
+        localStorage.setItem(uidKey, reviewActorId);
+    }
+
+    const actorPrevKey = 'mutanafisun_last_review_' + reviewActorId;
+    const fallbackPrev = localStorage.getItem('mutanafisun_synced_review');
+    const lastSyncedReview = parseInt(
+        localStorage.getItem(actorPrevKey) ?? (fallbackPrev !== null ? fallbackPrev : '0'),
+        10
+    ) || 0;
+
     const diffReview = totalReviewSurahCompletions - lastSyncedReview;
     if (diffReview !== 0 && typeof window.updateCloudReview === 'function') {
-        window.updateCloudReview(diffReview);
-        localStorage.setItem('mutanafisun_synced_review', totalReviewSurahCompletions.toString());
+        await window.updateCloudReview(diffReview, totalReviewSurahCompletions);
     }
+    localStorage.setItem(actorPrevKey, String(totalReviewSurahCompletions));
+    localStorage.setItem('mutanafisun_synced_review', String(totalReviewSurahCompletions));
 
     // 4. مزامنة الختمات الكاملة مع السحاب
     const lastSyncedKhatmat = parseInt(localStorage.getItem('mutanafisun_synced_khatmat') || '0', 10);
@@ -4331,7 +4367,7 @@ function updateAllGroupCounters() {
     let myPersonalVerses = 0;
     let myPersonalSalawat = 0;
     let myReadingVerses = 0;
-    entries.forEach(item => {
+    sourceEntries.forEach(item => {
         const c = Math.abs(item.count || 0);
         if (item.type === 'صلاة على النبي') myPersonalSalawat += c;
         else {
@@ -9892,16 +9928,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.updateCloudReview = async function(amount) {
-        try {
-            await ensureAnonAuth();
-            await runTransaction(totalReviewRef, (currentVal) => {
-                return Math.max(0, (currentVal || 0) + amount);
-            });
-        } catch (err) {
-            console.warn('Cloud sync skipped:', err);
+    window.updateCloudReview = async function(amount, syncedTotal) {
+    try {
+        await ensureAnonAuth();
+        await runTransaction(totalReviewRef, (currentVal) => {
+            return Math.max(0, (currentVal || 0) + amount);
+        });
+        if (typeof syncedTotal !== 'undefined') {
+            localStorage.setItem('mutanafisun_synced_review', String(syncedTotal));
         }
-    };
+    } catch (err) {
+        console.warn('Cloud sync skipped:', err);
+    }
+};
 
     window.updateCloudKhatmat = async function(amount) {
         try {
