@@ -3542,7 +3542,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
                 title="عرض سجل التغييرات والإصدارات"
             >
                 <span>الإصدار</span>
-                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.5.5</span>
+                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v1.6</span>
                 <span class="text-slate-500">• سجل التغييرات</span>
             </button>
         </div>
@@ -11232,6 +11232,12 @@ ${window.location.href}`;
         return `${yyyy}-${mm}-${dd}`;
     }
 
+    function maxDateStr(a, b) {
+        if (!a) return b || '';
+        if (!b) return a || '';
+        return a >= b ? a : b;
+    }
+
     function formatArabicDays(days, options = {}) {
         const n = Math.max(0, Math.abs(parseInt(days, 10) || 0));
         if (typeof formatArabicDaysPhrase === 'function' && !options.singleAsOneWord) {
@@ -11249,6 +11255,62 @@ ${window.location.href}`;
         if (n === 2) return 'يومان';
         if (n >= 3 && n <= 10) return `${n} أيام`;
         return `${n} يوماً`;
+    }
+
+    function formatArabicDaysParen(days) {
+        const n = Math.max(0, Math.abs(parseInt(days, 10) || 0));
+        if (n === 1) return '(يوم)';
+        if (n === 2) return '(يومان)';
+        if (n >= 3 && n <= 10) return `(${n} أيام)`;
+        return `(${n} يوماً)`;
+    }
+
+    function pad2(n) {
+        return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+    }
+
+    function parseDeadlineMs(dateStr, thresholdDays) {
+        if (!dateStr) return null;
+        const parts = String(dateStr).split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        const deadline = new Date(parts[0], parts[1] - 1, parts[2] + thresholdDays, 0, 0, 0, 0);
+        return isNaN(deadline.getTime()) ? null : deadline.getTime();
+    }
+
+    function formatLiveCountdown(deadlineMs, isAlertMode) {
+        if (deadlineMs === null || !Number.isFinite(deadlineMs)) {
+            return {
+                html: '<span class="inline-flex items-center justify-center gap-1.5"><span dir="ltr" class="font-mono tabular-nums">--:--:--</span><span dir="rtl">(0 يوم)</span></span>',
+                className: 'text-red-300 font-bold',
+                boxClass: 'bg-red-950/75 border-red-500/40'
+            };
+        }
+
+        const diffMs = deadlineMs - Date.now();
+        const absSec = Math.max(0, Math.floor(Math.abs(diffMs) / 1000));
+
+        const days = Math.floor(absSec / 86400);
+        const hours = Math.floor((absSec % 86400) / 3600);
+        const mins = Math.floor((absSec % 3600) / 60);
+        const secs = absSec % 60;
+
+        const clock = `${pad2(hours)}:${pad2(mins)}:${pad2(secs)}`;
+        const dayParen = formatArabicDaysParen(days);
+        const content = `<span class="inline-flex items-center justify-center gap-1.5"><span dir="ltr" class="font-mono tabular-nums">${clock}</span><span dir="rtl">${dayParen}</span></span>`;
+
+        if (isAlertMode) {
+            return {
+                html: content,
+                className: 'text-red-300 font-bold',
+                boxClass: 'bg-red-950/80 border-red-500/45'
+            };
+        }
+
+        return {
+            html: content,
+            className: diffMs <= 0 ? 'text-amber-300 font-semibold' : 'text-cyan-200 font-semibold',
+            boxClass: 'bg-slate-900/90 border-slate-700/80'
+        };
     }
 
     function getThresholdDaysSafe() {
@@ -11280,6 +11342,15 @@ ${window.location.href}`;
         return Math.max(0, Math.floor((todayMidnight - parsed.getTime()) / (1000 * 60 * 60 * 24)));
     }
 
+    function computeCoveredVersesInRange(verseSet, startVerse, endVerse) {
+        if (endVerse < startVerse) return 0;
+        let count = 0;
+        for (let v = startVerse; v <= endVerse; v++) {
+            if (verseSet.has(v)) count++;
+        }
+        return count;
+    }
+
     function getCompletedSurahs() {
         const listData = (typeof surahsData !== 'undefined' && Array.isArray(surahsData))
             ? surahsData
@@ -11295,11 +11366,14 @@ ${window.location.href}`;
             const totalVerses = Number(s.total || s.verses || TIWAL_FALLBACK_TOTALS[surahNum] || 1);
             const hifzSet = new Set();
             const hifzReviewSet = new Set();
-            const latestReviewVersesSet = new Set();
+            const todayReviewSet = new Set();
+            const reviewDates = new Set();
+
             let lastEntryDate = '';
             let lastReviewDate = '';
             let reviewedTodayInEntries = false;
-            let latestDayMaxVerse = 0;
+            let todayMaxReviewedVerse = 0;
+            let latestDayMaxReviewedVerse = 0;
 
             allEntries.forEach((e) => {
                 if (!e || e.surah !== s.name) return;
@@ -11318,11 +11392,18 @@ ${window.location.href}`;
                 }
 
                 if (e.type === 'مراجعة') {
+                    if (e.date) reviewDates.add(e.date);
                     if (e.date && (!lastReviewDate || e.date > lastReviewDate)) {
                         lastReviewDate = e.date;
                     }
                     if (e.date === today) {
                         reviewedTodayInEntries = true;
+                        if (toV > todayMaxReviewedVerse) {
+                            todayMaxReviewedVerse = toV;
+                        }
+                        for (let i = fromV; i <= toV; i++) {
+                            todayReviewSet.add(i);
+                        }
                     }
                 }
             });
@@ -11330,13 +11411,9 @@ ${window.location.href}`;
             if (lastReviewDate) {
                 allEntries.forEach((e) => {
                     if (!e || e.surah !== s.name || e.type !== 'مراجعة' || e.date !== lastReviewDate) return;
-                    const fromV = Math.max(1, parseInt(e.from || e.startVerse || 1, 10) || 1);
                     const toV = Math.min(totalVerses, parseInt(e.to || e.endVerse || totalVerses, 10) || totalVerses);
-                    if (toV > latestDayMaxVerse) {
-                        latestDayMaxVerse = toV;
-                    }
-                    for (let i = fromV; i <= toV; i++) {
-                        latestReviewVersesSet.add(i);
+                    if (toV > latestDayMaxReviewedVerse) {
+                        latestDayMaxReviewedVerse = toV;
                     }
                 });
             }
@@ -11346,15 +11423,21 @@ ${window.location.href}`;
             const isCompleted = (hifzPct >= 100 || pct >= 100);
 
             if (isCompleted) {
-                const reachedFromEntries = Math.max(latestDayMaxVerse, latestReviewVersesSet.size);
+                const sortedReviewDates = Array.from(reviewDates).sort();
+                const previousReviewDate = sortedReviewDates.filter((d) => d < today).pop() || '';
+                const maxReviewedVerse = Math.max(todayMaxReviewedVerse, latestDayMaxReviewedVerse);
+
                 result.push({
                     id: `surah_${surahNum}`,
                     num: surahNum,
                     name: s.name,
                     total: totalVerses,
                     lastEntryDate: lastReviewDate || lastEntryDate,
+                    previousReviewDate,
                     reviewedTodayInEntries,
-                    reachedFromEntries
+                    todayReviewSet,
+                    todayMaxReviewedVerse,
+                    maxReviewedVerse
                 });
             }
         });
@@ -11385,17 +11468,92 @@ ${window.location.href}`;
             .replace(/>/g, '&gt;');
     }
 
+    function getTaskTotalColorClass(item) {
+        if (item.doneToday) return 'text-emerald-300 font-bold';
+        if (item.hasAccumulated || item.coveredVersesToday > 0) return 'text-red-400 font-bold';
+        return 'text-amber-300 font-bold';
+    }
+
     window.updateTiwalNote = function (surahId, value) {
         const state = loadTiwalState();
-        const current = state[surahId] || { note: '' };
+        const current = state[surahId] || { note: '', anchorVerse: 0, anchorDate: '', baselineDate: '', previousBaselineDate: '' };
         current.note = value;
         state[surahId] = current;
         saveTiwalState(state);
     };
 
-    window.resetTiwalWeekMarks = function () {
+    window.resetTiwalBaseline = function () {
+        const today = getTodayDateStr();
+        const completed = getCompletedSurahs();
+        const state = loadTiwalState();
+
+        completed.forEach((surah) => {
+            const current = Object.assign(
+                { note: '', anchorVerse: 0, anchorDate: today, baselineDate: '', previousBaselineDate: '' },
+                state[surah.id] || {}
+            );
+            current.previousBaselineDate = current.baselineDate || '';
+            current.baselineDate = today;
+            current.anchorVerse = 0;
+            current.anchorDate = today;
+            state[surah.id] = current;
+        });
+
+        saveTiwalState(state);
         renderTiwalReviewGrid();
     };
+
+    window.undoTiwalBaseline = function () {
+        const today = getTodayDateStr();
+        const state = loadTiwalState();
+        let hadBackup = false;
+
+        Object.keys(state).forEach((k) => {
+            const current = state[k];
+            if (!current || typeof current !== 'object') return;
+            if (Object.prototype.hasOwnProperty.call(current, 'previousBaselineDate')) {
+                current.baselineDate = current.previousBaselineDate || '';
+                delete current.previousBaselineDate;
+                current.anchorDate = today;
+                hadBackup = true;
+            }
+        });
+
+        if (hadBackup) {
+            saveTiwalState(state);
+            renderTiwalReviewGrid();
+        }
+    };
+
+    function hasUndoableBaseline(state, completedSurahs) {
+        return completedSurahs.some((s) => {
+            const cur = state[s.id];
+            return cur && typeof cur === 'object' && Object.prototype.hasOwnProperty.call(cur, 'previousBaselineDate');
+        });
+    }
+
+    window.resetTiwalWeekMarks = function () {
+        const state = loadTiwalState();
+        Object.keys(state).forEach((k) => {
+            if (state[k] && typeof state[k] === 'object') {
+                state[k].anchorVerse = 0;
+                state[k].anchorDate = '';
+            }
+        });
+        saveTiwalState(state);
+        renderTiwalReviewGrid();
+    };
+
+    function ensureToolbarContainer(gridEl) {
+        let bar = document.getElementById('tiwalActionsToolbar');
+        if (!bar && gridEl && gridEl.parentElement) {
+            bar = document.createElement('div');
+            bar.id = 'tiwalActionsToolbar';
+            bar.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5';
+            gridEl.parentElement.insertBefore(bar, gridEl);
+        }
+        return bar;
+    }
 
     function ensureSummaryContainer(gridEl) {
         let bar = document.getElementById('tiwalSummaryBar');
@@ -11419,9 +11577,24 @@ ${window.location.href}`;
         return planBox;
     }
 
+    function tickTiwalCountdowns() {
+        const container = document.getElementById('tiwalReviewCardsGrid');
+        if (!container) return;
+
+        container.querySelectorAll('[data-tiwal-deadline]').forEach((el) => {
+            const rawMs = Number(el.getAttribute('data-tiwal-deadline'));
+            const deadlineMs = Number.isFinite(rawMs) && rawMs > 0 ? rawMs : null;
+            const isAlertMode = el.getAttribute('data-tiwal-alert') === '1';
+            const info = formatLiveCountdown(deadlineMs, isAlertMode);
+            el.innerHTML = info.html;
+            el.className = `text-[11px] border rounded-lg px-2.5 py-1.5 text-center whitespace-nowrap ${info.boxClass} ${info.className}`;
+        });
+    }
+
     function renderTiwalReviewGrid() {
         const container = document.getElementById('tiwalReviewCardsGrid');
         if (!container) return;
+        const toolbar = ensureToolbarContainer(container);
         const summaryBar = ensureSummaryContainer(container);
         const planBox = ensurePlanBannerContainer(container);
 
@@ -11429,139 +11602,203 @@ ${window.location.href}`;
         const thresholdDays = getThresholdDaysSafe();
         const thresholdPhrase = formatArabicDays(thresholdDays, { singleAsOneWord: true });
         const state = loadTiwalState();
+        const today = getTodayDateStr();
+        let stateMutated = false;
+
+        if (toolbar) {
+            const canUndo = hasUndoableBaseline(state, completedSurahs);
+            toolbar.innerHTML = `
+                <div class="text-[11px] text-slate-400">
+                    ضبط البداية الوقائية (لا يمس سجل الإنجازات)
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onclick="resetTiwalBaseline()"
+                        class="text-xs font-bold px-3 py-1.5 rounded-lg border bg-sky-950/90 text-sky-200 border-sky-500/50 hover:bg-sky-900/80 transition"
+                    >
+                        🔄 بدء من جديد بدون تراكم
+                    </button>
+                    ${canUndo ? `
+                        <button
+                            type="button"
+                            onclick="undoTiwalBaseline()"
+                            class="text-xs font-bold px-3 py-1.5 rounded-lg border bg-violet-950/90 text-violet-200 border-violet-500/50 hover:bg-violet-900/80 transition"
+                        >
+                            ↩️ تراجع عن التصفير
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        const activeElement = document.activeElement;
+        const activeId = activeElement && activeElement.id && activeElement.id.startsWith('tiwalNoteInput_')
+            ? activeElement.id
+            : null;
+        const activeSelectionStart = activeId ? activeElement.selectionStart : null;
+        const activeSelectionEnd = activeId ? activeElement.selectionEnd : null;
 
         if (!completedSurahs.length) {
             if (summaryBar) {
                 summaryBar.innerHTML = `
                     <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
-                        السور المكتملة المشمولة: <strong class="text-emerald-400">0</strong>
+                        السور المجدولة: <strong class="text-emerald-400">0</strong>
                     </div>
                     <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
-                        حد المتفلت الحالي: <strong class="text-cyan-300">${thresholdPhrase}</strong>
+                        نافذة الأمان الوقائية: <strong class="text-cyan-300">${thresholdPhrase}</strong>
                     </div>
                     <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
-                        أقل من الورد اليومي: <strong class="text-red-300">0</strong>
+                        مهام اليوم المقترحة: <strong class="text-amber-300">0</strong>
                     </div>
                 `;
             }
             if (planBox) {
                 planBox.innerHTML = `
                     <div class="text-xs text-slate-300">
-                        <strong class="text-cyan-300">خطة اليوم الوقائية من التفلت:</strong> ستُبنى تلقائياً فور اكتمال أي سورة في خريطة الختمة على أساس مهلة (${thresholdPhrase}).
+                        <strong class="text-cyan-300">موزّع المهام الوقائية:</strong> ستُوزّع مهام الطوال تلقائياً بعد اكتمال حفظ أي سورة.
                     </div>
                 `;
             }
             container.innerHTML = `
                 <div class="col-span-full bg-slate-950/90 border border-slate-800 rounded-xl p-5 text-center space-y-1.5">
-                    <div class="text-sm font-black text-emerald-300">لا توجد سور مسجلة مكتملة (100%) في خريطة الختمة حالياً</div>
-                    <p class="text-xs text-slate-400">بمجرد تسجيل إكمال أي سورة في خريطة الختمة ستظهر هنا تلقائياً مع حساب ورد التعاهد والمتبقي من مهلة المتفلت (${thresholdPhrase}).</p>
+                    <div class="text-sm font-black text-emerald-300">لا توجد سور مكتملة الحفظ في جدول المهام حالياً</div>
+                    <p class="text-xs text-slate-400">بمجرد اكتمال حفظ أي سورة ستظهر هنا لتوزيع مهامها اليومية اعتماداً على السجلات.</p>
                 </div>
             `;
             return;
         }
 
-        const nearThresholdLimit = Math.max(1, Math.min(2, Math.floor(thresholdDays / 3)));
+        const nearWindowDays = Math.max(1, Math.floor(thresholdDays / 2));
 
         const enrichedSurahs = completedSurahs.map((surah) => {
-            const info = state[surah.id] || { note: '' };
-            const effectiveLastDate = surah.lastEntryDate || '';
+            const info = Object.assign(
+                { note: '', anchorVerse: 0, anchorDate: '', baselineDate: '' },
+                state[surah.id] || {}
+            );
+            const rawLastDate = surah.lastEntryDate || '';
+            const effectiveLastDate = maxDateStr(rawLastDate, info.baselineDate);
             const daysAgo = computeDaysAgoSafe(effectiveLastDate);
-            const remainingDaysToThreshold = (daysAgo !== null) ? (thresholdDays - daysAgo) : Infinity;
+            const remainingDaysToWindow = (daysAgo !== null) ? (thresholdDays - daysAgo) : thresholdDays;
 
-            const isMutafallitNow = (daysAgo !== null && Number.isFinite(remainingDaysToThreshold) && remainingDaysToThreshold <= 0);
-            const isNearMutafallit = (daysAgo !== null && Number.isFinite(remainingDaysToThreshold) && remainingDaysToThreshold > 0 && remainingDaysToThreshold <= nearThresholdLimit);
+            const baseDailyPace = Math.max(1, Math.ceil(surah.total / Math.max(1, thresholdDays)));
 
-            const doneTodayEntry = Boolean(surah.reviewedTodayInEntries);
-            const rawReached = Math.min(surah.total, Math.max(0, surah.reachedFromEntries || 0));
-            const reached = (!doneTodayEntry && isMutafallitNow) ? 0 : rawReached;
-            const remainingVerses = Math.max(0, surah.total - reached);
+            let anchorVerse = Math.min(surah.total, Math.max(0, Number(info.anchorVerse) || 0));
+            if (info.anchorDate && info.anchorDate !== today) {
+                const prevDayWasFull = (surah.previousReviewDate === info.anchorDate && surah.maxReviewedVerse >= surah.total);
+                anchorVerse = prevDayWasFull ? 0 : Math.min(surah.total, Math.max(0, Number(info.anchorVerse) || 0));
+                info.anchorVerse = anchorVerse;
+                info.anchorDate = today;
+                state[surah.id] = info;
+                stateMutated = true;
+            } else if (!info.anchorDate) {
+                info.anchorDate = today;
+                state[surah.id] = info;
+                stateMutated = true;
+            }
 
-            const effectiveRemainingDays = (daysAgo === null)
-                ? thresholdDays
-                : (isMutafallitNow ? 1 : Math.max(1, remainingDaysToThreshold));
+            const missedDays = (daysAgo === null) ? 0 : Math.max(0, daysAgo - 1);
+            const accumulatedDays = Math.min(thresholdDays, 1 + missedDays);
 
-            const effectiveDailyGoal = remainingVerses > 0
-                ? Math.min(remainingVerses, Math.max(1, Math.ceil(remainingVerses / effectiveRemainingDays)))
+            const plannedStartVerse = Math.min(surah.total, anchorVerse + 1);
+            const remainingInSurah = Math.max(0, surah.total - plannedStartVerse + 1);
+            const dailyQuota = baseDailyPace * accumulatedDays;
+            const plannedSpan = Math.min(remainingInSurah, dailyQuota);
+            const requiredEndVerse = remainingInSurah > 0
+                ? Math.min(surah.total, plannedStartVerse + Math.max(1, plannedSpan) - 1)
+                : surah.total;
+
+            const totalRequiredInPlan = Math.max(1, requiredEndVerse - plannedStartVerse + 1);
+            const coveredVersesToday = surah.reviewedTodayInEntries
+                ? computeCoveredVersesInRange(surah.todayReviewSet, plannedStartVerse, requiredEndVerse)
                 : 0;
 
-            const isBelowDailyTarget = (remainingVerses > 0 && reached < effectiveDailyGoal);
-            const doneToday = (remainingVerses === 0) || (doneTodayEntry && !isBelowDailyTarget);
+            const completedFullSurahToday = surah.reviewedTodayInEntries && (surah.todayReviewSet.size >= surah.total);
+            const doneToday = completedFullSurahToday || (coveredVersesToday >= totalRequiredInPlan);
 
-            const startVersePlan = reached > 0 ? Math.min(surah.total, reached + 1) : 1;
-            const endVersePlan = remainingVerses > 0
-                ? Math.min(surah.total, startVersePlan + effectiveDailyGoal - 1)
-                : 0;
-            const planSpanCount = remainingVerses > 0 ? Math.max(0, endVersePlan - startVersePlan + 1) : 0;
+            if (completedFullSurahToday && info.anchorVerse !== 0) {
+                info.anchorVerse = 0;
+                info.anchorDate = today;
+                state[surah.id] = info;
+                stateMutated = true;
+            }
 
-            const isDueTodayByCadence = (daysAgo === null || isBelowDailyTarget || isMutafallitNow || (daysAgo > 0 && daysAgo % Math.max(1, Math.floor(thresholdDays / Math.min(thresholdDays, completedSurahs.length))) === 0));
+            const remainingVersesInPlan = doneToday ? 0 : Math.max(0, totalRequiredInPlan - coveredVersesToday);
+            const nextUnreviewedVerse = (() => {
+                if (doneToday) return plannedStartVerse;
+                for (let v = plannedStartVerse; v <= requiredEndVerse; v++) {
+                    if (!surah.todayReviewSet.has(v)) return v;
+                }
+                return requiredEndVerse;
+            })();
+
+            const hasAccumulated = !doneToday && accumulatedDays > 1;
+            const isCountdownAlert = !doneToday && (hasAccumulated || (daysAgo !== null && daysAgo > 0) || coveredVersesToday > 0);
+            const isNearWindow = (daysAgo !== null && remainingDaysToWindow <= nearWindowDays && remainingDaysToWindow > 0);
+            const isAssignedToday = !doneToday && remainingVersesInPlan > 0;
+            const deadlineMs = parseDeadlineMs(effectiveLastDate, thresholdDays);
 
             return {
                 surah,
                 info,
+                rawLastDate,
                 effectiveLastDate,
                 daysAgo,
-                remainingDaysToThreshold,
-                effectiveDailyGoal,
-                reached,
-                remainingVerses,
-                isBelowDailyTarget,
+                deadlineMs,
+                remainingDaysToWindow,
                 doneToday,
-                startVersePlan,
-                endVersePlan,
-                planSpanCount,
-                isMutafallitNow,
-                isNearMutafallit,
-                isDueTodayByCadence
+                completedFullSurahToday,
+                coveredVersesToday,
+                totalRequiredInPlan,
+                remainingVersesInPlan,
+                plannedStartVerse,
+                requiredEndVerse,
+                nextUnreviewedVerse,
+                accumulatedDays,
+                hasAccumulated,
+                isCountdownAlert,
+                isNearWindow,
+                isAssignedToday
             };
         });
 
+        if (stateMutated) {
+            saveTiwalState(state);
+        }
+
         enrichedSurahs.sort((a, b) => {
-            if (a.remainingDaysToThreshold !== b.remainingDaysToThreshold) {
-                return a.remainingDaysToThreshold - b.remainingDaysToThreshold;
-            }
-            if (a.isBelowDailyTarget !== b.isBelowDailyTarget) {
-                return a.isBelowDailyTarget ? -1 : 1;
+            if (a.doneToday !== b.doneToday) return a.doneToday ? 1 : -1;
+            if (a.hasAccumulated !== b.hasAccumulated) return a.hasAccumulated ? -1 : 1;
+            if (a.remainingDaysToWindow !== b.remainingDaysToWindow) {
+                return a.remainingDaysToWindow - b.remainingDaysToWindow;
             }
             return a.surah.num - b.surah.num;
         });
 
-        let urgentCount = 0;
-        let overdueCount = 0;
-        let belowDailyCount = 0;
-
-        const planItems = enrichedSurahs.filter((item) => {
-            return item.isMutafallitNow || item.isNearMutafallit || item.isBelowDailyTarget || (!item.doneToday && item.isDueTodayByCadence);
-        });
-
-        const activePlanList = planItems.length ? planItems : enrichedSurahs.filter((item) => !item.doneToday).slice(0, 3);
+        const assignedTasks = enrichedSurahs.filter((item) => item.isAssignedToday);
+        const doneCount = enrichedSurahs.filter((item) => item.doneToday).length;
 
         if (planBox) {
-            if (!activePlanList.length) {
+            if (!assignedTasks.length) {
                 planBox.innerHTML = `
                     <div class="flex items-center justify-between gap-2 text-xs">
-                        <span class="font-bold text-emerald-300">✅ خطة اليوم مكتملة — جميع السور المكتملة متعاهدة ضمن مهلة (${thresholdPhrase})</span>
-                        <span class="text-slate-400">محدّثة تلقائياً من السجلات</span>
+                        <span class="font-bold text-emerald-300">✅ أُنجزت جميع مهام الطوال المجدولة لليوم حسب السجلات</span>
+                        <span class="text-slate-400">نافذة الأمان: ${thresholdPhrase}</span>
                     </div>
                 `;
             } else {
-                const itemsHtml = activePlanList.slice(0, 4).map((item) => {
-                    const tag = item.isMutafallitNow
-                        ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-950/85 text-red-300 border border-red-500/40">عاجل / متفلتة</span>'
-                        : (item.isBelowDailyTarget
-                            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-950/85 text-red-300 border border-red-500/40">أقل من الورد (${item.reached}/${item.effectiveDailyGoal})</span>`
-                            : (item.isNearMutafallit
-                                ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-950/85 text-red-300 border border-red-500/40">متبقٍ ${formatArabicDaysCountOnly(item.remainingDaysToThreshold)}</span>`
-                                : '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40">ورد اليوم</span>'));
-
-                    const rangeText = item.planSpanCount > 0
-                        ? `آية ${item.startVersePlan} ← ${item.endVersePlan} (${item.planSpanCount} آية)`
-                        : 'مكتملة الجلسة';
+                const itemsHtml = assignedTasks.map((item) => {
+                    const accPhrase = formatArabicDaysCountOnly(item.accumulatedDays);
+                    const totalColor = getTaskTotalColorClass(item);
+                    const tag = item.hasAccumulated
+                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-950 text-red-300 border border-red-500/60">متراكم (${accPhrase})</span>`
+                        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40">مهمة اليوم</span>`;
 
                     return `
                         <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
                             <div>
                                 <span class="font-black text-white">${item.surah.num}. ${item.surah.name}</span>
-                                <span class="text-cyan-300 font-semibold mr-2">${rangeText}</span>
+                                <span class="text-cyan-300 font-semibold mr-2">آية ${item.nextUnreviewedVerse} ← ${item.requiredEndVerse} <span class="${totalColor}">(${item.remainingVersesInPlan} آية)</span></span>
                             </div>
                             ${tag}
                         </div>
@@ -11570,8 +11807,8 @@ ${window.location.href}`;
 
                 planBox.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-slate-800/80 pb-2">
-                        <span class="font-black text-cyan-300">🎯 خطة التعاهد اليومية المقترحة (لحماية المحفوظ من التفلت خلال ${thresholdPhrase})</span>
-                        <span class="text-[11px] text-slate-400">تُقرأ تلقائياً من السجلات ومهلة المتفلت</span>
+                        <span class="font-black text-cyan-300">🎯 مهام اليوم الوقائية (تُحدّث تلقائياً من سجل الإنجازات)</span>
+                        <span class="text-[11px] text-slate-400">مهلة التوزيع: ${thresholdPhrase}</span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                         ${itemsHtml}
@@ -11580,99 +11817,75 @@ ${window.location.href}`;
             }
         }
 
-        const cardsHtml = enrichedSurahs.map(({
-            surah,
-            info,
-            effectiveLastDate,
-            daysAgo,
-            remainingDaysToThreshold,
-            effectiveDailyGoal,
-            reached,
-            isBelowDailyTarget,
-            doneToday,
-            startVersePlan,
-            endVersePlan,
-            planSpanCount,
-            isMutafallitNow,
-            isNearMutafallit
-        }) => {
-            if (isBelowDailyTarget) {
-                belowDailyCount++;
-                urgentCount++;
-            }
+        const cardsHtml = enrichedSurahs.map((item) => {
+            const {
+                surah,
+                info,
+                rawLastDate,
+                effectiveLastDate,
+                daysAgo,
+                deadlineMs,
+                remainingDaysToWindow,
+                doneToday,
+                completedFullSurahToday,
+                coveredVersesToday,
+                totalRequiredInPlan,
+                remainingVersesInPlan,
+                plannedStartVerse,
+                requiredEndVerse,
+                nextUnreviewedVerse,
+                accumulatedDays,
+                hasAccumulated,
+                isCountdownAlert,
+                isNearWindow,
+                isAssignedToday
+            } = item;
 
-            let countdownText = `المتبقي قبل حد المتفلت (${thresholdPhrase}): غير محدد بعد`;
-            let countdownClass = 'text-slate-300';
+            const countdownInfo = formatLiveCountdown(deadlineMs, isCountdownAlert);
+            const totalColor = getTaskTotalColorClass(item);
 
-            if (daysAgo !== null && Number.isFinite(remainingDaysToThreshold)) {
-                if (remainingDaysToThreshold <= 0) {
-                    overdueCount++;
-                    urgentCount++;
-                    const extraDays = Math.abs(remainingDaysToThreshold);
-                    const extraPhrase = formatArabicDays(extraDays, { singleAsOneWord: true });
-                    countdownText = extraDays === 0
-                        ? `بلغ حد المتفلت اليوم (${thresholdPhrase}) — بادر بالتعاهد`
-                        : `متجاوز لحد المتفلت بـ ${extraPhrase} (من أصل ${thresholdPhrase})`;
-                    countdownClass = 'text-red-300 font-bold';
-                } else {
-                    if (isNearMutafallit) {
-                        urgentCount++;
-                    }
-                    const remPhrase = formatArabicDays(remainingDaysToThreshold, { singleAsOneWord: true });
-                    countdownText = `يتبقى ${remPhrase} قبل حد المتفلت (${thresholdPhrase})`;
-                    countdownClass = isNearMutafallit ? 'text-red-300 font-bold' : 'text-cyan-300 font-semibold';
-                }
-            }
-
-            let badgeText = '⏳ بانتظار التعاهد';
+            let badgeText = '🗓️ مُجدولة';
             let badgeClass = 'bg-slate-800 text-slate-300 border-slate-700';
+            let cardBorderStyle = 'border: 1px solid rgba(51, 65, 85, 0.85);';
 
-            if (isMutafallitNow) {
-                badgeText = `⚠️ متفلتة (${daysAgo}/${thresholdDays} يوم)`;
-                badgeClass = 'bg-red-950/85 text-red-300 border-red-500/40';
-            } else if (isBelowDailyTarget) {
-                badgeText = `🔴 أقل من الورد (${reached}/${effectiveDailyGoal})`;
-                badgeClass = 'bg-red-950/85 text-red-300 border-red-500/40';
-            } else if (doneToday) {
-                badgeText = '✅ تمت اليوم';
+            if (doneToday) {
+                badgeText = completedFullSurahToday ? '✅ أُنجزت السورة' : '✅ أُنجزت اليوم';
                 badgeClass = 'bg-emerald-950 text-emerald-300 border-emerald-500/40';
-            } else if (isNearMutafallit) {
-                const remShort = formatArabicDaysCountOnly(remainingDaysToThreshold);
-                badgeText = `🔔 متبقٍ ${remShort}`;
-                badgeClass = 'bg-red-950/85 text-red-300 border-red-500/40';
-            } else if (daysAgo !== null) {
-                badgeText = '✔ متعاهدة مؤخراً';
+                cardBorderStyle = 'border: 2px solid rgba(16, 185, 129, 0.65);';
+            } else if (hasAccumulated) {
+                badgeText = `📥 متراكم (${formatArabicDaysCountOnly(accumulatedDays)})`;
+                badgeClass = 'bg-zinc-950 text-red-300 border-red-500/60';
+                cardBorderStyle = 'border: 1.5px solid rgba(239, 68, 68, 0.75);';
+            } else if (coveredVersesToday > 0) {
+                badgeText = `🔸 متبقٍ ${remainingVersesInPlan} آية`;
+                badgeClass = 'bg-amber-950/85 text-amber-300 border-amber-500/40';
+                cardBorderStyle = 'border: 1.5px solid rgba(245, 158, 11, 0.75);';
+            } else if (isNearWindow) {
+                badgeText = `⏳ متبقٍ ${formatArabicDaysCountOnly(Math.max(1, remainingDaysToWindow))}`;
+                badgeClass = 'bg-amber-950/85 text-amber-300 border-amber-500/40';
+                cardBorderStyle = 'border: 1.5px solid rgba(245, 158, 11, 0.6);';
+            } else if (isAssignedToday) {
+                badgeText = '🎯 مهمة اليوم';
                 badgeClass = 'bg-cyan-950 text-cyan-300 border-cyan-500/40';
+                cardBorderStyle = 'border: 1.5px solid rgba(6, 182, 212, 0.65);';
             }
 
-            const sessionPct = reached > 0 ? Math.min(100, Math.round((reached / surah.total) * 100)) : 0;
-            const remainingVerses = Math.max(0, surah.total - reached);
-
-            const progressNumClass = isBelowDailyTarget ? 'text-red-300 font-bold' : 'text-emerald-300';
-            const progressBoxClass = isBelowDailyTarget
-                ? 'text-[11px] text-red-200/90 bg-red-950/55 border border-red-500/35 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2'
-                : 'text-[11px] text-slate-300 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2';
-
-            const neededToday = isBelowDailyTarget ? Math.max(0, effectiveDailyGoal - reached) : 0;
-
-            const planRangeLabel = planSpanCount > 0
-                ? `${startVersePlan} ← ${endVersePlan} (${planSpanCount} آية)`
-                : 'مكتملة الجلسة';
-
-            const neededTodayHtml = neededToday > 0
-                ? `<span class="text-red-400 font-black whitespace-nowrap">• مطلوب اليوم: ${neededToday} آية</span>`
-                : '';
+            const taskPrefix = hasAccumulated ? 'المهمة المتراكمة' : 'مهمة اليوم';
+            const taskLine = completedFullSurahToday
+                ? 'اكتملت السورة في السجلات — تبدأ دورة جديدة غداً من الآية 1'
+                : (doneToday
+                    ? `اكتمل ورد اليوم في السجلات (${plannedStartVerse} ← ${requiredEndVerse})`
+                    : (coveredVersesToday > 0
+                        ? `سُجّل اليوم ${coveredVersesToday}/${totalRequiredInPlan} — المتبقي: ${nextUnreviewedVerse} ← ${requiredEndVerse} <span class="${totalColor}">(${remainingVersesInPlan} آية)</span>`
+                        : `${taskPrefix}: آية ${plannedStartVerse} ← ${requiredEndVerse} <span class="${totalColor}">(${totalRequiredInPlan} آية)</span>`));
 
             const agoText = (daysAgo === null)
                 ? 'بانتظار أول سجل'
                 : (daysAgo === 0 ? 'مُحدّث اليوم' : `مضى ${formatArabicDays(daysAgo, { singleAsOneWord: true })}`);
 
-            let cardBorderStyle = 'border: 1px solid rgba(51, 65, 85, 0.85);';
-            if (isBelowDailyTarget || isMutafallitNow) {
-                cardBorderStyle = 'border: 2px solid #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);';
-            } else if (doneToday) {
-                cardBorderStyle = 'border: 2px solid #10b981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);';
-            }
+            const lastReviewLabel = rawLastDate
+                ? `${escapeHtmlAttr(rawLastDate)}${info.baselineDate && info.baselineDate > rawLastDate ? ` <span class="text-sky-300">(بداية: ${escapeHtmlAttr(info.baselineDate)})</span>` : ''}`
+                : (info.baselineDate ? `<span class="text-sky-300">بداية: ${escapeHtmlAttr(info.baselineDate)}</span>` : 'لم تُسجّل بعد');
 
             return `
                 <div class="bg-slate-950/90 rounded-xl p-3.5 space-y-2.5" style="${cardBorderStyle}">
@@ -11680,26 +11893,23 @@ ${window.location.href}`;
                         <div class="min-w-0 flex-1">
                             <div class="font-black text-sm text-white">${surah.num}. ${surah.name} <span class="text-[11px] text-slate-400 font-normal">(${surah.total} آية)</span></div>
                             <div class="text-[11px] text-emerald-400/90 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                                <span>خطة الورد الموصى بها اليوم:</span>
-                                <span class="font-bold text-cyan-300 whitespace-nowrap">${planRangeLabel}</span>
-                                ${neededTodayHtml}
+                                <span>${taskLine}</span>
                             </div>
                         </div>
                         <span class="text-[10px] font-bold px-2 py-1 rounded-lg border shrink-0 ${badgeClass}">${badgeText}</span>
                     </div>
 
-                    <div class="text-[11px] bg-slate-900/80 border border-slate-800/90 rounded-lg px-2.5 py-1.5 ${countdownClass}">
-                        ${countdownText}
+                    <div
+                        data-tiwal-deadline="${deadlineMs !== null ? deadlineMs : ''}"
+                        data-tiwal-alert="${isCountdownAlert ? '1' : '0'}"
+                        class="text-[11px] border rounded-lg px-2.5 py-1.5 text-center whitespace-nowrap ${countdownInfo.boxClass} ${countdownInfo.className}"
+                    >
+                        ${countdownInfo.html}
                     </div>
 
                     <div class="text-[11px] text-slate-400 flex flex-wrap justify-between gap-1">
-                        <span>آخر مراجعة: <span class="text-slate-200 font-semibold">${escapeHtmlAttr(effectiveLastDate) || 'لم تُسجّل بعد'}</span></span>
+                        <span>آخر مراجعة: <span class="text-slate-200 font-semibold">${lastReviewLabel}</span></span>
                         <span>${agoText}</span>
-                    </div>
-
-                    <div class="${progressBoxClass}">
-                        <span>تقدم الجلسة (من السجلات): <strong class="${progressNumClass}">${reached} / ${surah.total}</strong> (${sessionPct}%)</span>
-                        <span class="${isBelowDailyTarget ? 'text-red-300/90' : 'text-slate-400'}">متبقٍ: <strong class="${isBelowDailyTarget ? 'text-red-400 font-black' : 'text-amber-300'}">${remainingVerses}</strong></span>
                     </div>
 
                     <input
@@ -11715,31 +11925,38 @@ ${window.location.href}`;
         }).join('');
 
         if (summaryBar) {
-            const hasDailyShortage = belowDailyCount > 0;
-            const shortageCardClass = hasDailyShortage
-                ? 'bg-red-950/60 border-red-500/40 text-red-200'
-                : 'bg-slate-950/90 border-slate-800 text-slate-300';
-            const shortageNumClass = hasDailyShortage
-                ? 'text-red-300 font-black'
-                : 'text-emerald-400 font-black';
-            const shortageSubClass = hasDailyShortage
-                ? 'text-red-300/75'
-                : 'text-slate-400';
-
             summaryBar.innerHTML = `
                 <div class="bg-slate-950/90 border border-emerald-500/30 rounded-xl p-3 text-xs text-slate-300 flex items-center justify-center text-center min-h-[46px]">
-                    <span>السور المكتملة المشمولة: <strong class="text-emerald-400">${completedSurahs.length}</strong> سورة</span>
+                    <span>السور المجدولة: <strong class="text-emerald-400">${completedSurahs.length}</strong> سورة</span>
                 </div>
                 <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-3 text-xs text-slate-300 flex items-center justify-center text-center min-h-[46px]">
-                    <span>مهلة المتفلت المحددة: <strong class="text-cyan-300">${thresholdPhrase}</strong> (قابل للتغيير)</span>
+                    <span>نافذة الأمان: <strong class="text-cyan-300">${thresholdPhrase}</strong></span>
                 </div>
-                <div class="${shortageCardClass} border rounded-xl p-3 text-xs flex items-center justify-center text-center min-h-[46px]">
-                    <span>أقل من الورد اليومي: <strong class="${shortageNumClass}">${belowDailyCount}</strong> <span class="${shortageSubClass}">(تنبيهات/متفلتة: ${urgentCount} / ${overdueCount})</span></span>
+                <div class="bg-slate-950/90 border border-amber-500/30 rounded-xl p-3 text-xs text-slate-300 flex items-center justify-center text-center min-h-[46px]">
+                    <span>مهام اليوم المقترحة: <strong class="text-amber-300">${assignedTasks.length}</strong> <span class="text-slate-400">(مُنجزة: ${doneCount})</span></span>
                 </div>
             `;
         }
 
         container.innerHTML = cardsHtml;
+
+        if (activeId) {
+            const restored = document.getElementById(activeId);
+            if (restored && typeof restored.focus === 'function') {
+                restored.focus();
+                if (activeSelectionStart !== null && activeSelectionEnd !== null && typeof restored.setSelectionRange === 'function') {
+                    try { restored.setSelectionRange(activeSelectionStart, activeSelectionEnd); } catch (e) {}
+                }
+            }
+        }
+    }
+
+    function isTiwalSectionVisible() {
+        const sec = document.getElementById('smartSecTiwal');
+        if (!sec) return false;
+        const rect = sec.getBoundingClientRect();
+        const style = window.getComputedStyle(sec);
+        return style.display !== 'none' && style.visibility !== 'hidden' && (rect.width > 0 || rect.height > 0);
     }
 
     function syncTiwalOnInteraction() {
@@ -11793,6 +12010,12 @@ ${window.location.href}`;
         }
     }, 600);
 
+    setInterval(() => {
+        if (isTiwalSectionVisible()) {
+            tickTiwalCountdowns();
+        }
+    }, 1000);
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', syncTiwalOnInteraction);
     } else {
@@ -11800,7 +12023,361 @@ ${window.location.href}`;
     }
 })();
 </script>
+<script>
+(function () {
+    const FILTER_STATE_KEY = 'mutqinan_tiwal_filter_v1';
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let observer = null;
+    let isApplying = false;
 
+    try {
+        const saved = JSON.parse(localStorage.getItem(FILTER_STATE_KEY) || '{}');
+        if (saved && typeof saved.filter === 'string') activeFilter = saved.filter;
+        if (saved && typeof saved.q === 'string') searchQuery = saved.q;
+    } catch (e) {}
+
+    const FILTERS = [
+        { key: 'all', label: 'الكل', active: 'bg-cyan-950/90 text-cyan-200 border-cyan-500/60' },
+        { key: 'accumulated', label: 'المتراكمة', active: 'bg-red-950/90 text-red-200 border-red-500/60' },
+        { key: 'remaining', label: 'المتبقية جزئياً', active: 'bg-amber-950/90 text-amber-200 border-amber-500/60' },
+        { key: 'today', label: 'مهمة اليوم', active: 'bg-sky-950/90 text-sky-200 border-sky-500/60' },
+        { key: 'done', label: 'المُنجزة', active: 'bg-emerald-950/90 text-emerald-200 border-emerald-500/60' },
+        { key: 'notes', label: 'ذات ملاحظات', active: 'bg-violet-950/90 text-violet-200 border-violet-500/60' }
+    ];
+
+    function persistFilterState() {
+        try {
+            localStorage.setItem(FILTER_STATE_KEY, JSON.stringify({ filter: activeFilter, q: searchQuery }));
+        } catch (e) {}
+    }
+
+    function escapeHtmlAttr(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function getDirectCards(gridEl) {
+        const cards = [];
+        Array.from(gridEl.children).forEach((child) => {
+            if (!child || child.id === 'tiwalFilterEmptyState') return;
+            if (child.querySelector('input[id^="tiwalNoteInput_"]')) {
+                cards.push(child);
+            }
+        });
+        return cards;
+    }
+
+    function getCardMeta(cardEl) {
+        const titleText = (cardEl.querySelector('.font-black, [class*="font-black"]')?.textContent || '').trim();
+        const badgeEl = Array.from(cardEl.querySelectorAll('span')).find((sp) =>
+            /متراكم|متبقٍ|مهمة اليوم|أُنجزت|مُجدولة/.test((sp.textContent || '').trim())
+        );
+        const badgeText = (badgeEl?.textContent || '').trim();
+        const noteVal = (cardEl.querySelector('input[id^="tiwalNoteInput_"]')?.value || '').trim();
+
+        return {
+            titleText,
+            badgeText,
+            hasNote: noteVal.length > 0,
+            isAccumulated: /متراكم/.test(badgeText),
+            isRemaining: /متبقٍ/.test(badgeText),
+            isToday: /مهمة اليوم/.test(badgeText),
+            isDone: /أُنجزت/.test(badgeText)
+        };
+    }
+
+    function matchesActiveFilter(meta) {
+        const q = searchQuery.trim().toLowerCase();
+        if (q && !meta.titleText.toLowerCase().includes(q)) return false;
+
+        switch (activeFilter) {
+            case 'accumulated': return meta.isAccumulated;
+            case 'remaining': return meta.isRemaining;
+            case 'today': return meta.isToday;
+            case 'done': return meta.isDone;
+            case 'notes': return meta.hasNote;
+            default: return true;
+        }
+    }
+
+    function ensureFilterBar(gridEl) {
+        let bar = document.getElementById('tiwalLiveFilterBar');
+        if (!bar && gridEl && gridEl.parentElement) {
+            bar = document.createElement('div');
+            bar.id = 'tiwalLiveFilterBar';
+            bar.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 mb-3';
+
+            const summaryBar = document.getElementById('tiwalSummaryBar');
+            const anchor = summaryBar || gridEl;
+            anchor.parentElement.insertBefore(bar, anchor);
+        }
+        return bar;
+    }
+
+    function applyTiwalFilters() {
+        if (isApplying) return;
+        const gridEl = document.getElementById('tiwalReviewCardsGrid');
+        if (!gridEl) return;
+
+        const cards = getDirectCards(gridEl);
+        if (!cards.length) return;
+
+        isApplying = true;
+        try {
+            const activeSearch = document.activeElement && document.activeElement.id === 'tiwalLiveSearchInput';
+            const selStart = activeSearch ? document.activeElement.selectionStart : null;
+            const selEnd = activeSearch ? document.activeElement.selectionEnd : null;
+
+            const counts = {
+                all: cards.length,
+                accumulated: 0,
+                remaining: 0,
+                today: 0,
+                done: 0,
+                notes: 0
+            };
+
+            let visibleCount = 0;
+
+            cards.forEach((card) => {
+                const meta = getCardMeta(card);
+                if (meta.isAccumulated) counts.accumulated++;
+                if (meta.isRemaining) counts.remaining++;
+                if (meta.isToday) counts.today++;
+                if (meta.isDone) counts.done++;
+                if (meta.hasNote) counts.notes++;
+
+                const show = matchesActiveFilter(meta);
+                card.classList.remove('hidden');
+                if (show) {
+                    card.style.removeProperty('display');
+                    card.removeAttribute('data-tiwal-filtered-out');
+                    visibleCount++;
+                } else {
+                    card.style.setProperty('display', 'none', 'important');
+                    card.setAttribute('data-tiwal-filtered-out', '1');
+                }
+            });
+
+            let emptyEl = document.getElementById('tiwalFilterEmptyState');
+            if (visibleCount === 0) {
+                if (!emptyEl) {
+                    emptyEl = document.createElement('div');
+                    emptyEl.id = 'tiwalFilterEmptyState';
+                    emptyEl.className = 'col-span-full bg-slate-950/90 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400';
+                    emptyEl.textContent = 'لا توجد سور مطابقة للفلتر أو البحث الحالي.';
+                    gridEl.appendChild(emptyEl);
+                }
+                emptyEl.style.removeProperty('display');
+            } else if (emptyEl) {
+                emptyEl.remove();
+            }
+
+            const bar = ensureFilterBar(gridEl);
+            if (bar) {
+                const buttonsHtml = FILTERS.map((f) => {
+                    const isActive = activeFilter === f.key;
+                    const cls = isActive
+                        ? f.active
+                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500';
+                    return `
+                        <button
+                            type="button"
+                            data-tiwal-live-filter="${f.key}"
+                            class="text-xs font-bold px-2.5 py-1.5 rounded-lg border transition ${cls}"
+                        >
+                            ${f.label} <span class="opacity-80">(${counts[f.key] ?? 0})</span>
+                        </button>
+                    `;
+                }).join('');
+
+                bar.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-1.5">${buttonsHtml}</div>
+                    <div class="flex items-center gap-2">
+                        <input
+                            id="tiwalLiveSearchInput"
+                            type="text"
+                            value="${escapeHtmlAttr(searchQuery)}"
+                            placeholder="بحث بالاسم أو الرقم..."
+                            class="bg-slate-900 border border-slate-700 focus:border-cyan-500/60 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none w-44"
+                        />
+                        ${(activeFilter !== 'all' || searchQuery) ? `
+                            <button
+                                type="button"
+                                id="tiwalClearFilterBtn"
+                                class="text-xs font-bold px-2.5 py-1.5 rounded-lg border bg-slate-800 text-slate-200 border-slate-600 hover:bg-slate-700"
+                            >
+                                مسح
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+
+                bar.querySelectorAll('[data-tiwal-live-filter]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        activeFilter = btn.getAttribute('data-tiwal-live-filter') || 'all';
+                        persistFilterState();
+                        applyTiwalFilters();
+                    });
+                });
+
+                const searchInput = document.getElementById('tiwalLiveSearchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        searchQuery = e.target.value || '';
+                        persistFilterState();
+                        applyTiwalFilters();
+                    });
+                    if (activeSearch && typeof searchInput.focus === 'function') {
+                        searchInput.focus();
+                        if (selStart !== null && selEnd !== null && typeof searchInput.setSelectionRange === 'function') {
+                            try { searchInput.setSelectionRange(selStart, selEnd); } catch (e) {}
+                        }
+                    }
+                }
+
+                const clearBtn = document.getElementById('tiwalClearFilterBtn');
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', () => {
+                        activeFilter = 'all';
+                        searchQuery = '';
+                        persistFilterState();
+                        applyTiwalFilters();
+                    });
+                }
+            }
+        } finally {
+            isApplying = false;
+        }
+    }
+
+    function attachGridObserver() {
+        const gridEl = document.getElementById('tiwalReviewCardsGrid');
+        if (!gridEl || observer) return;
+
+        observer = new MutationObserver(() => {
+            if (!isApplying) {
+                queueMicrotask(applyTiwalFilters);
+            }
+        });
+        observer.observe(gridEl, { childList: true });
+    }
+
+    window.applyTiwalFilters = applyTiwalFilters;
+
+    const origRender = window.renderTiwalReviewGrid;
+    if (typeof origRender === 'function' && !origRender._filterHooked) {
+        window.renderTiwalReviewGrid = function (...args) {
+            const res = origRender.apply(this, args);
+            attachGridObserver();
+            applyTiwalFilters();
+            return res;
+        };
+        window.renderTiwalReviewGrid._filterHooked = true;
+    }
+
+    const boot = () => {
+        attachGridObserver();
+        applyTiwalFilters();
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 100));
+    } else {
+        setTimeout(boot, 100);
+    }
+})();
+</script>
+<script>
+(function () {
+    const COLLAPSE_KEY = 'mutqinan_tiwal_plan_collapsed_v1';
+    let isCollapsed = false;
+
+    try { isCollapsed = localStorage.getItem(COLLAPSE_KEY) === '1'; } catch (e) {}
+
+    function saveState() {
+        try { localStorage.setItem(COLLAPSE_KEY, isCollapsed ? '1' : '0'); } catch (e) {}
+    }
+
+    function getPlanParts(box) {
+        if (!box) return null;
+        const children = Array.from(box.children);
+        const header = children.find((el) => /مهام اليوم الوقائية/.test(el.textContent || '')) || children[0];
+        const grid = children.find((el) => el !== header && el.classList && el.classList.contains('grid'))
+            || box.querySelector('.grid')
+            || null;
+        return { header, grid };
+    }
+
+    function applyTiwalPlanCollapse() {
+        const box = document.getElementById('tiwalDailyPlanBox');
+        if (!box) return;
+
+        const parts = getPlanParts(box);
+        if (!parts || !parts.header) return;
+
+        parts.header.classList.add('flex', 'items-center', 'justify-between', 'gap-2');
+
+        let btn = document.getElementById('tiwalPlanToggleBtn');
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'tiwalPlanToggleBtn';
+            btn.className = 'w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-emerald-400 font-bold flex items-center justify-center text-base shadow transition shrink-0';
+            btn.title = 'طي / إظهار النافذة';
+
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                isCollapsed = !isCollapsed;
+                saveState();
+                applyTiwalPlanCollapse();
+                if (typeof window.applyTiwalFilters === 'function') {
+                    setTimeout(window.applyTiwalFilters, 30);
+                }
+            });
+        }
+
+        if (parts.header.firstElementChild !== btn) {
+            parts.header.insertBefore(btn, parts.header.firstElementChild);
+        }
+
+        btn.textContent = isCollapsed ? '➕' : '➖';
+        btn.setAttribute('aria-expanded', String(!isCollapsed));
+
+        if (parts.grid) {
+            if (isCollapsed) {
+                parts.grid.style.setProperty('display', 'none', 'important');
+            } else {
+                parts.grid.style.removeProperty('display');
+            }
+        }
+    }
+
+    window.applyTiwalPlanCollapse = applyTiwalPlanCollapse;
+
+    const origRender = window.renderTiwalReviewGrid;
+    if (typeof origRender === 'function' && !origRender._planCollapseBtnHooked) {
+        window.renderTiwalReviewGrid = function (...args) {
+            const res = origRender.apply(this, args);
+            setTimeout(applyTiwalPlanCollapse, 40);
+            return res;
+        };
+        window.renderTiwalReviewGrid._planCollapseBtnHooked = true;
+    }
+
+    let tries = 0;
+    const poll = setInterval(() => {
+        tries++;
+        applyTiwalPlanCollapse();
+        if (tries >= 20) clearInterval(poll);
+    }, 250);
+})();
+</script>
 <script>
     // =========================================================
     // 🧠 تحدي الحفظ المتقن (إخفاء أواخر الآيات في المصحف)
@@ -12830,7 +13407,7 @@ document.addEventListener('click', (e) => {
     }
 })();
 (() => {
-    const APP_VERSION = "v1.5.5";
+    const APP_VERSION = "v1.6";
     const STORAGE_KEY = "app_perf_mode";
     const VALID_MODES = ["auto", "full", "lite"];
 
@@ -12981,10 +13558,22 @@ document.addEventListener('click', (e) => {
 <script>
 (() => {
     const SEEN_VERSION_KEY = "app_last_seen_version";
-    const CURRENT_VERSION = window.APP_VERSION || "v1.5.5";
+    const CURRENT_VERSION = window.APP_VERSION || "v1.6";
 
     // سجل الإصدارات (أضف الإصدار الأحدث دائماً في الأعلى)
     const RELEASE_NOTES = [
+        {
+            version: "v1.6",
+            date: "2026-12-18",
+            title: "تطوير جدول مراجعات السور الطوال، توحيد تنبيهات المهلة، وإكمال ملفات البيانات للفرعيات",
+            summary: "توحيد لون شارات قرب المهلة في جدول مراجعات السور الطوال وبطاقاتها بالأحمر، وضبط توسيط عناوين الملخص، وإضافة ملفات حصن المسلم والمتشابهات لمجلدات القراء الفرعية.",
+            changes: [
+                "توحيد تلوين شارات «متبقٍ يوم» وقرب المهلة في خطة التعاهد اليومية وبطاقة السورة في جدول مراجعات السور الطوال باللون الأحمر المتناسق مع تنبيه النقص اليومي.",
+                "ضبط توسيط عناصر وعناوين بطاقات شريط الملخص العلوي لظهور أكثر تناسقاً ووضوحاً.",
+                "نسخ ملفات hisn_azkar.json وquran_mutashabihat.json إلى مجلدات القراء الفرعية لمعالجة أخطاء 404 وضمان عمل المزايا.",
+                "تحديث رقم الإصدار إلى v1.6 وتوثيق مستجدات التحديث في سجل الإصدارات."
+            ]
+        },
         {
             version: "v1.5.5",
             date: "2026-12-06",
