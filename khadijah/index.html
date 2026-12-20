@@ -1443,6 +1443,14 @@ body { font-family: 'Cairo', 'Cairo Fallback', sans-serif; }
     background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(251, 191, 36, 0.75));
     animation: pulseGlowAmber 2.6s infinite ease-in-out;
 }
+
+.smart-title-glow-rose {
+    border-radius: 0.85rem;
+    padding: 1.5px;
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.9), rgba(251, 113, 133, 0.75));
+    animation: pulseGlowRed 2.6s infinite ease-in-out;
+}
+
 .smart-title-glow-inner {
     border-radius: calc(0.85rem - 1.5px);
 }
@@ -1514,6 +1522,18 @@ body { font-family: 'Cairo', 'Cairo Fallback', sans-serif; }
     background: conic-gradient(from 0deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.85), rgba(253, 224, 71, 0.9), rgba(217, 119, 6, 0.3), rgba(245, 158, 11, 0.2));
     animation: spectrumSpinCalm 5s linear infinite;
     animation-delay: -3.75s;
+}
+
+/* الوردي التنبيهي Rose */
+.ext-flow-rose {
+    background: conic-gradient(from 0deg, rgba(244, 63, 94, 0.28), rgba(251, 113, 133, 0.95), rgba(244, 63, 94, 1), rgba(190, 18, 60, 0.35), rgba(244, 63, 94, 0.28));
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -4.2s;
+}
+.ext-flow-rose::before {
+    background: conic-gradient(from 0deg, rgba(244, 63, 94, 0.22), rgba(251, 113, 133, 0.85), rgba(244, 63, 94, 0.92), rgba(190, 18, 60, 0.3), rgba(244, 63, 94, 0.22));
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -4.2s;
 }
 
 /* قوس قزح ناعم خارجي فقط للسور (مراجعة من دون حفظ) */
@@ -4826,7 +4846,9 @@ ayahs.forEach((ayah, index) => {
     }
 
     const isBookmarked = (savedBookmarkSurah == surahNumber && savedBookmarkAyah == ayah.numberInSurah);
-    const markerColor = isBookmarked ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-800 border-emerald-500/30 text-emerald-400';
+    const markerColor = isBookmarked
+        ? 'bg-amber-500 text-white border-amber-600'
+        : 'bg-slate-800 border-emerald-500/30 text-emerald-400';
 
     const words = text.trim().split(/\s+/);
     let visiblePart = text;
@@ -4843,12 +4865,12 @@ ayahs.forEach((ayah, index) => {
         ? `<span class="ayah-visible-part">${visiblePart}</span> <span class="ayah-hidden-part" data-revealed="false" onclick="event.stopPropagation(); handleChallengePartClick(this, ${index})">${hiddenPart}</span>`
         : `${text}`;
 
-    html += `<span id="ayah-text-${index}" data-ayah-num="${ayah.numberInSurah}" class="ayah-text cursor-pointer" onclick="playAyahByIndex(${index})" title="اضغط للاستماع">
-                ${ayahHtmlRendered} 
-             </span>
-             <span class="text-lg mx-1 px-2 border rounded-full inline-block min-w-[35px] text-center font-['Cairo'] shadow-sm cursor-pointer hover:scale-110 transition-transform ${markerColor}" onclick="toggleBookmark(${surahNumber}, ${ayah.numberInSurah})" title="${t.btnBookmark || 'إضافة/إزالة علامة توقف'}">
-                ${ayah.numberInSurah}
-             </span> `;
+    const cleanSurahExpr = `(document.getElementById('quranReaderSurahSelect')?.selectedOptions?.[0]?.textContent || '').replace(/^\\d+\\.\\s*/, '').trim() || 'سورة ' + ${surahNumber}`;
+    const errorBtnHtml = `<button type="button" data-error-surah="${surahNumber}" data-error-verse="${ayah.numberInSurah}" onclick="event.stopPropagation(); recordVerseError(${surahNumber}, ${cleanSurahExpr}, ${ayah.numberInSurah}, 1)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-rose-300 border border-rose-500/40 hover:bg-rose-950 hover:text-rose-100 align-middle mx-1" title="تسجيل خطأ على هذه الآية">+ خطأ</button>`;
+
+    html += `<span id="ayah-text-${index}" data-ayah-num="${ayah.numberInSurah}" class="ayah-text cursor-pointer" onclick="playAyahByIndex(${index})" title="اضغط للاستماع">${ayahHtmlRendered}</span>`
+        + errorBtnHtml
+        + `<span class="text-lg mx-1 px-2 border rounded-full inline-block min-w-[35px] text-center font-['Cairo'] shadow-sm cursor-pointer hover:scale-110 transition-transform ${markerColor}" onclick="toggleBookmark(${surahNumber}, ${ayah.numberInSurah})" title="${t.btnBookmark || 'إضافة/إزالة علامة توقف'}">${ayah.numberInSurah}</span> `;
 
     if (tafsirData && tafsirData.code === 200) {
         const tafsirTextStr = tafsirData.data.ayahs[index].text;
@@ -11240,6 +11262,9 @@ ${window.location.href}`;
             <div class="ext-flow-wrap ext-flow-emerald shrink-0">
                 <button type="button" onclick="scrollToSmartSection('smartSecTiwal')" class="ext-flow-inner whitespace-nowrap bg-slate-950 hover:bg-slate-900 text-emerald-300 text-xs font-bold px-3.5 py-1.5 transition block">📖 جدول السور الطوال</button>
             </div>
+            <div class="ext-flow-wrap ext-flow-rose shrink-0">
+                <button type="button" onclick="scrollToSmartSection('smartSecVerseErrors')" class="ext-flow-inner whitespace-nowrap bg-slate-950 hover:bg-slate-900 text-rose-300 text-xs font-bold px-3.5 py-1.5 transition block">⚠️ سجل الأخطاء</button>
+            </div>
             <div class="ext-flow-wrap ext-flow-amber shrink-0">
                 <button onclick="scrollToSmartSection('smartSecSync')" class="ext-flow-inner whitespace-nowrap bg-slate-950 hover:bg-slate-900 text-amber-300 text-xs font-bold px-3.5 py-1.5 transition block">🔐 كود المزامنة (6 أرقام)</button>
             </div>
@@ -11391,6 +11416,51 @@ ${window.location.href}`;
     <div id="tiwalReviewCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 </section>
 
+<!-- سجل أخطاء المراجعة والآيات المحتاجة للتكرار (بعد الجدول وقبل كود المزامنة) -->
+<section id="smartSecVerseErrors" class="bg-slate-900 border border-rose-500/30 rounded-2xl p-5 shadow-xl space-y-4">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-slate-800 pb-3">
+        <div>
+            <div class="smart-title-glow-rose inline-block mb-1">
+                <div class="smart-title-glow-inner bg-slate-950 px-3.5 py-1.5">
+                    <h3 class="font-black text-sm sm:text-base md:text-lg text-rose-400 flex items-center gap-2 whitespace-nowrap">
+                        <span>⚠️</span> 6. سجل أخطاء المراجعة والآيات المحتاجة للتكرار
+                    </h3>
+                </div>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">يُحدّث تلقائياً عند تسجيل خطأ أثناء المراجعة، ويُبرز الآيات التي تجاوزت حد التكرار</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" id="verseErrorsHeavyOnlyBtn" onclick="toggleVerseErrorsHeavyOnly()" class="px-2.5 py-1.5 rounded-lg border border-rose-500/40 bg-rose-950/60 text-rose-200 hover:bg-rose-900/70 transition">
+                المتعثرة فقط
+            </button>
+            <label class="inline-flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-slate-300">
+                <span>حد التكرار:</span>
+                <input id="verseErrorThresholdInput" type="number" min="1" max="50" value="3" onchange="setVerseErrorThreshold(this.value)" class="w-14 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-center text-rose-200 outline-none">
+            </label>
+            <button type="button" onclick="clearAllVerseErrors()" class="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-slate-300 hover:border-rose-400/60 transition">
+                تصفير السجل
+            </button>
+        </div>
+    </div>
+
+    <div id="verseErrorsSummaryBar" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+
+    <div class="overflow-x-auto bg-slate-950/90 border border-slate-800 rounded-xl">
+        <table class="w-full text-right">
+            <thead>
+                <tr class="border-b border-slate-800 text-[11px] text-slate-400">
+                    <th class="py-2 px-3">السورة</th>
+                    <th class="py-2 px-3">الآية</th>
+                    <th class="py-2 px-3">عدد الأخطاء</th>
+                    <th class="py-2 px-3">آخر خطأ</th>
+                    <th class="py-2 px-3">إجراء</th>
+                </tr>
+            </thead>
+            <tbody id="verseErrorsTableBody"></tbody>
+        </table>
+    </div>
+</section>
+
 <section id="smartSecSync" class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 shadow-xl space-y-4">
                     <div class="border-b border-slate-800 pb-3">
                         <div class="smart-title-glow-amber inline-block mb-1">
@@ -11460,8 +11530,9 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
 (function () {
     const TIWAL_STORAGE_KEY = 'mutqinan_tiwal_planner_v1';
     const TIWAL_DAYS_KEY = 'mutqinan_tiwal_days_v1';
-    const TIWAL_DAYS_MODE_KEY = 'mutqinan_tiwal_days_mode_v1'; // 'linked' | 'independent'
-    const TIWAL_GOAL_UNIT_KEY = 'mutqinan_tiwal_goal_unit_v1'; // 'none' | 'ayah' | 'juz' | 'hizb' | 'quarter' | 'page'
+    const TIWAL_DAYS_MODE_KEY = 'mutqinan_tiwal_days_mode_v1';
+    const TIWAL_ORDER_MODE_KEY = 'mutqinan_tiwal_order_mode_v1';
+    const TIWAL_GOAL_UNIT_KEY = 'mutqinan_tiwal_goal_unit_v1';
     const TIWAL_GOAL_VALUE_KEY = 'mutqinan_tiwal_goal_value_v1';
     const TIWAL_JUMP_KEY = 'mutqinan_tiwal_jump_v1';
     const TOTAL_QURAN_VERSES = 6236;
@@ -11487,6 +11558,72 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
         2:    'حزبان',
         3:    '3 أحزاب'
     };
+
+    function getTiwalOrderMode() {
+        try {
+            return localStorage.getItem(TIWAL_ORDER_MODE_KEY) === 'sequential' ? 'sequential' : 'random';
+        } catch (_) {
+            return 'random';
+        }
+    }
+
+    window.toggleTiwalOrderMode = function () {
+        const next = getTiwalOrderMode() === 'random' ? 'sequential' : 'random';
+        try { localStorage.setItem(TIWAL_ORDER_MODE_KEY, next); } catch (_) {}
+        renderTiwalReviewGrid();
+    };
+
+    function buildShuffledTiwalChunks(totalVerses, thresholdDays) {
+        const pace = Math.max(1, Math.ceil(totalVerses / Math.max(1, thresholdDays)));
+        const chunks = [];
+        for (let start = 1; start <= totalVerses; start += pace) {
+            chunks.push({
+                from: start,
+                to: Math.min(totalVerses, start + pace - 1),
+                done: false
+            });
+        }
+        for (let i = chunks.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [chunks[i], chunks[j]] = [chunks[j], chunks[i]];
+        }
+        return chunks;
+    }
+
+    function normalizeChunkQueue(queue, totalVerses, thresholdDays) {
+        const pace = Math.max(1, Math.ceil(totalVerses / Math.max(1, thresholdDays)));
+        if (!Array.isArray(queue) || !queue.length) {
+            return buildShuffledTiwalChunks(totalVerses, thresholdDays);
+        }
+        const valid = queue
+            .map(c => ({
+                from: Math.max(1, Math.min(totalVerses, parseInt(c && c.from, 10) || 1)),
+                to: Math.max(1, Math.min(totalVerses, parseInt(c && c.to, 10) || totalVerses)),
+                done: Boolean(c && c.done)
+            }))
+            .filter(c => c.to >= c.from);
+
+        const expectedCount = Math.ceil(totalVerses / pace);
+        if (valid.length !== expectedCount) {
+            return buildShuffledTiwalChunks(totalVerses, thresholdDays);
+        }
+        return valid;
+    }
+
+    function getEntriesRef() {
+        if (typeof entries !== 'undefined' && Array.isArray(entries)) return entries;
+        if (Array.isArray(window.entries)) return window.entries;
+        try {
+            const raw = localStorage.getItem('quran_entries');
+            const parsed = raw ? JSON.parse(raw) : [];
+            if (Array.isArray(parsed)) {
+                window.entries = parsed;
+                return parsed;
+            }
+        } catch (_) {}
+        window.entries = [];
+        return window.entries;
+    }
 
     function sanitizeTiwalGoalValue(unit, val) {
         const cfg = TIWAL_GOAL_UNITS[unit];
@@ -11609,55 +11746,9 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
         }
     }
 
-    function findAyahElement(verseNum) {
-        const idx = Math.max(0, (parseInt(verseNum, 10) || 1) - 1);
-        return document.getElementById(`ayah-text-${idx}`)
-            || document.querySelector(`[data-ayah="${verseNum}"], [data-verse="${verseNum}"]`)
-            || document.querySelector(`[onclick*="playAyahByIndex(${idx})"]`);
-    }
-
-    function highlightAndScrollToAyah(el, container) {
-        if (container) {
-            const elRect = el.getBoundingClientRect();
-            const cRect = container.getBoundingClientRect();
-            const targetTop = container.scrollTop + (elRect.top - cRect.top) - (cRect.height / 2) + (elRect.height / 2);
-            container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
-        } else {
-            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        el.classList.add('ring-2', 'ring-emerald-400', 'bg-emerald-950/60', 'rounded-lg', 'px-1');
-        setTimeout(() => {
-            el.classList.remove('ring-2', 'ring-emerald-400', 'bg-emerald-950/60', 'rounded-lg', 'px-1');
-        }, 3000);
-    }
-
-    const TIWAL_JUMP_TTL_MS = 10000;
-
     function clearPendingTiwalJump() {
         window.__tiwalPendingJump = null;
         try { localStorage.removeItem(TIWAL_JUMP_KEY); } catch (_) {}
-    }
-
-    function consumePendingTiwalJump() {
-        let payload = window.__tiwalPendingJump || null;
-        if (!payload) {
-            try {
-                const raw = localStorage.getItem(TIWAL_JUMP_KEY);
-                payload = raw ? JSON.parse(raw) : null;
-            } catch (_) {
-                payload = null;
-            }
-        }
-        if (!payload || typeof payload !== 'object') {
-            clearPendingTiwalJump();
-            return null;
-        }
-        const ageMs = Date.now() - Number(payload.at || 0);
-        if (!Number.isFinite(ageMs) || ageMs < 0 || ageMs > TIWAL_JUMP_TTL_MS) {
-            clearPendingTiwalJump();
-            return null;
-        }
-        return payload;
     }
 
     function getScrollableAncestor(el) {
@@ -11837,9 +11928,7 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
 
         const cfg = TIWAL_GOAL_UNITS[unit];
         const targetUnits = getTiwalGoalValue(unit);
-        const allEntries = (typeof entries !== 'undefined' && Array.isArray(entries))
-            ? entries
-            : (Array.isArray(window.entries) ? window.entries : []);
+        const allEntries = getEntriesRef();
         const todayVerses = computeTodayDoneVersesFromEntries(allEntries, getTodayDateStr());
         const doneUnits = todayVerses / cfg.versesPerUnit;
         const remainingUnits = Math.max(0, targetUnits - doneUnits);
@@ -12092,9 +12181,7 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
         const listData = (typeof surahsData !== 'undefined' && Array.isArray(surahsData))
             ? surahsData
             : (Array.isArray(window.surahsData) ? window.surahsData : []);
-        const allEntries = (typeof entries !== 'undefined' && Array.isArray(entries))
-            ? entries
-            : (Array.isArray(window.entries) ? window.entries : []);
+        const allEntries = getEntriesRef();
         const today = getTodayDateStr();
         const repeatStats = computeSurahsRepeatStatsFromEntries(listData, allEntries);
         const result = [];
@@ -12229,6 +12316,7 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
     window.resetTiwalBaseline = function () {
         const today = getTodayDateStr();
         const completed = getCompletedSurahs();
+        const thresholdDays = getThresholdDaysSafe();
         const state = loadTiwalState();
 
         completed.forEach((surah) => {
@@ -12240,6 +12328,7 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
             current.baselineDate = today;
             current.anchorVerse = 0;
             current.anchorDate = today;
+            current.chunkQueue = buildShuffledTiwalChunks(surah.total, thresholdDays);
             state[surah.id] = current;
         });
 
@@ -12321,129 +12410,145 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
     }
 
     function tickTiwalCountdowns() {
-    const container = document.getElementById('tiwalReviewCardsGrid');
-    if (!container) return;
+        const container = document.getElementById('tiwalReviewCardsGrid');
+        if (!container) return;
 
-    container.querySelectorAll('[data-tiwal-deadline]').forEach((el) => {
-        const rawMs = Number(el.getAttribute('data-tiwal-deadline'));
-        const deadlineMs = Number.isFinite(rawMs) && rawMs > 0 ? rawMs : null;
-        const isAlertMode = el.getAttribute('data-tiwal-alert') === '1';
-        const info = (typeof formatLiveCountdown === 'function')
-            ? (formatLiveCountdown(deadlineMs, isAlertMode) || {})
-            : {};
-        el.innerHTML = info.html || '';
-        const boxClass = info.boxClass || '';
-        const extraClass = info.className || '';
-        el.className = `text-[11px] border rounded-lg px-2.5 py-1.5 text-center whitespace-nowrap ${boxClass} ${extraClass}`.trim();
-    });
-}
-
-window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
-    const now = new Date();
-    const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-
-    const listData = (typeof surahsData !== 'undefined' && Array.isArray(surahsData))
-        ? surahsData
-        : (Array.isArray(window.surahsData) ? window.surahsData : []);
-    const allEntries = (typeof entries !== 'undefined' && Array.isArray(entries))
-        ? entries
-        : (Array.isArray(window.entries) ? window.entries : []);
-
-    const surahIndex = listData.findIndex((s, idx) => {
-        if (!s) return false;
-        const sNum = Number(s.number || s.num || s.id || (idx + 1));
-        return (`surah_${sNum}` === String(surahId))
-            || (String(sNum) === String(surahId))
-            || (surahName && s.name === surahName);
-    });
-    const sObj = surahIndex >= 0 ? listData[surahIndex] : null;
-    if (!sObj) {
-        if (typeof showToast === 'function') showToast('تعذّر تحديد بيانات السورة للتسجيل السريع');
-        return;
+        container.querySelectorAll('[data-tiwal-deadline]').forEach((el) => {
+            const rawMs = Number(el.getAttribute('data-tiwal-deadline'));
+            const deadlineMs = Number.isFinite(rawMs) && rawMs > 0 ? rawMs : null;
+            const isAlertMode = el.getAttribute('data-tiwal-alert') === '1';
+            const info = formatLiveCountdown(deadlineMs, isAlertMode) || {};
+            el.innerHTML = info.html || '';
+            const boxClass = info.boxClass || '';
+            const extraClass = info.className || '';
+            el.className = `text-[11px] border rounded-lg px-2.5 py-1.5 text-center whitespace-nowrap ${boxClass} ${extraClass}`.trim();
+        });
     }
 
-    // 1) حارس النقرة المزدوجة (1.2 ثانية)
-    const guardKey = `__tiwalLogGuard_${sObj.name}_${localDate}`;
-    const lastStamp = Number(window[guardKey] || 0);
-    if (Date.now() - lastStamp < 1200) return;
-    window[guardKey] = Date.now();
+    window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
+        const now = new Date();
+        const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-    // 2) حارس «مُسجّل اليوم»: يمنع تكرار نفس السورة في نفس اليوم
-    const alreadyLoggedToday = allEntries.some((e) =>
-        e && e.date === localDate && e.surah === sObj.name
-    );
-    if (alreadyLoggedToday) {
-        if (typeof showToast === 'function') {
-            showToast(`مهمة ${sObj.name} مسجّلة لليوم — راجع الجدول أو استخدم ↩ تراجع`);
+        const listData = (typeof surahsData !== 'undefined' && Array.isArray(surahsData))
+            ? surahsData
+            : (Array.isArray(window.surahsData) ? window.surahsData : []);
+        const allEntries = getEntriesRef();
+
+        const surahIndex = listData.findIndex((s, idx) => {
+            if (!s) return false;
+            const sNum = Number(s.number || s.num || s.id || (idx + 1));
+            return (`surah_${sNum}` === String(surahId))
+                || (String(sNum) === String(surahId))
+                || (surahName && s.name === surahName);
+        });
+        const sObj = surahIndex >= 0 ? listData[surahIndex] : null;
+        if (!sObj) {
+            showToastSafe('تعذّر تحديد بيانات السورة للتسجيل السريع');
+            return;
         }
-        return;
-    }
 
-    const totalVerses = Number(sObj.total || sObj.verses || 1);
+        const guardKey = `__tiwalLogGuard_${sObj.name}_${localDate}`;
+        const lastStamp = Number(window[guardKey] || 0);
+        if (Date.now() - lastStamp < 1200) return;
+        window[guardKey] = Date.now();
 
-    // 3) تنبيه فقط عند تجاوز السجلات المستوردة (لا يمنع تسجيل ورد اليوم)
-    const totalLoggedVerses = allEntries
-        .filter((e) => e && e.surah === sObj.name)
-        .reduce((sum, e) => sum + (Number(e.count) || 0), 0);
-    if (totalVerses > 0 && totalLoggedVerses >= totalVerses && typeof showToast === 'function') {
-        showToast(`${sObj.name} متجاوزة لإجمالي الآيات في السجلات — سيتم تسجيل ورد اليوم فقط`);
-    }
+        const alreadyLoggedToday = allEntries.some((e) =>
+            e && e.date === localDate && e.surah === sObj.name
+        );
+        if (alreadyLoggedToday) {
+            showToastSafe(`مهمة ${sObj.name} مسجّلة لليوم — راجع الجدول أو استخدم ↩ تراجع`);
+            return;
+        }
 
-    const rawFrom = parseInt(fromVerse, 10) || 1;
-    const rawTo = parseInt(toVerse, 10) || totalVerses;
-    const from = Math.max(1, Math.min(rawFrom, rawTo));
-    const to = Math.min(totalVerses, Math.max(rawFrom, rawTo));
-    const count = Math.abs((to - from) + 1);
-    const pages = parseFloat((count / 6).toFixed(1));
-    const lettersPerVerse = (sObj.letters && totalVerses) ? (sObj.letters / totalVerses) : 0;
-    const letters = Math.round(count * lettersPerVerse);
+        const totalVerses = Number(sObj.total || sObj.verses || 1);
 
-    const dateEl = document.getElementById('quickEntryDate');
-    const typeEl = document.getElementById('quickEntryType');
-    const fromEl = document.getElementById('quickEntryFrom');
-    const toEl = document.getElementById('quickEntryTo');
-    const entryType = (typeEl && typeEl.value) ? typeEl.value : 'مراجعة';
+        const totalLoggedVerses = allEntries
+            .filter((e) => e && e.surah === sObj.name)
+            .reduce((sum, e) => sum + (Number(e.count) || 0), 0);
+        if (totalVerses > 0 && totalLoggedVerses >= totalVerses) {
+            showToastSafe(`${sObj.name} متجاوزة لإجمالي الآيات في السجلات — سيتم تسجيل ورد اليوم فقط`);
+        }
 
-    if (dateEl) dateEl.value = localDate;
-    if (typeEl) typeEl.value = entryType;
-    if (typeof selectQuickEntryTypePill === 'function') {
-        try { selectQuickEntryTypePill(entryType); } catch (_) {}
-    }
-    if (fromEl) fromEl.value = from;
-    if (toEl) toEl.value = to;
+        const rawFrom = parseInt(fromVerse, 10) || 1;
+        const rawTo = parseInt(toVerse, 10) || totalVerses;
+        const from = Math.max(1, Math.min(rawFrom, rawTo));
+        const to = Math.min(totalVerses, Math.max(rawFrom, rawTo));
+        const count = Math.abs((to - from) + 1);
+        const pages = parseFloat((count / 6).toFixed(1));
+        const lettersPerVerse = (sObj.letters && totalVerses) ? (sObj.letters / totalVerses) : 0;
+        const letters = Math.round(count * lettersPerVerse);
 
-    // حفظ نقطة تراجع مباشرة مرتبطة بهذا السجل
-    const entryObj = {
-        date: localDate,
-        type: entryType,
-        surah: sObj.name,
-        from,
-        to,
-        count,
-        pages,
-        letters
+        const dateEl = document.getElementById('quickEntryDate');
+        const typeEl = document.getElementById('quickEntryType');
+        const fromEl = document.getElementById('quickEntryFrom');
+        const toEl = document.getElementById('quickEntryTo');
+        const entryType = (typeEl && typeEl.value) ? typeEl.value : 'مراجعة';
+
+        if (dateEl) dateEl.value = localDate;
+        if (typeEl) typeEl.value = entryType;
+        if (typeof selectQuickEntryTypePill === 'function') {
+            try { selectQuickEntryTypePill(entryType); } catch (_) {}
+        }
+        if (fromEl) fromEl.value = from;
+        if (toEl) toEl.value = to;
+
+        const entryObj = {
+            date: localDate,
+            type: entryType,
+            surah: sObj.name,
+            from,
+            to,
+            count,
+            pages,
+            letters
+        };
+        window.__lastTiwalQuickEntry = { date: localDate, surah: sObj.name, at: Date.now() };
+
+        if (typeof window.updateCloudVerses === 'function') {
+            try { window.updateCloudVerses(count); } catch (_) {}
+        }
+
+        allEntries.push(entryObj);
+        try { localStorage.setItem('quran_entries', JSON.stringify(allEntries)); } catch (_) {}
+
+        const surahNum = Number(sObj.number || sObj.num || sObj.id || (surahIndex + 1));
+        const plannerState = loadTiwalState();
+        const plannerKey = `surah_${surahNum}`;
+        const prevInfo = Object.assign(
+            { note: '', anchorVerse: 0, anchorDate: localDate, baselineDate: '' },
+            plannerState[plannerKey] || {}
+        );
+        prevInfo.anchorDate = localDate;
+        prevInfo.anchorVerse = (to >= totalVerses) ? 0 : Math.max(Number(prevInfo.anchorVerse) || 0, to);
+
+        if (Array.isArray(prevInfo.chunkQueue)) {
+            prevInfo.chunkQueue = prevInfo.chunkQueue.map(c => ({
+                ...c,
+                done: c.done || (c.from >= from && c.to <= to)
+            }));
+            if (prevInfo.chunkQueue.every(c => c.done)) {
+                prevInfo.chunkQueue = buildShuffledTiwalChunks(totalVerses, getThresholdDaysSafe());
+            }
+        }
+
+        plannerState[plannerKey] = prevInfo;
+        saveTiwalState(plannerState);
+
+        if (typeof saveToLocalStorage === 'function') {
+            try { saveToLocalStorage(); } catch (_) {}
+        }
+        if (typeof renderAll === 'function') {
+            try { renderAll(); } catch (_) {}
+        }
+        if (typeof renderTiwalReviewGrid === 'function') {
+            renderTiwalReviewGrid();
+        }
+        if (typeof window.renderSmartAddonsDashboard === 'function') {
+            try { window.renderSmartAddonsDashboard(); } catch (_) {}
+        }
+        showToastSafe(`تم تسجيل ورد ${sObj.name} لليوم (${localDate})`);
     };
-    window.__lastTiwalQuickEntry = { date: localDate, surah: sObj.name, at: Date.now() };
 
-    if (typeof window.updateCloudVerses === 'function') {
-        try { window.updateCloudVerses(count); } catch (_) {}
-    }
-
-    allEntries.push(entryObj);
-
-    if (typeof saveToLocalStorage === 'function') {
-        try { saveToLocalStorage(); } catch (_) {}
-    }
-    if (typeof renderAll === 'function') {
-        try { renderAll(); } catch (_) {}
-    }
-    if (typeof renderTiwalReviewGrid === 'function') {
-        renderTiwalReviewGrid();
-    }
-    if (typeof showToast === 'function') {
-        showToast(`تم تسجيل ورد ${sObj.name} لليوم (${localDate})`);
-    }
-};
     function renderTiwalReviewGrid() {
         if (isTiwalGoalSelectInteracting) {
             pendingTiwalRender = true;
@@ -12460,6 +12565,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
         const completedSurahs = getCompletedSurahs();
         const khatmaSummary = completedSurahs._khatmaSummary || { fullQuranKhatmas: 0, totalSurahRepeats: 0 };
         const daysMode = getTiwalDaysMode();
+        const orderMode = getTiwalOrderMode();
         const thresholdDays = getThresholdDaysSafe();
         const thresholdPhrase = formatArabicDays(thresholdDays, { singleAsOneWord: true });
         const goalUnit = getTiwalGoalUnit();
@@ -12476,6 +12582,11 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
                 ? 'bg-amber-950/90 text-amber-200 border-amber-500/50 hover:bg-amber-900/80'
                 : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-slate-500';
             const modeLabel = isIndependent ? '🔓 مستقل للطوال' : '🔗 مرتبط بالمتفلتات';
+
+            const orderBtnClass = orderMode === 'random'
+                ? 'bg-indigo-950/90 text-indigo-200 border-indigo-500/50 hover:bg-indigo-900/80'
+                : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-slate-500';
+            const orderLabel = orderMode === 'random' ? '🔀 عشوائي' : '⬇️ تسلسلي';
 
             const unitOptionsHtml = Object.entries(TIWAL_GOAL_UNITS)
                 .map(([key, cfg]) => `<option value="${key}" ${key === goalUnit ? 'selected' : ''}>${cfg.label}</option>`)
@@ -12513,7 +12624,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
                     </label>
                 `;
 
-            const controlsSignature = `${goalUnit}|${canUndo}|${isIndependent}|${thresholdDays}`;
+            const controlsSignature = `${goalUnit}|${canUndo}|${isIndependent}|${thresholdDays}|${orderMode}`;
             if (toolbar.dataset.tiwalSig !== controlsSignature) {
                 toolbar.dataset.tiwalSig = controlsSignature;
                 toolbar.innerHTML = `
@@ -12521,6 +12632,14 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
                         ضبط البداية الوقائية (لا يمس سجل الإنجازات)
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onclick="toggleTiwalOrderMode()"
+                            class="text-xs font-bold px-3 py-1.5 rounded-lg border transition ${orderBtnClass}"
+                            title="تبديل ترتيب المهام بين عشوائي وتسلسلي"
+                        >
+                            ${orderLabel}
+                        </button>
                         <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1">
                             <span>وحدة اليوم:</span>
                             <select
@@ -12638,7 +12757,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
 
         const enrichedSurahs = completedSurahs.map((surah) => {
             const info = Object.assign(
-                { note: '', anchorVerse: 0, anchorDate: '', baselineDate: '' },
+                { note: '', anchorVerse: 0, anchorDate: '', baselineDate: '', chunkQueue: null },
                 state[surah.id] || {}
             );
             const rawLastDate = surah.lastEntryDate || '';
@@ -12651,7 +12770,10 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
             let anchorVerse = Math.min(surah.total, Math.max(0, Number(info.anchorVerse) || 0));
             if (info.anchorDate && info.anchorDate !== today) {
                 const prevDayWasFull = (surah.previousReviewDate === info.anchorDate && surah.maxReviewedVerse >= surah.total);
-                anchorVerse = prevDayWasFull ? 0 : Math.min(surah.total, Math.max(0, Number(info.anchorVerse) || 0));
+                const fallbackAnchor = (surah.maxReviewedVerse && surah.maxReviewedVerse < surah.total)
+                    ? Math.max(Number(info.anchorVerse) || 0, surah.maxReviewedVerse)
+                    : Math.min(surah.total, Math.max(0, Number(info.anchorVerse) || 0));
+                anchorVerse = prevDayWasFull ? 0 : fallbackAnchor;
                 info.anchorVerse = anchorVerse;
                 info.anchorDate = today;
                 state[surah.id] = info;
@@ -12665,21 +12787,78 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
             const missedDays = (daysAgo === null) ? 0 : Math.max(0, daysAgo - 1);
             const accumulatedDays = Math.min(thresholdDays, 1 + missedDays);
 
-            const plannedStartVerse = Math.min(surah.total, anchorVerse + 1);
-            const remainingInSurah = Math.max(0, surah.total - plannedStartVerse + 1);
-            const dailyQuota = baseDailyPace * accumulatedDays;
-            const plannedSpan = Math.min(remainingInSurah, dailyQuota);
-            const requiredEndVerse = remainingInSurah > 0
-                ? Math.min(surah.total, plannedStartVerse + Math.max(1, plannedSpan) - 1)
-                : surah.total;
+            let plannedStartVerse;
+            let requiredEndVerse;
+            let activeChunkSpan = 0;
+
+            if (orderMode === 'random') {
+                const queue = normalizeChunkQueue(info.chunkQueue, surah.total, thresholdDays);
+                const syncedQueue = queue.map(c => ({
+                    ...c,
+                    done: c.done || (surah.reviewedTodayInEntries && computeCoveredVersesInRange(surah.todayReviewSet, c.from, c.to) >= (c.to - c.from + 1))
+                }));
+                let activeChunks = syncedQueue.filter(c => !c.done);
+                if (!activeChunks.length) {
+                    const fresh = buildShuffledTiwalChunks(surah.total, thresholdDays);
+                    info.chunkQueue = fresh;
+                    activeChunks = fresh;
+                    state[surah.id] = info;
+                    stateMutated = true;
+                } else if (JSON.stringify(syncedQueue) !== JSON.stringify(info.chunkQueue)) {
+                    info.chunkQueue = syncedQueue;
+                    state[surah.id] = info;
+                    stateMutated = true;
+                }
+
+                const firstChunk = activeChunks[0];
+                const extraChunks = activeChunks.slice(0, accumulatedDays);
+                plannedStartVerse = firstChunk.from;
+                requiredEndVerse = extraChunks.length > 1
+                    ? Math.min(surah.total, Math.max(...extraChunks.map(c => c.to)))
+                    : firstChunk.to;
+                activeChunkSpan = Math.max(1, firstChunk.to - firstChunk.from + 1);
+            } else {
+                plannedStartVerse = Math.min(surah.total, anchorVerse + 1);
+                const remainingInSurah = Math.max(0, surah.total - plannedStartVerse + 1);
+                const dailyQuota = baseDailyPace * accumulatedDays;
+                const plannedSpan = Math.min(remainingInSurah, dailyQuota);
+                requiredEndVerse = remainingInSurah > 0
+                    ? Math.min(surah.total, plannedStartVerse + Math.max(1, plannedSpan) - 1)
+                    : surah.total;
+            }
 
             const totalRequiredInPlan = Math.max(1, requiredEndVerse - plannedStartVerse + 1);
+
+            const taskStartVerse = (orderMode === 'sequential' && surah.reviewedTodayInEntries && anchorVerse > 0)
+                ? Math.max(1, Math.min(anchorVerse, surah.todayMaxReviewedVerse || anchorVerse))
+                : plannedStartVerse;
+            const taskEndVerse = (orderMode === 'sequential' && surah.reviewedTodayInEntries && anchorVerse > 0)
+                ? Math.min(surah.total, Math.max(taskStartVerse, anchorVerse))
+                : requiredEndVerse;
+            const taskRequiredCount = Math.max(1, taskEndVerse - taskStartVerse + 1);
+
             const coveredVersesToday = surah.reviewedTodayInEntries
-                ? computeCoveredVersesInRange(surah.todayReviewSet, plannedStartVerse, requiredEndVerse)
+                ? Math.max(
+                    computeCoveredVersesInRange(surah.todayReviewSet, plannedStartVerse, requiredEndVerse),
+                    (orderMode === 'sequential' && anchorVerse > 0) ? computeCoveredVersesInRange(surah.todayReviewSet, 1, anchorVerse) : 0
+                )
                 : 0;
 
             const completedFullSurahToday = surah.reviewedTodayInEntries && (surah.todayReviewSet.size >= surah.total);
-            const doneToday = completedFullSurahToday || (coveredVersesToday >= totalRequiredInPlan);
+            const completedPartialTaskToday = (orderMode === 'sequential')
+                && surah.reviewedTodayInEntries
+                && anchorVerse > 0
+                && surah.todayReviewSet.size >= taskRequiredCount
+                && surah.todayMaxReviewedVerse >= anchorVerse;
+            const completedRandomChunkToday = (orderMode === 'random')
+                && surah.reviewedTodayInEntries
+                && activeChunkSpan > 0
+                && surah.todayReviewSet.size >= activeChunkSpan;
+
+            const doneToday = completedFullSurahToday
+                || completedPartialTaskToday
+                || completedRandomChunkToday
+                || (coveredVersesToday >= totalRequiredInPlan);
 
             if (completedFullSurahToday && info.anchorVerse !== 0) {
                 info.anchorVerse = 0;
@@ -12747,7 +12926,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
             if (!assignedTasks.length) {
                 planBox.innerHTML = `
                     <div class="flex items-center justify-between gap-2 text-xs">
-                        <span class="font-bold text-emerald-300">✅ أُنجزت جميع مهام الطوال المجدولة لليوم — تبدأ الدورات الجديدة غداً من الآية 1</span>
+                        <span class="font-bold text-emerald-300">✅ أُنجزت جميع مهام الطوال المجدولة لليوم — تبدأ المهام الجديدة غداً (${orderMode === 'random' ? 'مقاطع عشوائية جديدة' : 'دورة جديدة للمكتملة وتكملة للبقية'})</span>
                         <span class="text-slate-400">نافذة الأمان: ${thresholdPhrase}</span>
                     </div>
                 `;
@@ -12755,9 +12934,12 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
                 const itemsHtml = assignedTasks.map((item) => {
                     const accPhrase = formatArabicDaysCountOnly(item.accumulatedDays);
                     const totalColor = getTaskTotalColorClass(item);
+                    const coveredToday = Boolean(item.doneToday) || Number(item.coveredVersesToday || 0) > 0;
                     const tag = item.hasAccumulated
                         ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-950 text-red-300 border border-red-500/60">متراكم (${accPhrase})</span>`
-                        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40">مهمة اليوم</span>`;
+                        : coveredToday
+                            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/60">تم اليوم</span>`
+                            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40">${orderMode === 'random' ? 'عشوائي' : 'مهمة اليوم'}</span>`;
 
                     return `
                         <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -12780,7 +12962,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
 
                 planBox.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-slate-800/80 pb-2">
-                        <span class="font-black text-cyan-300">🎯 مهام اليوم الوقائية (تُحدّث تلقائياً من سجل الإنجازات)</span>
+                        <span class="font-black text-cyan-300">🎯 مهام اليوم الوقائية (${orderMode === 'random' ? 'توزيع عشوائي للمقاطع' : 'تُحدّث تلقائياً من سجل الإنجازات'})</span>
                         <span class="text-[11px] text-slate-400">مهلة التوزيع: ${thresholdPhrase}</span>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -12824,8 +13006,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
                 accumulatedDays,
                 hasAccumulated,
                 isCountdownAlert,
-                isNearWindow,
-                isAssignedToday
+                isNearWindow
             } = item;
 
             const countdownInfo = formatLiveCountdown(deadlineMs, isCountdownAlert);
@@ -12888,11 +13069,13 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
                 </div>
             `;
 
-            const taskPrefix = hasAccumulated ? 'المهمة المتراكمة' : 'مهمة اليوم';
+            const taskPrefix = hasAccumulated ? 'المهمة المتراكمة' : (orderMode === 'random' ? 'مقطع عشوائي' : 'مهمة اليوم');
             const taskLine = completedFullSurahToday
                 ? 'اكتملت السورة في السجلات — تبدأ دورة جديدة غداً من الآية 1'
                 : (doneToday
-                    ? `اكتمل ورد اليوم في السجلات (${plannedStartVerse} ← ${requiredEndVerse})`
+                    ? (orderMode === 'random'
+                        ? 'اكتمل المقطع العشوائي في السجلات — يبدأ مقطع عشوائي آخر غداً'
+                        : `اكتمل ورد اليوم في السجلات — تبدأ التكملة التالية غداً من الآية ${plannedStartVerse}`)
                     : (coveredVersesToday > 0
                         ? `سُجّل اليوم ${coveredVersesToday}/${totalRequiredInPlan} — المتبقي: ${nextUnreviewedVerse} ← ${requiredEndVerse} <span class="${totalColor}">(${remainingVersesInPlan} آية)</span>`
                         : `${taskPrefix}: آية ${plannedStartVerse} ← ${requiredEndVerse} <span class="${totalColor}">(${totalRequiredInPlan} آية)</span>`));
@@ -13043,7 +13226,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
     });
 
     document.addEventListener('click', (ev) => {
-        if (ev && ev.target && ev.target.closest('#tiwalActionsToolbar')) return;
+        if (ev && ev.target && (ev.target.closest('#tiwalActionsToolbar') || ev.target.closest('#smartSecVerseErrors'))) return;
         const target = ev && ev.target ? ev.target.closest('button, [onclick], [data-open-smart], #smartSecTiwal') : null;
         if (target) {
             setTimeout(syncTiwalOnInteraction, 40);
@@ -13055,14 +13238,15 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
         if (ev.key.includes('entries') || ev.key.includes('mutafallit') || ev.key.includes('khatmah')) {
             syncTiwalOnInteraction();
         }
+        if (ev.key === 'mutqinan_verse_errors_v1' || ev.key === 'mutqinan_verse_error_threshold_v1') {
+            if (typeof window.renderVerseErrorsSection === 'function') window.renderVerseErrorsSection();
+        }
     });
 
     let lastEntriesSnapshot = '';
     setInterval(() => {
         if (isTiwalGoalSelectInteracting) return;
-        const arr = (typeof entries !== 'undefined' && Array.isArray(entries))
-            ? entries
-            : (Array.isArray(window.entries) ? window.entries : []);
+        const arr = getEntriesRef();
         const snap = `${arr.length}:${arr.length ? JSON.stringify(arr[arr.length - 1]) : ''}`;
         if (snap !== lastEntriesSnapshot) {
             lastEntriesSnapshot = snap;
@@ -13134,19 +13318,25 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
     function getCardMeta(cardEl) {
         const titleText = (cardEl.querySelector('.font-black, [class*="font-black"]')?.textContent || '').trim();
         const badgeEl = Array.from(cardEl.querySelectorAll('span')).find((sp) =>
-            /متراكم|متبقٍ|مهمة اليوم|أُنجزت|مُجدولة/.test((sp.textContent || '').trim())
+            /متراكم|متبقٍ|مهمة اليوم|أُنجزت|مُجدولة|مسجّل اليوم/.test((sp.textContent || '').trim())
         );
         const badgeText = (badgeEl?.textContent || '').trim();
+        const fullText = (cardEl.textContent || '').trim();
         const noteVal = (cardEl.querySelector('input[id^="tiwalNoteInput_"]')?.value || '').trim();
+
+        const isAccumulated = /متراكم/.test(badgeText);
+        const isRemaining = /متبقٍ/.test(badgeText);
+        const isDone = /أُنجزت|مسجّل اليوم/.test(badgeText) || /اكتمل ورد اليوم|اكتملت السورة/.test(fullText);
+        const isToday = !isDone && !isAccumulated && !isRemaining && (/مهمة اليوم|مُجدولة/.test(badgeText) || /مهمة اليوم/.test(fullText));
 
         return {
             titleText,
             badgeText,
             hasNote: noteVal.length > 0,
-            isAccumulated: /متراكم/.test(badgeText),
-            isRemaining: /متبقٍ/.test(badgeText),
-            isToday: /مهمة اليوم/.test(badgeText),
-            isDone: /أُنجزت/.test(badgeText)
+            isAccumulated,
+            isRemaining,
+            isToday,
+            isDone
         };
     }
 
@@ -13178,6 +13368,99 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
         return bar;
     }
 
+    function syncFilterBarUi(bar, counts) {
+        if (!bar) return;
+
+        if (!bar.dataset.tiwalBuilt) {
+            bar.dataset.tiwalBuilt = '1';
+            const buttonsHtml = FILTERS.map((f) => `
+                <button
+                    type="button"
+                    data-tiwal-live-filter="${f.key}"
+                    class="text-xs font-bold px-2.5 py-1.5 rounded-lg border transition bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500"
+                >
+                    ${f.label} <span data-filter-count="${f.key}" class="opacity-80">(0)</span>
+                </button>
+            `).join('');
+
+            bar.innerHTML = `
+                <div class="flex flex-wrap items-center gap-1.5">${buttonsHtml}</div>
+                <div class="flex items-center gap-2">
+                    <input
+                        id="tiwalLiveSearchInput"
+                        type="text"
+                        value="${escapeHtmlAttr(searchQuery)}"
+                        placeholder="بحث بالاسم أو الرقم..."
+                        class="bg-slate-900 border border-slate-700 focus:border-cyan-500/60 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none w-44"
+                    />
+                    <button
+                        type="button"
+                        id="tiwalClearFilterBtn"
+                        class="hidden text-xs font-bold px-2.5 py-1.5 rounded-lg border bg-slate-800 text-slate-200 border-slate-600 hover:bg-slate-700"
+                    >
+                        مسح
+                    </button>
+                </div>
+            `;
+
+            bar.querySelectorAll('[data-tiwal-live-filter]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    activeFilter = btn.getAttribute('data-tiwal-live-filter') || 'all';
+                    if (activeFilter !== 'all') {
+                        window.tiwalStatusFilter = 'all';
+                    }
+                    persistFilterState();
+                    applyTiwalFilters();
+                });
+            });
+
+            const searchInput = document.getElementById('tiwalLiveSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value || '';
+                    persistFilterState();
+                    applyTiwalFilters();
+                });
+            }
+
+            const clearBtn = document.getElementById('tiwalClearFilterBtn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    activeFilter = 'all';
+                    searchQuery = '';
+                    window.tiwalStatusFilter = 'all';
+                    const inp = document.getElementById('tiwalLiveSearchInput');
+                    if (inp) inp.value = '';
+                    persistFilterState();
+                    applyTiwalFilters();
+                });
+            }
+        }
+
+        const inactiveCls = ['bg-slate-900', 'text-slate-300', 'border-slate-700', 'hover:border-slate-500'];
+        FILTERS.forEach((f) => {
+            const btn = bar.querySelector(`[data-tiwal-live-filter="${f.key}"]`);
+            const cnt = bar.querySelector(`[data-filter-count="${f.key}"]`);
+            if (cnt) cnt.textContent = `(${counts[f.key] ?? 0})`;
+            if (btn) {
+                const activeClasses = f.active.split(/\s+/);
+                const allPossible = [...inactiveCls, ...activeClasses];
+                btn.classList.remove(...allPossible);
+                btn.classList.add(...(activeFilter === f.key ? activeClasses : inactiveCls));
+            }
+        });
+
+        const searchInput = document.getElementById('tiwalLiveSearchInput');
+        if (searchInput && document.activeElement !== searchInput && searchInput.value !== searchQuery) {
+            searchInput.value = searchQuery;
+        }
+
+        const clearBtn = document.getElementById('tiwalClearFilterBtn');
+        if (clearBtn) {
+            clearBtn.classList.toggle('hidden', !(activeFilter !== 'all' || searchQuery));
+        }
+    }
+
     function applyTiwalFilters() {
         if (isApplying) return;
         const gridEl = document.getElementById('tiwalReviewCardsGrid');
@@ -13188,9 +13471,11 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
 
         isApplying = true;
         try {
-            const activeSearch = document.activeElement && document.activeElement.id === 'tiwalLiveSearchInput';
-            const selStart = activeSearch ? document.activeElement.selectionStart : null;
-            const selEnd = activeSearch ? document.activeElement.selectionEnd : null;
+            const rawStatusFilter = window.tiwalStatusFilter || 'all';
+            const statusFilter = (rawStatusFilter === 'done' || rawStatusFilter === 'remaining')
+                ? rawStatusFilter
+                : 'all';
+            const effectiveStatusFilter = (activeFilter === 'all') ? statusFilter : 'all';
 
             const counts = {
                 all: cards.length,
@@ -13211,7 +13496,9 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
                 if (meta.isDone) counts.done++;
                 if (meta.hasNote) counts.notes++;
 
-                const show = matchesActiveFilter(meta);
+                const cardStatus = meta.isDone ? 'done' : 'remaining';
+                const statusMatch = (effectiveStatusFilter === 'all') || (effectiveStatusFilter === cardStatus);
+                const show = matchesActiveFilter(meta) && statusMatch;
                 card.classList.remove('hidden');
                 if (show) {
                     card.style.removeProperty('display');
@@ -13238,78 +13525,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
             }
 
             const bar = ensureFilterBar(gridEl);
-            if (bar) {
-                const buttonsHtml = FILTERS.map((f) => {
-                    const isActive = activeFilter === f.key;
-                    const cls = isActive
-                        ? f.active
-                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500';
-                    return `
-                        <button
-                            type="button"
-                            data-tiwal-live-filter="${f.key}"
-                            class="text-xs font-bold px-2.5 py-1.5 rounded-lg border transition ${cls}"
-                        >
-                            ${f.label} <span class="opacity-80">(${counts[f.key] ?? 0})</span>
-                        </button>
-                    `;
-                }).join('');
-
-                bar.innerHTML = `
-                    <div class="flex flex-wrap items-center gap-1.5">${buttonsHtml}</div>
-                    <div class="flex items-center gap-2">
-                        <input
-                            id="tiwalLiveSearchInput"
-                            type="text"
-                            value="${escapeHtmlAttr(searchQuery)}"
-                            placeholder="بحث بالاسم أو الرقم..."
-                            class="bg-slate-900 border border-slate-700 focus:border-cyan-500/60 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none w-44"
-                        />
-                        ${(activeFilter !== 'all' || searchQuery) ? `
-                            <button
-                                type="button"
-                                id="tiwalClearFilterBtn"
-                                class="text-xs font-bold px-2.5 py-1.5 rounded-lg border bg-slate-800 text-slate-200 border-slate-600 hover:bg-slate-700"
-                            >
-                                مسح
-                            </button>
-                        ` : ''}
-                    </div>
-                `;
-
-                bar.querySelectorAll('[data-tiwal-live-filter]').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        activeFilter = btn.getAttribute('data-tiwal-live-filter') || 'all';
-                        persistFilterState();
-                        applyTiwalFilters();
-                    });
-                });
-
-                const searchInput = document.getElementById('tiwalLiveSearchInput');
-                if (searchInput) {
-                    searchInput.addEventListener('input', (e) => {
-                        searchQuery = e.target.value || '';
-                        persistFilterState();
-                        applyTiwalFilters();
-                    });
-                    if (activeSearch && typeof searchInput.focus === 'function') {
-                        searchInput.focus();
-                        if (selStart !== null && selEnd !== null && typeof searchInput.setSelectionRange === 'function') {
-                            try { searchInput.setSelectionRange(selStart, selEnd); } catch (e) {}
-                        }
-                    }
-                }
-
-                const clearBtn = document.getElementById('tiwalClearFilterBtn');
-                if (clearBtn) {
-                    clearBtn.addEventListener('click', () => {
-                        activeFilter = 'all';
-                        searchQuery = '';
-                        persistFilterState();
-                        applyTiwalFilters();
-                    });
-                }
-            }
+            syncFilterBarUi(bar, counts);
         } finally {
             isApplying = false;
         }
@@ -13396,9 +13612,6 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
         const cardInput = document.getElementById(`tiwalNoteInput_${surahId}`);
         if (cardInput && cardInput.value !== value) {
             cardInput.value = value;
-        }
-        if (typeof window.updateTiwalNote === 'function') {
-            try { window.updateTiwalNote(surahId, value); } catch (_) {}
         }
     }
 
@@ -13616,117 +13829,6 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
         applyTiwalPlanCollapse();
         if (tries >= 30) clearInterval(poll);
     }, 250);
-})();
-</script>
-
-<script>
-(function () {
-    const STATUS_FILTER_KEY = 'mutqinan_tiwal_status_filter_v1';
-    window.tiwalStatusFilter = window.tiwalStatusFilter || (function () {
-        try {
-            const v = localStorage.getItem(STATUS_FILTER_KEY);
-            return (v === 'remaining' || v === 'done') ? v : 'all';
-        } catch (_) {
-            return 'all';
-        }
-    })();
-
-    function classifyCardStatus(card) {
-        const text = card.textContent || '';
-        if (/أُنجزت اليوم|أُنجزت السورة|✓ مسجّل اليوم/.test(text)) return 'done';
-        return 'remaining';
-    }
-
-    function ensureStatusFilterBar() {
-        const grid = document.getElementById('tiwalReviewCardsGrid');
-        if (!grid || !grid.parentElement) return null;
-
-        let bar = document.getElementById('tiwalStatusFilterBar');
-        if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'tiwalStatusFilterBar';
-            bar.className = 'flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2 text-xs';
-            bar.innerHTML = `
-                <span class="text-slate-400 font-semibold">تصفية سريعة بالحالة:</span>
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button" data-tiwal-status="all" class="px-2.5 py-1 rounded-lg font-bold border transition">الكل (0)</button>
-                    <button type="button" data-tiwal-status="remaining" class="px-2.5 py-1 rounded-lg font-bold border transition">متبقٍ اليوم (0)</button>
-                    <button type="button" data-tiwal-status="done" class="px-2.5 py-1 rounded-lg font-bold border transition">أُنجزت (0)</button>
-                </div>
-            `;
-            bar.querySelectorAll('[data-tiwal-status]').forEach((btn) => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    window.setTiwalStatusFilter(btn.getAttribute('data-tiwal-status'));
-                });
-            });
-            grid.parentElement.insertBefore(bar, grid);
-        }
-        return bar;
-    }
-
-    function applyTiwalStatusFilter() {
-        const grid = document.getElementById('tiwalReviewCardsGrid');
-        if (!grid) return;
-
-        const bar = ensureStatusFilterBar();
-        const cards = Array.from(grid.children).filter((el) =>
-            el.matches && el.matches('div.bg-slate-950\\/90.rounded-xl')
-        );
-
-        let doneCount = 0;
-        let remainingCount = 0;
-
-        cards.forEach((card) => {
-            const status = classifyCardStatus(card);
-            if (status === 'done') doneCount++;
-            else remainingCount++;
-
-            const active = window.tiwalStatusFilter;
-            const show = (active === 'all') || (active === status);
-            card.style.display = show ? '' : 'none';
-        });
-
-        if (bar) {
-            const totalCount = cards.length;
-            const labels = {
-                all: `الكل (${totalCount})`,
-                remaining: `متبقٍ اليوم (${remainingCount})`,
-                done: `أُنجزت (${doneCount})`
-            };
-
-            bar.querySelectorAll('[data-tiwal-status]').forEach((btn) => {
-                const key = btn.getAttribute('data-tiwal-status');
-                const isSelected = key === window.tiwalStatusFilter;
-                btn.textContent = labels[key] || key;
-                btn.className = isSelected
-                    ? 'px-2.5 py-1 rounded-lg font-bold border transition bg-emerald-950/90 text-emerald-200 border-emerald-400/70'
-                    : 'px-2.5 py-1 rounded-lg font-bold border transition bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500';
-            });
-        }
-    }
-
-    window.setTiwalStatusFilter = function (key) {
-        window.tiwalStatusFilter = (key === 'remaining' || key === 'done') ? key : 'all';
-        try { localStorage.setItem(STATUS_FILTER_KEY, window.tiwalStatusFilter); } catch (_) {}
-        applyTiwalStatusFilter();
-    };
-
-    window.applyTiwalFilters = applyTiwalStatusFilter;
-
-    const origRender = window.renderTiwalReviewGrid;
-    if (typeof origRender === 'function' && !origRender._statusFilterHooked) {
-        window.renderTiwalReviewGrid = function (...args) {
-            const res = origRender.apply(this, args);
-            requestAnimationFrame(applyTiwalStatusFilter);
-            setTimeout(applyTiwalStatusFilter, 50);
-            return res;
-        };
-        window.renderTiwalReviewGrid._statusFilterHooked = true;
-    }
-
-    applyTiwalStatusFilter();
 })();
 </script>
 
@@ -14083,6 +14185,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
                 if (!cleanTarget || entrySurah === cleanTarget || entrySurah.includes(cleanTarget)) {
                     const removed = allEntries.splice(i, 1)[0];
 
+                    try { localStorage.setItem('quran_entries', JSON.stringify(allEntries)); } catch (_) {}
                     try { delete window[`__tiwalLogGuard_${entrySurah}_${localDate}`]; } catch (_) {}
                     try { delete window[`__tiwalLogGuard_${cleanTarget}_${localDate}`]; } catch (_) {}
 
@@ -14130,7 +14233,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
             btn.setAttribute('data-tiwal-card-undo', '1');
             btn.title = 'تراجع عن تسجيل اليوم لهذه السورة';
             btn.textContent = '↩ تراجع';
-            btn.className = 'px-2 py-0.5 rounded-md border border-amber-400/60 bg-amber-400/15 text-amber-200 hover:bg-amber-400 hover:text-slate-950 text-[10px] font-black transition shrink-0 whitespace-nowrap';
+            btn.className = 'px-2 py-0.5 rounded-md border border-slate-500/60 bg-slate-800/90 text-slate-200 hover:bg-rose-500 hover:text-white text-[10px] font-black transition shrink-0 whitespace-nowrap';
 
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -14263,6 +14366,8 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
         'mutqinan_tiwal_planner_v1',
         'mutqinan_tiwal_days_v1',
         'mutqinan_tiwal_goal_unit_v1',
+        'mutqinan_verse_errors_v1',
+        'mutqinan_verse_error_threshold_v1',
         'mutanafisun_synced_review',
         'mutanafisun_synced_khatmat'
     ];
@@ -14278,7 +14383,16 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
     function getEntriesRef() {
         if (typeof entries !== 'undefined' && Array.isArray(entries)) return entries;
         if (Array.isArray(window.entries)) return window.entries;
-        return [];
+        try {
+            const raw = localStorage.getItem('quran_entries');
+            const parsed = raw ? JSON.parse(raw) : [];
+            if (Array.isArray(parsed)) {
+                window.entries = parsed;
+                return parsed;
+            }
+        } catch (_) {}
+        window.entries = [];
+        return window.entries;
     }
 
     function readIndex() {
@@ -14373,6 +14487,7 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
                 targetArr.length = 0;
                 payload.entries.forEach((e) => targetArr.push(e));
                 window.entries = targetArr;
+                try { localStorage.setItem('quran_entries', JSON.stringify(targetArr)); } catch (_) {}
             }
 
             if (payload.storage && typeof payload.storage === 'object') {
@@ -14389,6 +14504,9 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
             }
             if (typeof renderTiwalReviewGrid === 'function') {
                 try { renderTiwalReviewGrid(); } catch (_) {}
+            }
+            if (typeof window.renderVerseErrorsSection === 'function') {
+                try { window.renderVerseErrorsSection(); } catch (_) {}
             }
             if (typeof showToast === 'function') {
                 showToast(`تم استرجاع اللقطة (${payload.label || targetKey})`);
@@ -14534,6 +14652,240 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
         syncFromButton(btn);
     }, true);
 })();
+
+/* إدارة سجل أخطاء المراجعة والآيات المحتاجة للتكرار */
+(() => {
+    const ERR_KEY = 'mutqinan_verse_errors_v1';
+    const THR_KEY = 'mutqinan_verse_error_threshold_v1';
+    let heavyOnly = false;
+
+    function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadMap() {
+        try {
+            const raw = localStorage.getItem(ERR_KEY);
+            const obj = raw ? JSON.parse(raw) : {};
+            return obj && typeof obj === 'object' ? obj : {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function saveMap(map) {
+        try { localStorage.setItem(ERR_KEY, JSON.stringify(map)); } catch (_) {}
+    }
+
+    function getThreshold() {
+        try {
+            const n = parseInt(localStorage.getItem(THR_KEY) || '3', 10);
+            return Number.isFinite(n) && n >= 1 ? n : 3;
+        } catch (_) {
+            return 3;
+        }
+    }
+
+    function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function closeSmartExtrasIfOpen() {
+        const closeFns = ['closeSmartExtrasModal', 'closeSmartExtras', 'toggleSmartExtrasModal'];
+        for (const fn of closeFns) {
+            if (typeof window[fn] === 'function') {
+                try {
+                    const modal = document.getElementById('smartExtrasModal');
+                    if (fn === 'toggleSmartExtrasModal') {
+                        if (modal && !modal.classList.contains('hidden')) window[fn]();
+                    } else {
+                        window[fn]();
+                    }
+                    return;
+                } catch (_) {}
+            }
+        }
+        const modal = document.getElementById('smartExtrasModal');
+        if (modal && !modal.classList.contains('hidden')) {
+            modal.classList.add('hidden');
+        }
+    }
+
+    window.jumpToErrorVerse = function (surahNum, surahName, verseNum) {
+    const sNum = Number(surahNum) || 0;
+    const vNum = Math.max(1, Number(verseNum) || 1);
+    if (!sNum) return;
+
+    const cleanName = String(surahName || '').replace(/^\d+\.\s*/, '').trim() || `سورة ${sNum}`;
+
+    try {
+        localStorage.setItem('quran_last_surah', String(sNum));
+        localStorage.setItem('quran_bookmark_surah', String(sNum));
+        localStorage.setItem('quran_bookmark_ayah', String(vNum));
+    } catch (_) {}
+
+    closeSmartExtrasIfOpen();
+
+    if (typeof window.navigateToTiwalSurah === 'function') {
+        window.navigateToTiwalSurah(cleanName, vNum, vNum);
+        return;
+    }
+
+    const sel = document.getElementById('quranReaderSurahSelect');
+    if (sel) {
+        sel.value = String(sNum);
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+};
+
+    window.setVerseErrorThreshold = function (val) {
+        const n = Math.max(1, Math.min(50, parseInt(val, 10) || 3));
+        try { localStorage.setItem(THR_KEY, String(n)); } catch (_) {}
+        syncVerseErrorButtons();
+        renderVerseErrorsSection();
+    };
+
+    window.toggleVerseErrorsHeavyOnly = function () {
+        heavyOnly = !heavyOnly;
+        const btn = document.getElementById('verseErrorsHeavyOnlyBtn');
+        if (btn) {
+            btn.className = heavyOnly
+                ? 'px-2.5 py-1.5 rounded-lg border border-rose-400 bg-rose-700 text-white font-bold transition'
+                : 'px-2.5 py-1.5 rounded-lg border border-rose-500/40 bg-rose-950/60 text-rose-200 hover:bg-rose-900/70 transition';
+        }
+        renderVerseErrorsSection();
+    };
+
+    window.recordVerseError = function (surahNum, surahName, verseNum, delta = 1) {
+        const sNum = Number(surahNum) || 0;
+        const vNum = Number(verseNum) || 0;
+        if (!sNum || !vNum) return;
+
+        const cleanName = String(surahName || '').replace(/^\d+\.\s*/, '').trim() || `سورة ${sNum}`;
+        const map = loadMap();
+        const key = `${sNum}:${vNum}`;
+        const cur = map[key] || {
+            surahNum: sNum,
+            surahName: cleanName,
+            verse: vNum,
+            count: 0,
+            lastErrorDate: ''
+        };
+
+        cur.surahName = cleanName;
+        cur.count = Math.max(0, (Number(cur.count) || 0) + Number(delta || 1));
+        cur.lastErrorDate = todayStr();
+
+        if (cur.count === 0) delete map[key];
+        else map[key] = cur;
+
+        saveMap(map);
+        syncVerseErrorButtons(sNum);
+        renderVerseErrorsSection();
+    };
+
+    window.markVerseErrorFixed = function (key) {
+        const map = loadMap();
+        if (!map[key]) return;
+        delete map[key];
+        saveMap(map);
+        syncVerseErrorButtons();
+        renderVerseErrorsSection();
+    };
+
+    window.clearAllVerseErrors = function () {
+        if (!confirm('تصفير سجل أخطاء المراجعة بالكامل؟')) return;
+        saveMap({});
+        syncVerseErrorButtons();
+        renderVerseErrorsSection();
+    };
+
+    function syncVerseErrorButtons(targetSurahNum) {
+        const map = loadMap();
+        const thr = getThreshold();
+        document.querySelectorAll('[data-error-verse]').forEach((btn) => {
+            const sNum = Number(btn.getAttribute('data-error-surah') || 0);
+            if (targetSurahNum && sNum && sNum !== targetSurahNum) return;
+            const vNum = Number(btn.getAttribute('data-error-verse') || 0);
+            const rec = map[`${sNum}:${vNum}`];
+            const cnt = rec ? Number(rec.count || 0) : 0;
+            const needsRepeat = cnt >= thr;
+
+            btn.textContent = cnt > 0 ? `⚠️ ${cnt}` : '+ خطأ';
+            btn.className = needsRepeat
+                ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-500/70'
+                : cnt > 0
+                    ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800/90 text-rose-200 border border-rose-500/35'
+                    : 'text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700/70 hover:text-rose-200';
+        });
+    }
+
+    function renderVerseErrorsSection() {
+        const thr = getThreshold();
+        const thrInp = document.getElementById('verseErrorThresholdInput');
+        if (thrInp && document.activeElement !== thrInp) thrInp.value = String(thr);
+
+        const map = loadMap();
+        const allRows = Object.entries(map)
+            .map(([key, v]) => Object.assign({ key }, v))
+            .filter((x) => Number(x.count || 0) > 0)
+            .sort((a, b) => (b.count - a.count) || (a.surahNum - b.surahNum) || (a.verse - b.verse));
+
+        const visibleRows = heavyOnly ? allRows.filter((r) => Number(r.count || 0) >= thr) : allRows;
+        const totalErr = allRows.reduce((acc, r) => acc + Number(r.count || 0), 0);
+        const heavyCount = allRows.filter((r) => Number(r.count || 0) >= thr).length;
+
+        const summary = document.getElementById('verseErrorsSummaryBar');
+        if (summary) {
+            summary.innerHTML = `
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-center">إجمالي الأخطاء: <strong class="text-rose-300">${totalErr}</strong></div>
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-center">الآيات المسجلة: <strong class="text-slate-200">${allRows.length}</strong></div>
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-center">تجاوزت الحد (${thr}): <strong class="text-rose-300">${heavyCount}</strong></div>
+            `;
+        }
+
+        const tbody = document.getElementById('verseErrorsTableBody');
+        if (!tbody) return;
+
+        if (!visibleRows.length) {
+            tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">${heavyOnly ? 'لا توجد آيات تجاوزت حد التكرار حالياً.' : 'لا توجد أخطاء مسجلة حالياً.'}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = visibleRows.map((r) => {
+            const heavy = Number(r.count || 0) >= thr;
+            const cleanName = String(r.surahName || '').replace(/^\d+\.\s*/, '').trim() || `سورة ${r.surahNum}`;
+            const safeName = esc(cleanName).replace(/'/g, "\\'");
+            return `
+                <tr class="border-b border-slate-800/80 text-xs">
+                    <td class="py-2 px-3 font-bold text-white">${r.surahNum}. ${esc(cleanName)}</td>
+                    <td class="py-2 px-3 text-cyan-300">آية ${r.verse}</td>
+                    <td class="py-2 px-3">
+                        <span class="px-2 py-0.5 rounded font-bold ${heavy ? 'bg-rose-950 text-rose-200 border border-rose-500/60' : 'bg-slate-800/90 text-slate-200 border border-slate-600/60'}">
+                            ${r.count}${heavy ? ' · تكرار مطلوب' : ''}
+                        </span>
+                    </td>
+                    <td class="py-2 px-3 text-slate-400">${esc(r.lastErrorDate || '—')}</td>
+                    <td class="py-2 px-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="window.jumpToErrorVerse(${r.surahNum}, '${safeName}', ${r.verse});" class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">↗️ انتقال</button>
+                            <button type="button" onclick="recordVerseError(${r.surahNum}, '${safeName}', ${r.verse}, 1)" class="px-2 py-0.5 rounded bg-slate-800 text-rose-200">+1</button>
+                            <button type="button" onclick="markVerseErrorFixed('${esc(r.key)}')" class="px-2 py-0.5 rounded bg-sky-950 text-sky-200 border border-sky-500/40">✓ أُتقنت</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    window.syncVerseErrorButtons = syncVerseErrorButtons;
+    window.renderVerseErrorsSection = renderVerseErrorsSection;
+    syncVerseErrorButtons();
+    renderVerseErrorsSection();
+})();
 </script>
 <script>
     // =========================================================
@@ -14571,6 +14923,9 @@ window.quickLogTiwalToday = function (surahName, fromVerse, toVerse, surahId) {
             container.classList.remove('hifz-challenge-active');
         }
         updateHifzChallengeScore();
+        if (typeof window.syncVerseErrorButtons === 'function') {
+            try { window.syncVerseErrorButtons(); } catch (_) {}
+        }
     }
 
     function handleChallengePartClick(el, ayahIndex) {
@@ -15158,15 +15513,15 @@ function renderVisualKhatmahMap() {
     <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl shadow-2xl max-w-4xl w-full flex flex-col max-h-[90vh] overflow-hidden text-slate-100">
         
         <!-- رأس النافذة الثابت -->
-        <div class="flex justify-between items-center px-5 py-4 border-b border-slate-800 bg-slate-950/90 shrink-0">
+        <div class="flex justify-between items-center px-5 py-4 border-b border-slate-800 bg-slate-950/90 shrink-0 gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/50 flex items-center justify-center text-xl shrink-0">🧭</div>
                 <div>
                     <h3 id="guidedTourTitle" class="font-black text-base sm:text-lg text-emerald-400">جولة تعريفية في رحاب «مُتَنَافِسُونَ»</h3>
-                    <p class="text-[11px] sm:text-xs text-amber-400 font-bold">لتعاهد كتاب الله، وتنافس الصالحين في أبواب الخير</p>
+                    <p class="text-[11px] sm:text-xs text-amber-400 font-bold">لتعاهد كتاب الله، وتنافس الصالحين في أبواب الخير • مجاناً وبدون إعلانات</p>
                 </div>
             </div>
-            <button type="button" onclick="toggleTourModal(false)" class="smart-close-pulse bg-slate-900/90 hover:bg-rose-950/70 border border-slate-700/80 px-3 py-1.5 rounded-xl font-bold text-xs transition cursor-pointer">إغلاق ✕</button>
+            <button type="button" onclick="toggleTourModal(false)" class="smart-close-pulse bg-slate-900/90 hover:bg-rose-950/70 border border-slate-700/80 px-3 py-1.5 rounded-xl font-bold text-xs transition cursor-pointer whitespace-nowrap shrink-0">إغلاق ✕</button>
         </div>
 
         <!-- شريط تقدم قراءة الجولة -->
@@ -15177,10 +15532,10 @@ function renderVisualKhatmahMap() {
         <!-- شريط التنقل السريع بين أقسام الجولة -->
         <div id="guidedTourNav" class="bg-slate-950/70 border-b border-slate-800 px-4 py-2.5 flex items-center gap-2 overflow-x-auto shrink-0 text-[11px] font-bold">
             <button type="button" data-tour-target="tourSec1" onclick="scrollToTourSec('tourSec1')" class="tour-nav-btn whitespace-nowrap bg-slate-900 hover:bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-lg transition cursor-pointer">أولاً: الواجهة والتخصيص</button>
-            <button type="button" data-tour-target="tourSec2" onclick="scrollToTourSec('tourSec2')" class="tour-nav-btn whitespace-nowrap bg-slate-900 hover:bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-lg transition cursor-pointer">ثانياً: أرواح تتنافس</button>
-            <button type="button" data-tour-target="tourSec3" onclick="scrollToTourSec('tourSec3')" class="tour-nav-btn whitespace-nowrap bg-slate-900 hover:bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-lg transition cursor-pointer">ثالثاً: آلية الحساب</button>
-            <button type="button" data-tour-target="tourSec4" onclick="scrollToTourSec('tourSec4')" class="tour-nav-btn whitespace-nowrap bg-slate-900 hover:bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-lg transition cursor-pointer">رابعاً: المصحف والإضافات</button>
-            <button type="button" data-tour-target="tourSec5" onclick="scrollToTourSec('tourSec5')" class="tour-nav-btn whitespace-nowrap bg-slate-900 hover:bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-lg transition cursor-pointer">خامساً: كود المزامنة</button>
+            <button type="button" data-tour-target="tourSec2" onclick="scrollToTourSec('tourSec2')" class="tour-nav-btn whitespace-nowrap bg-slate-900 hover:bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-lg transition cursor-pointer">ثانياً: التنافس والفتور</button>
+            <button type="button" data-tour-target="tourSec3" onclick="scrollToTourSec('tourSec3')" class="tour-nav-btn whitespace-nowrap bg-slate-900 hover:bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-lg transition cursor-pointer">ثالثاً: آلية الحساب والبطاقات</button>
+            <button type="button" data-tour-target="tourSec4" onclick="scrollToTourSec('tourSec4')" class="tour-nav-btn whitespace-nowrap bg-slate-900 hover:bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-lg transition cursor-pointer">رابعاً: المصحف والفهارس والإضافات</button>
+            <button type="button" data-tour-target="tourSec5" onclick="scrollToTourSec('tourSec5')" class="tour-nav-btn whitespace-nowrap bg-slate-900 hover:bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 px-3 py-1 rounded-lg transition cursor-pointer">خامساً: المزامنة والنسخ</button>
         </div>
 
         <!-- محتوى الجولة التعريفية القابل للتمرير -->
@@ -15193,132 +15548,142 @@ function renderVisualKhatmahMap() {
                     <span>مرحباً بك في «مُتَنَافِسُونَ»</span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-200 leading-7">
-                    مساحة إيمانية صُممت لتكون رفيقك اليومي في خدمة كتاب الله تعالى، وتعاهد حفظه، ومراجعته، وتلاوته، مع إحياء روح التنافس الشريف في الطاعة، سائلين الله أن يجعل هذا العمل خالصاً لوجهه الكريم، نافعاً لأهله ومرتاديه.
+                    مساحة إيمانية خالصة لوجه الله تعالى، صُممت لتكون رفيقك اليومي في تعاهد كتاب الله حفظاً ومراجعة وتلاوة وتصحيحاً للأخطاء، مع إحياء روح التنافس الشريف في الطاعة، وبأدوات عملية تختصر التشتت وتُبقي تركيزك على القرآن.
+                </p>
+                <p class="text-[11px] sm:text-xs text-emerald-300/90 font-semibold">
+                    💡 لا يلزمك تجربة كل نافذة في اليوم الأول؛ ابدأ بوردك، ودع الأدوات تخدمك كلما احتجت إليها.
                 </p>
             </div>
 
-            <!-- أولاً: الواجهة والتخصيص في خدمة راحتك -->
+            <!-- أولاً: الواجهة والتخصيص والوصول السريع -->
             <section id="tourSec1" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 scroll-mt-3">
                 <h4 class="font-black text-sm sm:text-base text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2.5">
                     <span class="bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 px-2.5 py-0.5 rounded-lg text-xs">أولاً</span>
-                    <span>الواجهة والتخصيص في خدمة راحتك</span>
+                    <span>الواجهة والتخصيص والوصول السريع</span>
                 </h4>
                 <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">📅 التاريخ واليوم:</strong> يجمع شريط التاريخ بين التاريخ الهجري بتقويم أم القرى، واسم اليوم، والتاريخ الميلادي؛ لتربط وردك اليومي بمواقيت أيامك وبركتها.
+                        <strong class="text-emerald-400">📅 التاريخ واليوم:</strong> يجمع شريط التاريخ بين الهجري (أم القرى)، واسم اليوم، والميلادي؛ لتربط وردك اليومي بمواقيت أيامك.
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">👤 هوية القارئ والوصول السريع:</strong> يمكنك تسجيل اسمك ليظهر في لوحة المتنافسين، والانتقال بيسر بين المصحف الشريف، وخدمات القبلة والأذان، والإضافات الذكية.
+                        <strong class="text-emerald-400">👤 هوية القارئ والوصول السريع:</strong> سجّل اسمك للظهور في لوحة المتنافسين، وانتقل بيسر بين المصحف الشريف، وخدمات القبلة والأذان، والإضافات الذكية، وشريط الانتقال السريع في الأسفل (الختمات، الأوسمة، الإحصائيات، تسجيل متقدم، الرسوم البيانية، بطاقات السور، السجل اليومي، سجل الفتور).
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">🎨 راحة العين واللغة:</strong> اختر اللغة (العربية أو الإنجليزية)، وتنقل بين الثيمات المتاحة (الداكن، الفاتح، والورقي) بما يريح بصرك ويهيئ لك أجواءً هادئة للتلاوة والتدبر.
+                        <strong class="text-emerald-400">🎨 راحة العين واللغة:</strong> اختر اللغة، وتنقل بين الثيمات المتاحة (الداكن، الفاتح، والورقي) مع إمكانية تثبيت التطبيق كـ <strong class="text-emerald-400">PWA</strong> للعمل السريع.
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">💾 حفظ السجلات والطباعة:</strong> يتيح لك البرنامج تصدير نسختك الاحتياطية كملف JSON، واستيرادها ومزامنتها، أو طباعة تقرير إنجازك.
+                        <strong class="text-emerald-400">💾 النسخ الاحتياطي والطباعة:</strong> صدّر تقرير <strong class="text-emerald-400">PDF</strong> أو نسخة احتياطية <strong class="text-emerald-400">JSON</strong>، واستوردها أو استرجع آخر نسخة عند الحاجة.
                     </li>
                 </ul>
             </section>
 
-            <!-- ثانياً: أرواح تتنافس وختمات تتواصل -->
+            <!-- ثانياً: التنافس الجماعي ومساءلة الفتور -->
             <section id="tourSec2" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 scroll-mt-3">
                 <h4 class="font-black text-sm sm:text-base text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2.5">
                     <span class="bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 px-2.5 py-0.5 rounded-lg text-xs">ثانياً</span>
-                    <span>أرواح تتنافس وختمات تتواصل</span>
+                    <span>التنافس الجماعي ومساءلة الفتور</span>
                 </h4>
                 <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">⚡ نبض المتنافسين:</strong> تتابع من خلال العدادات المباشرة عدد المتواجدين الآن وإجمالي المتنافسين، وتشهد حصيلة الإنجازات الجماعية في الصلاة على النبي ﷺ، وسور المراجعة المكتملة، وعدد ختمات القرآن المكتملة، وإجمالي الآيات الشاملة.
+                        <strong class="text-emerald-400">⚡ نبض المتنافسين والإنجازات الجماعية:</strong> متابعة المتواجدين الآن وإجمالي المتنافسين، وحصيلة الصلاة على النبي ﷺ، وسور المراجعة، والختمات، والآيات الشاملة، مع لوحة شرف العشرة الأوائل وآراء المتنافسين.
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">🏆 لوحة شرف العشرة الأوائل:</strong> تعرض أبرز المتنافسين وفق نقاط التنافس، وتتيح استخراج بطاقة إنجاز مصورة ومشاركتها بروح المحبة والتشجيع.
+                        <strong class="text-emerald-400">📉 سجل ولوحة الفتور الزمنية:</strong> يواجهك بواقع الانقطاع (الأسبوع، الشهر، السنة) مع شارة «نشط اليوم» لتصحيح المسار مبكراً بلا تهويل.
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">🎯 مسارات الختمات وأيام الاستمرارية:</strong> يتابع البرنامج تقدمك في ختمة الحفظ، وختمة المراجعة، والختمة الشاملة (بمقياس <span class="text-amber-400 font-extrabold">6,236</span> آية لكل ختمة)، إلى جانب عداد أيام الاستمرارية وتذكير يراعي النية والرفق بالنفس في طلب الأجر.
+                        <strong class="text-emerald-400">💓 مقياس النبض الزمني للفتور والالتزام:</strong> موجة تفاعلية (ECG ومؤشر قوسي) تُمثّل فيها النبضات المنخفضة أيام الفتور والارتفاع أيام النشاط، مع فلاتر زمنية وتكبير و«نبض لايف».
+                    </li>
+                    <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
+                        <strong class="text-emerald-400">🎯 مسارات الختمات الثلاث:</strong> متابعة مستقلة لختمة الحفظ، وختمة المراجعة، والختمة الشاملة (بمقياس <span class="text-amber-400 font-extrabold">6,236</span> آية لكل ختمة) مع عداد الاستمرارية النشطة وتنبيه الفتور من آخر سجل.
                     </li>
                 </ul>
             </section>
 
-            <!-- ثالثاً: آلية الحساب في الحفظ والمراجعة والقراءة والصلاة على النبي ﷺ -->
+            <!-- ثالثاً: آلية الحساب والبطاقات والرسوم -->
             <section id="tourSec3" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 scroll-mt-3">
                 <h4 class="font-black text-sm sm:text-base text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2.5">
                     <span class="bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 px-2.5 py-0.5 rounded-lg text-xs">ثالثاً</span>
-                    <span>آلية الحساب في الحفظ والمراجعة والقراءة والصلاة على النبي ﷺ</span>
+                    <span>آلية الحساب والبطاقات والرسوم</span>
                 </h4>
                 <p class="text-xs sm:text-sm text-slate-300">حرص البرنامج على أن يكون لكل باب من أبواب العمل ميزانه الواضح والمنصف في العرض والمتابعة:</p>
                 <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">⭐ الحفظ:</strong> يُحسب بعدد الآيات المحفوظة ضمن نطاق السورة، ويُعدّ أساساً لبناء ختمة الحفظ وتتبع اكتمال السور حفظاً.
+                        <strong class="text-emerald-400">⭐ الحفظ والمراجعة والقراءة:</strong> يُفصل منطق القراءة عن نسبة الحفظ واكتمال السور حفظاً حتى لا يختلط ورد التلاوة العابر بمستوى الحفظ الفعلي، بينما تُبنى المراجعة على تعاهد السور وتنبيه المتفلت.
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">🔄 المراجعة:</strong> تُحسب بعدد الآيات المراجَعة لتثبيت المحفوظ وتعاهده، وتُبرز السور المكتملة مراجعةً، كما تُرصد بها السور التي طال انقطاع تعاهدها عبر تنبيه «مراجعة المتفلت».
+                        <strong class="text-emerald-400">💖 الصلاة على النبي ﷺ:</strong> عداد مستقل في سجلاتك وفي الحصيلة الجماعية خارج نقاط لوحة شرف القرآن.
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">📖 القراءة:</strong> تُحسب كورد تلاوة وقراءة للقرآن الكريم، وقد فُصل منطقها عن نسبة الحفظ واكتمال السور حفظاً حتى لا يختلط ورد القراءة العابر بمستوى الحفظ الفعلي، مع بقائها ضمن الإنجاز والورد اليومي.
+                        <strong class="text-emerald-400">📊 نقاط لوحة الشرف:</strong> <span class="text-amber-400 font-extrabold">نقطة واحدة</span> لكل آية، و<span class="text-amber-400 font-extrabold">50 نقطة</span> لكل سورة مراجعة كاملة، و<span class="text-amber-400 font-extrabold">1,000 نقطة</span> لكل ختمة قرآن كاملة.
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">💖 الصلاة على النبي ﷺ:</strong> لها عدادها المستقل في سجلاتك وفي الحصيلة الجماعية تكريماً لهذا الذكر العظيم، دون إدخالها في نقاط لوحة شرف حفظ ومراجعة القرآن حتى يبقى ميزان تنافس القرآن واضحاً ومستقلاً.
+                        <strong class="text-emerald-400">🏅 الأوسمة وملخص الإحصائيات:</strong> أوسمة التميز (قارئ الهمة، حافظ السور، حافظ الأجزاء، مكثر التلاوة، همة الطاعات، سفير الخير، الفتور) مع تقدير الصفحات والحروف والحسنات (<span class="text-amber-400 font-extrabold">×10</span>).
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">📊 نقاط لوحة الشرف:</strong> تُحتسب وفق المعادلة المعتمدة في البرنامج: <span class="text-amber-400 font-extrabold">نقطة واحدة</span> لكل آية، و<span class="text-amber-400 font-extrabold">50 نقطة</span> لكل سورة مراجعة كاملة، و<span class="text-amber-400 font-extrabold">1,000 نقطة</span> لكل ختمة قرآن كاملة.
-                    </li>
-                    <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">🏅 الأوسمة والرسوم والإحصائيات:</strong> تمنحك أوسمة حسب تقدمك (برونزي، فضي، ذهبي، ماسي، أسطوري)، وتعرض إحصاءات الحفظ والمراجعة والصفحات المقدرة والحروف والحسنات التقديرية (<span class="text-amber-400 font-extrabold">×10</span>)، مع رسوم بيانية وسجل إنجازات قابل للبحث والتصفية.
+                        <strong class="text-emerald-400">🗂️ بطاقات السور والتسجيل المتقدم:</strong> عرض التكرار ونسبة الإنجاز لكل سورة مع «للتفاصيل»، وإضافة إنجاز متقدم (حفظ/مراجعة/قراءة/صلاة) بنطاق الآيات، ورسوم بيانية، و<strong class="text-emerald-400">سجل الإنجازات اليومية</strong> القابل للبحث والتصفية والتعديل والحذف.
                     </li>
                 </ul>
             </section>
 
-            <!-- رابعاً: المصحف الشريف، القبلة والأذان، والإضافات الذكية -->
+            <!-- رابعاً: المصحف والأذان والفهارس والإضافات الذكية -->
             <section id="tourSec4" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 scroll-mt-3">
                 <h4 class="font-black text-sm sm:text-base text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2.5">
                     <span class="bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 px-2.5 py-0.5 rounded-lg text-xs">رابعاً</span>
-                    <span>المصحف الشريف، القبلة والأذان، والإضافات الذكية</span>
+                    <span>المصحف والأذان والفهارس والإضافات الذكية</span>
                 </h4>
                 <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">📖 المصحف الشريف:</strong> يجمع بين التلاوة المقروءة، والاستماع لعدد من القرّاء، والتفسير (كالتفسير الميسر والجلالين)، مع تكبير الخط، والبحث في الآيات، وحفظ علامة التوقف (<span class="text-amber-400 font-bold">🔖 علامتي</span>)، وبطاقة تعريفية لكل سورة، وتحدي الحفظ المتقن لإخفاء أواخر الآيات واختبار التسميع غيباً، إضافة إلى شريط لتسجيل الإنجاز مباشرة.
+                        <strong class="text-emerald-400">📖 المصحف الشريف:</strong> تلاوة واستماع وتفسير وتمرير تلقائي وتحدي الحفظ و<strong class="text-emerald-400">🔖 علامتي</strong> وتسجيل سريع للإنجاز، مع تسجيل أخطاء المراجعة مباشرة من الآية وبقاء علامة <span class="text-rose-400 font-bold">⚠️</span> حتى الإتقان.
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
-                        <strong class="text-emerald-400">🕌 الأذان والقبلة:</strong> يعرض مواقيت الصلاة حسب موقعك مع عدّ تنازلي للصلاة القادمة، واختيار صوت الأذان وتجربته وتفعيل التنبيه مع إمكانية ضبط تنبيه مبكر، إلى جانب بوصلة اتجاه القبلة عبر مستشعر الجهاز.
+                        <strong class="text-emerald-400">🕌 الأذان والقبلة:</strong> مواقيت الصلاة والعد التنازلي واختيار الصوت والتنبيه المبكر وبوصلة القبلة اللحظية عبر مستشعر الجهاز.
+                    </li>
+                    <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
+                        <strong class="text-emerald-400">📚 المتشابهات والفهارس والأذكار:</strong> مرجع <strong class="text-emerald-400">المتشابهات القرآنية</strong> بكتبها المعتمدة مع انتقال مباشر للآيات، و<strong class="text-emerald-400">حصن المسلم</strong>، وفهرسا <strong class="text-emerald-400">دعوة الداع إذا دعان</strong> و<strong class="text-emerald-400">فاستعذ بالله</strong>، إضافة إلى <strong class="text-emerald-400">نافذة الدعاء والتفاعل</strong> المرتبطة بالآيات مع إمكانية الإبلاغ.
                     </li>
                     <li class="bg-slate-900/70 border border-slate-800/80 rounded-xl p-3 space-y-2">
                         <div class="font-bold text-emerald-400">✨ الإضافات الذكية:</div>
                         <ul class="space-y-1.5 pr-4 border-r-2 border-emerald-500/40 text-xs sm:text-sm">
-                            <li>• <strong class="text-emerald-400">خريطة الختمة البصرية (<span class="text-amber-400 font-extrabold">114</span> سورة):</strong> تعرض حالة كل سورة لفتحها مباشرة في المصحف ومتابعة مسارها.</li>
-                            <li>• <strong class="text-emerald-400">مُخطِّط الختمة الذكي:</strong> يحدد وردك اليومي المطلوب (بالصفحات أو الآيات) لمدد من <span class="text-amber-400 font-extrabold">7</span> إلى <span class="text-amber-400 font-extrabold">365</span> يوماً ويتابع إنجازك اليومي.</li>
-                            <li>• <strong class="text-emerald-400">تنبيه مراجعة المتفلت:</strong> يتيح تحديد مدة تذكير بالأيام (افتراضياً <span class="text-amber-400 font-extrabold">14</span> يوماً، وقابلة للتخصيص من <span class="text-amber-400 font-extrabold">1</span> إلى <span class="text-amber-400 font-extrabold">365</span> يوماً) لتنبيهك إلى السور التي تحتاج تعاهداً عاجلاً.</li>
-                            <li>• <strong class="text-emerald-400">تثبيت التطبيق (PWA):</strong> يمكّنك من إضافته إلى شاشة جهازك للوصول السريع.</li>
+                            <li>• <strong class="text-emerald-400">خريطة الختمة البصرية (<span class="text-amber-400 font-extrabold">114</span> سورة):</strong> متابعة حالة كل سورة وفتحها مباشرة في المصحف.</li>
+                            <li>• <strong class="text-emerald-400">مخطط الختمة والورد اليومي:</strong> حساب الورد المطلوب (بالصفحات أو الآيات لمدد من <span class="text-amber-400 font-extrabold">7</span> إلى <span class="text-amber-400 font-extrabold">365</span> يوماً) ومقارنته بإنجاز اليوم.</li>
+                            <li>• <strong class="text-emerald-400">تنبيه مراجعة المتفلت:</strong> رصد السور التي طال انقطاع تعاهدها (المعروض حالياً <span class="text-amber-400 font-extrabold">7</span> أيام، وقابل للتخصيص من <span class="text-amber-400 font-extrabold">1</span> إلى <span class="text-amber-400 font-extrabold">365</span> يوماً) مع زر «مراجعة الآن».</li>
+                            <li>• <strong class="text-emerald-400">جدول مراجعة السور الطوال ومهام اليوم الوقائية:</strong> تنظيم تعاهد السور المكتملة وتوزيع مقاطع مراجعة عشوائية بانتقال فوري.</li>
+                            <li>• <strong class="text-emerald-400">سجل أخطاء المراجعة:</strong> حد تكرار قابل للتعديل، فلتر المتعثرة، إتقان بضغطة، أو تصفير السجل.</li>
                         </ul>
                     </li>
                 </ul>
             </section>
 
-            <!-- خامساً: نقل المعلومات بالكود المؤقت بين الأجهزة -->
+            <!-- خامساً: المزامنة والنسخ الاحتياطي -->
             <section id="tourSec5" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 scroll-mt-3">
                 <h4 class="font-black text-sm sm:text-base text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2.5">
                     <span class="bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 px-2.5 py-0.5 rounded-lg text-xs">خامساً</span>
-                    <span>نقل المعلومات بالكود المؤقت بين الأجهزة</span>
+                    <span>المزامنة والنسخ الاحتياطي</span>
                 </h4>
                 <p class="text-xs sm:text-sm text-slate-300">إذا رغبت في نقل سجلاتك وإعداداتك من جهاز إلى آخر بسهولة وأمان:</p>
                 <ol class="space-y-2 text-xs sm:text-sm text-slate-300 list-decimal list-inside bg-slate-900/70 border border-slate-800/80 rounded-xl p-3.5">
-                    <li>افتح أداة <strong class="text-emerald-400">كود المزامنة السريع</strong> من الإضافات الذكية.</li>
-                    <li>ولّد رمزاً مؤقتاً مكوّناً من <span class="text-amber-400 font-extrabold">6</span> أرقام يبقى صالحاً لمدة <span class="text-amber-400 font-extrabold">10</span> دقائق.</li>
-                    <li>أدخل هذا الرمز في الجهاز الآخر لاسترداد بياناتك، ليتم بعدها حذفه تلقائياً بعد الاسترداد حفاظاً على الخصوصية والترتيب.</li>
+                    <li>افتح <strong class="text-emerald-400">كود المزامنة السريع (6 أرقام)</strong> من الإضافات الذكية.</li>
+                    <li>ولّد رمزاً مؤقتاً صالحاً لمدة <span class="text-amber-400 font-extrabold">10</span> دقائق لنقل السجلات والأوسمة وعلامة التوقف بين أجهزتك.</li>
+                    <li>استرد البيانات في الجهاز الآخر ليُحذف الرمز تلقائياً بعد الاسترداد، مع دعم التصدير والاستيراد اليدوي كنسخة أمان إضافية.</li>
                 </ol>
             </section>
 
             <!-- الخاتمة الدعوية -->
             <div class="bg-gradient-to-r from-amber-950/35 via-emerald-950/35 to-amber-950/35 border border-amber-500/40 rounded-2xl p-4 text-center space-y-2">
                 <p class="text-xs sm:text-sm text-amber-300 font-bold leading-7">
-                    🤲 نسأل الله أن يبارك في وقتك وحفظك وتلاوتك، وأن يجعل القرآن ربيع قلبك ونور صدرك، وأن يجمعنا وإياك في جنات النعيم.
+                    🤲 نسأل الله أن يتقبل هذا العمل خالصاً لوجهه، وأن يجعله نافعاً لأهله ومرتاديه، ويبارك في حفظك ومراجعتك، ويجمعنا وإياك في جنات النعيم.
                 </p>
             </div>
 
         </div>
 
         <!-- تذييل النافذة الثابت -->
-        <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/90 flex justify-between items-center gap-3 shrink-0">
-            <span class="text-[11px] text-slate-400">مُتَنَافِسُونَ • رفيقك اليومي في تعاهد القرآن الكريم</span>
-            <button type="button" onclick="toggleTourModal(false)" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-6 py-2 rounded-xl shadow transition cursor-pointer">
+        <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-950/95 shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="text-[11px] sm:text-xs text-slate-300 leading-6">
+                <span class="text-emerald-400 font-bold">بداية مريحة:</span>
+                افتح <span class="text-amber-400 font-bold">المصحف</span> للتلاوة وتسجيل الأخطاء (<span class="text-rose-400 font-bold">⚠️</span>)، ثم <span class="text-amber-400 font-bold">الإضافات الذكية</span> لمتابعة المتفلت والسور الطوال — بياناتك تبقى على جهازك ولا إعلانات.
+            </div>
+            <button type="button" onclick="toggleTourModal(false);" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm px-6 py-2 rounded-xl shadow-lg shadow-emerald-500/20 transition cursor-pointer whitespace-nowrap shrink-0">
                 ابدأ التنافس الآن ✨
             </button>
         </div>
@@ -19160,6 +19525,5 @@ if (typeof clearGiftAndReload === "undefined") {
 
 </body>
 </html>
-
 
 
