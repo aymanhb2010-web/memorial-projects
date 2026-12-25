@@ -1,4 +1,4 @@
-﻿const APP_VERSION = 'mutanafisun-pwa-v1.7';
+﻿const APP_VERSION = 'mutanafisun-pwa-v2.0';
 const CORE_CACHE = `${APP_VERSION}-core`;
 const RUNTIME_CACHE = `${APP_VERSION}-runtime`;
 
@@ -12,7 +12,15 @@ const ASSETS_TO_CACHE = [
   './data/quran_mutashabihat.json'
 ];
 
+const IS_LOCAL_DEV =
+  self.location.hostname === '127.0.0.1' ||
+  self.location.hostname === 'localhost';
+
 self.addEventListener('install', (event) => {
+  if (IS_LOCAL_DEV) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     caches.open(CORE_CACHE)
       .then((cache) => cache.addAll(ASSETS_TO_CACHE))
@@ -23,21 +31,36 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(
+    (async () => {
+      try {
+        const keys = await caches.keys();
+        await Promise.all(
           keys
-            .filter((k) => k !== CORE_CACHE && k !== RUNTIME_CACHE)
+            .filter((k) => IS_LOCAL_DEV || (k !== CORE_CACHE && k !== RUNTIME_CACHE))
             .map((k) => caches.delete(k))
-        )
-      )
-      .then(() => self.clients.claim())
+        );
+      } catch (_) {}
+
+      if (IS_LOCAL_DEV) {
+        try {
+          await self.registration.unregister();
+        } catch (_) {}
+        return;
+      }
+
+      try {
+        if (self.clients && typeof self.clients.claim === 'function') {
+          await self.clients.claim();
+        }
+      } catch (_) {}
+    })()
   );
 });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  if (IS_LOCAL_DEV) return;
 
   const url = new URL(request.url);
 
@@ -90,4 +113,3 @@ self.addEventListener('fetch', (event) => {
     })()
   );
 });
-
