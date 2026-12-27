@@ -1,0 +1,25 @@
+﻿001/
+ayman-roan/
+
+# Local scripts
+*.bat
+*.ps1
+*.cmd
+
+# OS & environment files
+desktop.ini
+Thumbs.db
+.DS_Store
+.env
+.env.*
+
+# Dev & temp files
+.vercel/
+node_modules/
+.vscode/
+.idea/
+*.log
+*.tmp
+
+_backup_index_latest/
+telegram-report-config.js
