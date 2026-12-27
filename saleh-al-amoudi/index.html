@@ -2760,7 +2760,13 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
     opacity: 0;
   }
 }
-
+@keyframes pulse-rose {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+  50% { box-shadow: 0 0 14px 3px rgba(244, 63, 94, 0.25); }
+}
+.animate-pulse-rose {
+  animation: pulse-rose 2s ease-in-out infinite;
+}
 /* الوضع العائم فوق مُتَنَافِسُونَ */
 #pwa-install-wrap:not(.pwa-docked):not(.pwa-installed-hide) {
   position: fixed !important;
@@ -2968,7 +2974,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
         <button onclick="toggleServicesModal()" class="shrink-0 inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-bold text-emerald-400 bg-slate-950 border border-emerald-500/70 rounded-xl animate-pulse-emerald hover:bg-slate-800 transition-colors gap-1.5">
             <span>⚙️</span><span>خدمات المتنافسون</span>
         </button>
-        <button type="button" id="openGiftAppBtn" onclick="event.stopPropagation(); if(typeof window.openGiftGeneratorModal==='function') window.openGiftGeneratorModal();" class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-950/85 hover:bg-amber-900 text-amber-300 border border-amber-400/50 px-3 py-1.5 text-xs font-bold transition cursor-pointer whitespace-nowrap"><span>🎁</span><span>إهداء التطبيق</span></button>
+        <button type="button" id="openGiftAppBtn" onclick="event.stopPropagation(); if(typeof window.openGiftGeneratorModal==='function') window.openGiftGeneratorModal();" class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-950/85 hover:bg-amber-900 text-amber-300 border border-amber-400/50 px-3 py-1.5 text-xs font-bold animate-pulse-cyan transition cursor-pointer whitespace-nowrap"><span>🎁</span><span>إهداء التطبيق</span></button>
         <button onclick="toggleSmartAddonsModal()" id="btnSmartAddons" class="relative shrink-0 min-h-[28px] inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-bold text-amber-300 bg-gradient-to-r from-indigo-950 via-purple-950 to-slate-950 border border-amber-400/80 rounded-xl animate-pulse-amber hover:brightness-110 transition-transform active:scale-95 gap-1.5">
             <span>✨</span><span>الإضافات الذكية</span>
             <span id="smartAddonsAlertDot" class="hidden absolute -top-1.5 -right-1.5 h-3.5 w-3.5 rounded-full bg-red-500 border border-slate-950"></span>
@@ -2995,10 +3001,10 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
 
     <!-- قسم الأدعية والتعاويذ القرآنية -->
     <div id="quranDuaTaawudhBar" class="w-full flex flex-wrap items-center justify-center gap-2.5 pt-1 min-h-[38px]">
-        <button type="button" id="btnQuranDua" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.openQuranDuaModal==='function') window.openQuranDuaModal('dua');" class="inline-flex items-center justify-center px-4 py-1.5 text-xs font-extrabold text-amber-300 bg-emerald-950/45 border border-emerald-500/60 rounded-xl hover:bg-emerald-900/50 transition-colors gap-1.5">
+        <button type="button" id="btnQuranDua" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.openQuranDuaModal==='function') window.openQuranDuaModal('dua');" class="inline-flex items-center justify-center px-4 py-1.5 text-xs font-extrabold text-amber-300 bg-emerald-950/45 border border-emerald-500/60 rounded-xl animate-pulse-cyan hover:bg-emerald-900/50 transition-colors gap-1.5">
             <span>🌿</span><span>دَعْوَةَ الدَّاعِ إِذَا دَعَانِ</span>
         </button>
-        <button type="button" id="btnQuranTaawudh" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.openQuranDuaModal==='function') window.openQuranDuaModal('taawudh');" class="inline-flex items-center justify-center px-4 py-1.5 text-xs font-extrabold text-rose-300 bg-rose-950/45 border border-rose-500/60 rounded-xl hover:bg-rose-900/50 transition-colors gap-1.5">
+        <button type="button" id="btnQuranTaawudh" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.openQuranDuaModal==='function') window.openQuranDuaModal('taawudh');" class="inline-flex items-center justify-center px-4 py-1.5 text-xs font-extrabold text-rose-300 bg-rose-950/45 border border-rose-500/60 rounded-xl animate-pulse-red hover:bg-rose-900/50 transition-colors gap-1.5">
             <span>🛡️</span><span>فَاسْتَعِذْ بِاللَّهِ</span>
         </button>
     </div>
@@ -3716,7 +3722,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
                 title="عرض سجل التغييرات والإصدارات"
             >
                 <span>الإصدار</span>
-                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v3.0</span>
+                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v4.0</span>
                 <span class="text-slate-500">• سجل التغييرات</span>
             </button>
         </div>
@@ -18437,7 +18443,7 @@ document.addEventListener('click', (e) => {
     }
 })();
 (() => {
-    const APP_VERSION = "v3.0";
+    const APP_VERSION = "v4.0";
     const STORAGE_KEY = "app_perf_mode";
     const VALID_MODES = ["auto", "full", "lite"];
 
@@ -18588,10 +18594,26 @@ document.addEventListener('click', (e) => {
 <script>
 (() => {
     const SEEN_VERSION_KEY = "app_last_seen_version";
-    const CURRENT_VERSION = window.APP_VERSION || "v3.0";
+    const CURRENT_VERSION = window.APP_VERSION || "v4.0";
 
     // سجل الإصدارات (أضف الإصدار الأحدث دائماً في الأعلى)
     const RELEASE_NOTES = [
+        {
+            version: "v4.0",
+            date: "2026-12-27",
+            title: "مولّد بطاقات الآيات بالتشكيل التلقائي، تكرار الحفظ وسرعة التلاوة، وتطوير واجهة الجوال",
+            summary: "إطلاق الإصدار v4.0 بإضافة زر «بطاقة آية» لمشاركة الآيات كصور فاخرة مع تشكيل تلقائي لأسماء الصدقة الجارية والإهداء، وزر «تكرار الحفظ» لتكرار مقاطع الآيات والتحكم بسرعة الصوت، وتحسين تنظيم شريط الأدوات على الجوال.",
+            changes: [
+                "إضافة زر «بطاقة آية» لتصميم ومشاركة الآيات (حتى 6 آيات) كصور عالية الجودة (1080×1080) مناسبة للواتساب والحالات مع تثبيت رابط 114surah.com في آخر سطر.",
+                "توفير 5 ثيمات فاخرة لبطاقات الآيات: ليلي ذهبي، أخضر زمردي، عنابي ملكي، فحمي برونزي، وعاجي فاخر.",
+                "إضافة خيارات اختيارية أسفل البطاقة (بدون اسم / صدقة جارية / إهداء) مع معاينة حية، وربط التشكيل التلقائي للأسماء بخدمة «مشكال» مباشرة داخل المتصفح مع خيار إزالة التشكيل.",
+                "إضافة زر «تكرار الحفظ» لتكرار آية أو مقطع (مرة / 3 / 5 / 10 / مستمر ∞) مع عداد دورات حي على الزر وإغلاق تلقائي للنافذة عند بدء التكرار.",
+                "إضافة التحكم بسرعة التلاوة (0.75x / 1x / 1.25x / 1.5x) وتطبيقها تلقائياً على مشغّل الآيات وقرّاء السور الكاملة.",
+                "تحسين تنسيق شريط المصحف على الجوال بجمع أزرار الشريط العلوي في صف واحد، وتحويل الأدوات إلى شبكة عمودين مرتّبة مع تمرير داخلي دون التأثير على عرض الكمبيوتر.",
+                "إصلاح توافق زر إخفاء/إظهار الأدوات مع مختلف طرق الإخفاء، وتوحيد لون زر الإغلاق إلى الأحمر عند مرور المؤشر في النوافذ الجديدة.",
+                "توحيد رقم الإصدار إلى v4.0 في الفوتر وAPP_VERSION وسجل الإصدارات، وتحديث Service Worker إلى mutanafisun-pwa-v4.0 لتجاوز الكاش القديم."
+            ]
+        },
         {
             version: "v3.0",
             date: "2026-12-27",
@@ -21028,8 +21050,8 @@ if (typeof clearGiftAndReload === "undefined") {
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-            <button type="button" id="jdtSwitchDua" style="padding:6px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(16,185,129,0.6);background:rgba(6,78,59,0.45);color:#fcd34d;">🌿 دَعْوَةَ الدَّاعِ إِذَا دَعَانِ</button>
-            <button type="button" id="jdtSwitchTaawudh" style="padding:6px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(244,63,94,0.6);background:rgba(136,19,55,0.45);color:#fda4af;">🛡️ فَاسْتَعِذْ بِاللَّهِ</button>
+            <button type="button" id="jdtSwitchDua" style="padding:6px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(16,185,129,0.6);background:rgba(6,78,59,0.45);color:#fcd34d;box-shadow:0 0 12px rgba(16,185,129,0.35);transition:transform .2s ease,box-shadow .2s ease;">🌿 دَعْوَةَ الدَّاعِ إِذَا دَعَانِ</button>
+            <button type="button" id="jdtSwitchTaawudh" class="shrink-0 inline-flex items-center justify-center px-3 py-1.5 text-xs font-extrabold rounded-xl border border-rose-500/60 bg-rose-950/45 text-rose-300 animate-pulse-rose hover:bg-rose-900/50 transition-colors cursor-pointer">🛡️ فَاسْتَعِذْ بِاللَّهِ</button>
           </div>
         </div>
         <div style="padding:10px 16px;border-bottom:1px solid #1e293b;background:#0b1220;display:flex;flex-direction:column;gap:8px;">
@@ -27864,5 +27886,275 @@ window.jumpToAppSection = window.jumpToAppSection || function (target) {
   setInterval(boot, 2000);
 })();
 </script>
+<!-- كبسولة القراءة العائمة: تكبير/تصغير الخط + التمرير التلقائي -->
+<script>
+(function () {
+  if (window.__quranFloatingReadBarInstalled) return;
+  window.__quranFloatingReadBarInstalled = true;
+
+  const FONT_KEY = "quran_custom_font_size_px_v1";
+  const MIN_SIZE = 18;
+  const MAX_SIZE = 50;
+  let fontSize = 0; // 0 = الحجم الافتراضي للمصحف
+
+  try {
+    const saved = Number(localStorage.getItem(FONT_KEY));
+    if (saved >= MIN_SIZE && saved <= MAX_SIZE) fontSize = saved;
+  } catch (_) {}
+
+  function applyFontSize() {
+    let styleEl = document.getElementById("quranCustomFontZoomStyle");
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = "quranCustomFontZoomStyle";
+      document.head.appendChild(styleEl);
+    }
+    if (fontSize >= MIN_SIZE && fontSize <= MAX_SIZE) {
+      styleEl.textContent = `
+        #quranTextContainer [id^="ayah-text-"] {
+          font-size: ${fontSize}px !important;
+          line-height: ${Math.round(fontSize * 2.05)}px !important;
+        }
+      `;
+    } else {
+      styleEl.textContent = "";
+    }
+    const lbl = document.getElementById("floatingFontSizeLabel");
+    if (lbl) lbl.textContent = fontSize ? `${fontSize}` : "AA";
+  }
+
+  function detectCurrentFontSize() {
+    if (fontSize >= MIN_SIZE && fontSize <= MAX_SIZE) return fontSize;
+    const sample = document.querySelector('#quranTextContainer [id^="ayah-text-"]');
+    if (sample) {
+      const computed = parseFloat(window.getComputedStyle(sample).fontSize);
+      if (!isNaN(computed) && computed > 10) return Math.round(computed);
+    }
+    return 26;
+  }
+
+  function findAutoScrollButton() {
+    const container = document.getElementById("quranSubHeader") || document;
+    const buttons = container.querySelectorAll("button");
+    for (let i = 0; i < buttons.length; i++) {
+      const txt = (buttons[i].textContent || "").trim();
+      if (txt.includes("تمرير تلقائي") || txt.includes("إيقاف التمرير")) {
+        return buttons[i];
+      }
+    }
+    return null;
+  }
+
+  function isQuranReaderVisible() {
+    const el = document.getElementById("quranTextContainer");
+    if (!el) return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }
+
+  function createBar() {
+    let bar = document.getElementById("quranFloatingReadBar");
+    if (bar) return bar;
+
+    bar = document.createElement("div");
+    bar.id = "quranFloatingReadBar";
+    bar.style.cssText = [
+      "position:fixed",
+      "bottom:14px",
+      "left:50%",
+      "transform:translateX(-50%)",
+      "z-index:999998",
+      "display:none",
+      "align-items:center",
+      "gap:6px",
+      "padding:5px 8px",
+      "border-radius:999px",
+      "background:rgba(15,23,42,0.86)",
+      "backdrop-filter:blur(10px)",
+      "-webkit-backdrop-filter:blur(10px)",
+      "border:1px solid rgba(251,191,36,0.32)",
+      "box-shadow:0 10px 28px rgba(0,0,0,0.45)",
+      "direction:rtl"
+    ].join(";");
+
+    bar.innerHTML = `
+      <button id="btnFloatFontMinus" type="button" title="تصغير الخط" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:999px;min-width:34px;height:30px;padding:0 8px;font-weight:800;font-size:13px;cursor:pointer;">A-</button>
+      <span id="floatingFontSizeLabel" style="font-size:11px;color:#fbbf24;font-weight:800;min-width:22px;text-align:center;">AA</span>
+      <button id="btnFloatFontPlus" type="button" title="تكبير الخط" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:999px;min-width:34px;height:30px;padding:0 8px;font-weight:800;font-size:13px;cursor:pointer;">A+</button>
+      <span style="width:1px;height:18px;background:rgba(148,163,184,0.3);margin:0 2px;"></span>
+      <button id="btnFloatAutoScroll" type="button" title="تشغيل/إيقاف التمرير التلقائي" style="background:#0f766e;color:#f8fafc;border:1px solid rgba(45,212,191,0.45);border-radius:999px;height:30px;padding:0 12px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">📜 تمرير</button>
+    `;
+
+    document.body.appendChild(bar);
+
+    bar.querySelector("#btnFloatFontMinus").onclick = () => {
+      fontSize = Math.max(MIN_SIZE, detectCurrentFontSize() - 2);
+      try { localStorage.setItem(FONT_KEY, String(fontSize)); } catch (_) {}
+      applyFontSize();
+    };
+
+    bar.querySelector("#btnFloatFontPlus").onclick = () => {
+      fontSize = Math.min(MAX_SIZE, detectCurrentFontSize() + 2);
+      try { localStorage.setItem(FONT_KEY, String(fontSize)); } catch (_) {}
+      applyFontSize();
+    };
+
+    bar.querySelector("#btnFloatAutoScroll").onclick = () => {
+      const target = findAutoScrollButton();
+      if (target) {
+        target.click();
+        setTimeout(syncScrollButtonState, 80);
+      }
+    };
+
+    return bar;
+  }
+
+  function syncScrollButtonState() {
+    const floatBtn = document.getElementById("btnFloatAutoScroll");
+    const target = findAutoScrollButton();
+    if (!floatBtn || !target) return;
+    const isRunning = (target.textContent || "").includes("إيقاف");
+    floatBtn.textContent = isRunning ? "⏹️ إيقاف" : "📜 تمرير";
+    floatBtn.style.background = isRunning ? "#dc2626" : "#0f766e";
+    floatBtn.style.borderColor = isRunning ? "#ef4444" : "rgba(45,212,191,0.45)";
+  }
+
+  function updateVisibility() {
+    const bar = createBar();
+    const visible = isQuranReaderVisible();
+    bar.style.display = visible ? "flex" : "none";
+    if (visible) {
+      applyFontSize();
+      syncScrollButtonState();
+    }
+  }
+
+  applyFontSize();
+  setInterval(updateVisibility, 500);
+})();
+</script>
+<!-- تنسيق نظيف ومرتب لشريط المصحف على الجوال فقط -->
+<style>
+@media (max-width: 640px) {
+  /* الشريط العلوي: صفوف مضغوطة + الأزرار الثلاثة في سطر واحد */
+  #quranTopHeader {
+    padding: 5px 8px !important;
+    gap: 4px !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+  }
+  #quranTopHeader audio {
+    height: 30px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 2px 0 !important;
+    order: 2 !important;
+  }
+  #quranTopHeader button,
+  #quranTopHeader a {
+    font-size: 10.5px !important;
+    padding: 4px 7px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  #quranTopHeader > div {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+
+  /* إصلاح زر إخفاء/إظهار الأدوات سواءً بكلاس hidden أو style="display:none" */
+  #quranSubHeader.hidden,
+  #quranSubHeader[style*="display: none"],
+  #quranSubHeader[style*="display:none"] {
+    display: none !important;
+  }
+
+  /* شريط الأدوات عند فتحه: شبكة عمودين مرتبة بدون قص أو فراغات */
+  #quranSubHeader:not(.hidden):not([style*="display: none"]):not([style*="display:none"]) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: dense !important;
+    gap: 6px !important;
+    padding: 8px !important;
+    max-height: 46vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    align-items: stretch !important;
+  }
+  #quranSubHeader:not(.hidden):not([style*="display: none"]):not([style*="display:none"]) > button,
+  #quranSubHeader:not(.hidden):not([style*="display: none"]):not([style*="display:none"]) > select,
+  #quranSubHeader:not(.hidden):not([style*="display: none"]):not([style*="display:none"]) > input {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 34px !important;
+    margin: 0 !important;
+    font-size: 11px !important;
+    padding: 6px 8px !important;
+    border-radius: 10px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    box-sizing: border-box !important;
+  }
+
+  /* التفسير فقط بعرض كامل (والسورة + القارئ، والبحث + قارئ السورة جنب بعض) */
+  #quranTafsirSelect {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    text-align: center !important;
+  }
+
+  /* الحاويات المدمجة بدون قص رأسي */
+  #quranSubHeader:not(.hidden):not([style*="display: none"]):not([style*="display:none"]) > div {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+  #quranSubHeader:not(.hidden):not([style*="display: none"]):not([style*="display:none"]) > div > button,
+  #quranSubHeader:not(.hidden):not([style*="display: none"]):not([style*="display:none"]) > div > select,
+  #quranSubHeader:not(.hidden):not([style*="display: none"]):not([style*="display:none"]) > div > input {
+    flex: 1 1 auto !important;
+    min-width: 80px !important;
+    min-height: 32px !important;
+    font-size: 11px !important;
+    padding: 5px 8px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ضغط المسافات في شريط التسجيل السريع */
+  #quranTopHeader ~ div input[type="date"],
+  #quranTopHeader ~ div input[type="number"] {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 11px !important;
+  }
+
+  /* شارات المتشابهات والنوافذ المنبثقة على الجوال */
+  .ayah-mutashabih-badge {
+    font-size: 10px !important;
+    padding: 1px 5px !important;
+    vertical-align: middle !important;
+  }
+  #ayahCardShareModal > div,
+  #ayahRepeatModal > div {
+    max-width: 96vw !important;
+    padding: 12px !important;
+  }
+}
+</style>
 </body>
 </html>
