@@ -28156,5 +28156,411 @@ window.jumpToAppSection = window.jumpToAppSection || function (target) {
   }
 }
 </style>
+<style>
+  /* تعطيل جميع التدرجات المؤقتة أثناء لحظة تبديل الثيم فقط */
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+</style>
+<script>
+(function () {
+  if (window.__instantThemeSwitchInstalled) return;
+  window.__instantThemeSwitchInstalled = true;
+
+  function patchChangeAppTheme() {
+    if (typeof window.changeAppTheme !== "function" || window.changeAppTheme.__isPatched) return false;
+    const orig = window.changeAppTheme;
+
+    function fastChangeAppTheme(val) {
+      const sel = document.getElementById("appThemeSelect");
+      if (sel) sel.blur(); // إغلاق القائمة المنسدلة فوراً
+
+      const root = document.documentElement;
+      root.classList.add("theme-switching");
+
+      // إعطاء المتصفح فريم واحد لإغلاق القائمة ثم التبديل الفوري
+      requestAnimationFrame(() => {
+        try { orig.call(this, val); } catch (e) { console.error(e); }
+        requestAnimationFrame(() => {
+          root.classList.remove("theme-switching");
+        });
+      });
+    }
+
+    fastChangeAppTheme.__isPatched = true;
+    window.changeAppTheme = fastChangeAppTheme;
+    return true;
+  }
+
+  if (!patchChangeAppTheme()) {
+    const t = setInterval(() => {
+      if (patchChangeAppTheme()) clearInterval(t);
+    }, 150);
+    setTimeout(() => clearInterval(t), 8000);
+  }
+})();
+</script>
+<style>
+/* ===== ضبط ألوان أزرار شريط المصحف والكبسولة العائمة في الثيم الورقي ===== */
+
+/* 1) الكبسولة العائمة: أزرار واضحة تماماً في جميع الثيمات */
+#quranFloatingReadBar {
+  background: rgba(15, 23, 42, 0.92) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+}
+#btnFloatFontMinus,
+#btnFloatFontPlus {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+#floatingFontSizeLabel {
+  color: #fbbf24 !important;
+}
+#btnFloatAutoScroll {
+  color: #ffffff !important;
+}
+
+/* 2) زر بطاقة آية + زر تكرار الحفظ: خط أبيض نقي وواضح */
+html.theme-sepia #btnOpenAyahCardShare,
+html.theme-sepia #btnOpenAyahCardShare * {
+  background-color: #047857 !important;
+  color: #ffffff !important;
+  border-color: #065f46 !important;
+}
+html.theme-sepia #btnOpenAyahRepeat,
+html.theme-sepia #btnOpenAyahRepeat * {
+  background-color: #0369a1 !important;
+  color: #ffffff !important;
+  border-color: #075985 !important;
+}
+
+/* 3) زر الإضافات الذكية: خط بني واضح على الذهبي الكريمي */
+html.theme-sepia #btnMushafSmartAddons,
+html.theme-sepia #btnMushafSmartAddons *,
+html.theme-sepia #btnSmartAddons,
+html.theme-sepia #btnSmartAddons * {
+  color: #5c2d0c !important;
+  -webkit-text-fill-color: #5c2d0c !important;
+}
+
+/* 4) زر المتشابهات: تباين هادئ ومقروء */
+html.theme-sepia #btnQuranMutashabihat,
+html.theme-sepia #btnQuranMutashabihat * {
+  background-color: #e0efe9 !important;
+  color: #0f4c5c !important;
+  border-color: #0d9488 !important;
+}
+
+/* 5) الأزرار البنفسجية والخضراء الداكنة داخل شريط الأدوات */
+html.theme-sepia #quranSubHeader .bg-purple-700,
+html.theme-sepia #quranSubHeader .bg-purple-800,
+html.theme-sepia #quranSubHeader .bg-purple-600,
+html.theme-sepia #quranSubHeader .bg-teal-700,
+html.theme-sepia #quranSubHeader .bg-teal-800,
+html.theme-sepia #quranSubHeader .bg-teal-600,
+html.theme-sepia #quranSubHeader .bg-emerald-700,
+html.theme-sepia #quranSubHeader .bg-emerald-600 {
+  color: #ffffff !important;
+}
+</style>
+<!-- SMART-INVERT-THEME-ENGINE-START -->
+<style>
+  /* الثيم الفخم: بدون أي فلتر = الأصلي 100% */
+  html.inv-light {
+    filter: invert(0.92) hue-rotate(180deg) !important;
+  }
+  html.inv-sepia {
+    filter: invert(0.92) hue-rotate(180deg) sepia(0.28) !important;
+  }
+  /* إعادة الصور والشعارات والفيديو وكانفس بطاقة آية لألوانها الحقيقية */
+  html.inv-light :is(img, video, canvas, .keep-true-color),
+  html.inv-sepia :is(img, video, canvas, .keep-true-color) {
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+  /* الحفاظ على ثبات الكبسولة العائمة وبطاقة آية فوقها */
+  #ayahCardShareModal,
+  #ayahRepeatModal,
+  #quranMutashabihatModal,
+  #quranDuaTaawudhModal {
+    z-index: 999999 !important;
+  }
+  /* إبراز زر (+ خطأ) جنب الآية في الثيم الفاتح والورقي (ألوان ما قبل العكس) */
+  html.inv-light #quranTextContainer button.text-slate-400,
+  html.inv-sepia #quranTextContainer button.text-slate-400 {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #64748b !important;
+    font-weight: 700 !important;
+  }
+  /* إبراز الإطارات والظلال في الثيم الفاتح والورقي (ألوان ما قبل العكس -> رمادي داكن وظل ناعم) */
+  html.inv-light :is(button, select, input, textarea, .rounded-xl, .rounded-2xl, .rounded-3xl),
+  html.inv-sepia :is(button, select, input, textarea, .rounded-xl, .rounded-2xl, .rounded-3xl) {
+    border-color: rgba(255, 255, 255, 0.30) !important;
+  }
+  html.inv-light :is(.rounded-2xl, .rounded-3xl),
+  html.inv-sepia :is(.rounded-2xl, .rounded-3xl) {
+    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
+  }
+  html.inv-light :is(button, select, input),
+  html.inv-sepia :is(button, select, input) {
+    box-shadow: 0 1px 3px rgba(255, 255, 255, 0.14) !important;
+  }
+  /* إخفاء وإيقاف خلفية النجوم والشهب في الثيم الفاتح والورقي (تعمل في الثيم الفخم فقط) */
+  html.inv-light #starfieldBg,
+  html.inv-sepia #starfieldBg,
+  html.inv-light #starfieldBg *,
+  html.inv-sepia #starfieldBg * {
+    display: none !important;
+    animation: none !important;
+  }
+</style>
+<script>
+(function () {
+  if (window.__smartInvertThemeInstalled) return;
+  window.__smartInvertThemeInstalled = true;
+
+  const THEME_STORE_KEY = "app_smart_theme_mode_v1";
+
+  function applyVisualTheme(mode) {
+    const root = document.documentElement;
+    root.classList.remove("inv-light", "inv-sepia");
+    // تنظيف أي فلتر يدوي سابق من Console
+    root.style.filter = "";
+    document.querySelectorAll("img, canvas, video").forEach(el => {
+      if (el.style.filter && el.style.filter.includes("invert")) el.style.filter = "";
+    });
+
+    if (mode === "light") {
+      root.classList.add("inv-light");
+    } else if (mode === "sepia") {
+      root.classList.add("inv-sepia");
+    }
+
+    const sel = document.getElementById("appThemeSelect");
+    if (sel && sel.value !== mode) sel.value = mode;
+  }
+
+  function installHook() {
+    if (typeof window.changeAppTheme !== "function" || window.changeAppTheme.__smartInvertPatched) return false;
+    const orig = window.changeAppTheme;
+
+    function smartChangeAppTheme(val) {
+      const mode = (val === "light" || val === "sepia") ? val : "dark";
+      const sel = document.getElementById("appThemeSelect");
+      if (sel) sel.blur();
+
+      try { localStorage.setItem(THEME_STORE_KEY, mode); } catch (_) {}
+
+      // نمرّر dark دائماً للأساس الأصلي حتى لا تتضارب الـ 189 قاعدة القديمة مع المعادلة
+      try { orig.call(this, "dark"); } catch (_) {}
+      applyVisualTheme(mode);
+    }
+
+    smartChangeAppTheme.__smartInvertPatched = true;
+    window.changeAppTheme = smartChangeAppTheme;
+
+    // تطبيق الثيم المحفوظ عند فتح الصفحة
+    let saved = "dark";
+    try {
+      const v = localStorage.getItem(THEME_STORE_KEY);
+      if (v === "light" || v === "sepia" || v === "dark") saved = v;
+    } catch (_) {}
+
+    if (saved !== "dark") {
+      try { orig.call(window, "dark"); } catch (_) {}
+      applyVisualTheme(saved);
+    } else {
+      applyVisualTheme("dark");
+    }
+    return true;
+  }
+
+  if (!installHook()) {
+    const timer = setInterval(() => {
+      if (installHook()) clearInterval(timer);
+    }, 100);
+    setTimeout(() => clearInterval(timer), 8000);
+  }
+})();
+</script>
+<!-- SMART-INVERT-THEME-ENGINE-END -->
+<!-- SMART-ANIM-PAUSE-START -->
+<style>
+  .anim-offscreen,
+  .anim-offscreen::before,
+  .anim-offscreen::after,
+  html.app-tab-hidden *,
+  html.app-tab-hidden *::before,
+  html.app-tab-hidden *::after {
+    animation-play-state: paused !important;
+  }
+</style>
+<script>
+(function () {
+  if (window.__smartAnimPauseInstalled) return;
+  window.__smartAnimPauseInstalled = true;
+
+  // 1) إيقاف كل الحركات عند تصغير الصفحة أو الانتقال لتبويب آخر
+  function syncTabVisibility() {
+    document.documentElement.classList.toggle("app-tab-hidden", document.hidden);
+  }
+  document.addEventListener("visibilitychange", syncTabVisibility, { passive: true });
+  syncTabVisibility();
+
+  // 2) إيقاف حركات العناصر الموجودة خارج مجال الرؤية فقط
+  if (!("IntersectionObserver" in window)) return;
+
+  const observer = new IntersectionObserver((entries) => {
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      entry.target.classList.toggle("anim-offscreen", !entry.isIntersecting);
+    }
+  }, { root: null, rootMargin: "80px 0px", threshold: 0 });
+
+  function isAnimated(el) {
+    if (!el || el.nodeType !== 1) return false;
+    const cs = getComputedStyle(el);
+    if (cs.animationName && cs.animationName !== "none") return true;
+    const cb = getComputedStyle(el, "::before");
+    if (cb.animationName && cb.animationName !== "none") return true;
+    const ca = getComputedStyle(el, "::after");
+    if (ca.animationName && ca.animationName !== "none") return true;
+    return false;
+  }
+
+  const watched = new WeakSet();
+  function scanAnimatedElements() {
+    const candidates = document.querySelectorAll(
+      '[class*="shine"], [class*="flow"], [class*="animate-"], [class*="pulse"], [class*="glow"], [class*="bounce"], [class*="spin"]'
+    );
+    for (let i = 0; i < candidates.length; i++) {
+      const el = candidates[i];
+      if (watched.has(el)) continue;
+      if (isAnimated(el)) {
+        watched.add(el);
+        observer.observe(el);
+      }
+    }
+  }
+
+  // فحص خفيف عند التحميل وعند فتح النوافذ
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(scanAnimatedElements, 600), { once: true });
+  } else {
+    setTimeout(scanAnimatedElements, 600);
+  }
+  document.addEventListener("click", () => setTimeout(scanAnimatedElements, 350), { passive: true });
+})();
+</script>
+<!-- SMART-ANIM-PAUSE-END -->
+<!-- SAEED-NOOR-IN-SELECT-START -->
+<script>
+(function () {
+  if (window.__saeedNoorInSelectInstalled) return;
+  window.__saeedNoorInSelectInstalled = true;
+
+  const OPTION_VAL = "rare:saeed_mohamed_noor";
+  const OPTION_LABEL = "سعيد محمد نور (8 سور نادرة)";
+  const TRACKS = {
+    "4":  { label: "النساء",     id: "030-hd_20200zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz6", file: "014 اداء يختلف عن اي قارئ آخر تماما  .. للقارئ العجيب  سعيد محمد نور   من سورة النساء   HD.mp4" },
+    "15": { label: "الحجر",      id: "44444444444444444444444444444444066-..-hd_202006",     file: "032 تلاوة عجيبة لها رونق  خاشع 😭😭  .. للقارئ العجيب  سعيد محمد نور   من سورة الحجر   HD.mp4" },
+    "19": { label: "مريم (نسخة صافية)", sharedMaryam: true },
+    "20": { label: "طه",         id: "144-hd_2020064444444444444444444444444444419",           file: "047 لم أسمع قــارئ يجذب قلبــي كهذا 👈 القارئ العجيب  سعيد محمد نور   من سورة طـــه   HD.mp4" },
+    "27": { label: "النمل",      id: "030-hd_20200zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz6", file: "111 تلاوة تجمع أداء بين الترتيل والتحبير  .. للقارئ العجيب  سعيد محمد نور   من سورة النمل   HD.mp4" },
+    "73": { label: "المزمل",     id: "aya2012000_yahoo_20160509",                              file: "تلاوة نادره للشيخ سعيد محمد نور رحمه الله من سورة المزمل.mp4" },
+    "80": { label: "عبس والفجر", id: "144-hd_2020064444444444444444444444444444419",           file: "048 لمن يريد الاستمتاع بالقرآن وتدبره في آن واحد ..للقارئ العجيب  سعيد نور  من سور عبس والفجر  HD.mp4" },
+    "89": { label: "عبس والفجر", id: "144-hd_2020064444444444444444444444444444419",           file: "048 لمن يريد الاستمتاع بالقرآن وتدبره في آن واحد ..للقارئ العجيب  سعيد نور  من سور عبس والفجر  HD.mp4" }
+  };
+
+  function getTrackUrl(t) {
+    if (t.sharedMaryam) { const isLocal = location.hostname === "127.0.0.1" || location.hostname === "localhost"; return isLocal ? "/ayman-roan/data/saeed-noor-maryam.mp3" : "https://114surah.com/data/saeed-noor-maryam.mp3"; } if (t.localUrl) return t.localUrl; return `https://archive.org/download/${t.id}/${encodeURIComponent(t.file)}`;
+  }
+
+  function showMiniToast(msg) {
+    let el = document.getElementById("saeedNoorToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "saeedNoorToast";
+      el.style.cssText = "position:fixed;bottom:64px;left:50%;transform:translateX(-50%);z-index:999999;background:rgba(15,23,42,0.94);color:#fde68a;border:1px solid #d97706;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;direction:rtl;max-width:92vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4);pointer-events:none;transition:opacity .2s;";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = "1";
+    clearTimeout(el.__t);
+    el.__t = setTimeout(() => { el.style.opacity = "0"; }, 3200);
+  }
+
+  function ensureOptionPresent() {
+    const sel = document.getElementById("quranFullSurahReciterSelect");
+    if (!sel) return;
+    if (sel.querySelector(`option[value="${OPTION_VAL}"]`)) return;
+
+    const searchEl = document.getElementById("quranFullSurahSearch");
+    const q = (searchEl && searchEl.value ? searchEl.value : "").trim();
+    if (q && !OPTION_LABEL.includes(q) && !"سعيد محمد نور".includes(q)) return;
+
+    const opt = document.createElement("option");
+    opt.value = OPTION_VAL;
+    opt.textContent = OPTION_LABEL;
+    // إدراجه بعد الخيار الافتراضي مباشرة
+    if (sel.options.length > 1) {
+      sel.insertBefore(opt, sel.options[1]);
+    } else {
+      sel.appendChild(opt);
+    }
+  }
+
+  function playCurrentSurahIfAvailable() {
+    const surahSel = document.getElementById("quranReaderSurahSelect");
+    const audio = document.getElementById("quranAudioPlayer");
+    if (!surahSel || !audio) return;
+
+    const num = String(surahSel.value || "").trim();
+    const track = TRACKS[num];
+    if (!track) {
+      audio.pause();
+      showMiniToast("لا يتوفر تسجيل للشيخ سعيد محمد نور لهذه السورة — المتاح: النساء، الحجر، مريم، طه، النمل، المزمل، عبس، الفجر");
+      return;
+    }
+
+    audio.src = getTrackUrl(track);
+    try {
+      const sp = Number(localStorage.getItem("quran_playback_speed_v1"));
+      if (sp >= 0.5 && sp <= 2) audio.playbackRate = sp;
+    } catch (_) {}
+    audio.play().catch(err => console.warn("تعذر التشغيل:", err));
+    showMiniToast(`🎧 الشيخ سعيد محمد نور — ${track.label}`);
+  }
+
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === "quranFullSurahReciterSelect" && t.value === OPTION_VAL) {
+      e.stopImmediatePropagation();
+      playCurrentSurahIfAvailable();
+      return;
+    }
+    if (t.id === "quranReaderSurahSelect") {
+      const recSel = document.getElementById("quranFullSurahReciterSelect");
+      if (recSel && recSel.value === OPTION_VAL) {
+        setTimeout(playCurrentSurahIfAvailable, 150);
+      }
+    }
+  }, true);
+
+  document.addEventListener("input", (e) => {
+    if (e.target && e.target.id === "quranFullSurahSearch") {
+      setTimeout(ensureOptionPresent, 60);
+    }
+  });
+
+  setInterval(ensureOptionPresent, 800);
+})();
+</script>
+<!-- SAEED-NOOR-IN-SELECT-END -->
 </body>
 </html>
