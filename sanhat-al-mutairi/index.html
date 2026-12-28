@@ -29998,5 +29998,1384 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
   })();
 </script>
 <!-- FRIDAY-HOME-BANNER-V41-END -->
+
+<!-- WAQF-MADD-UPGRADE-V51-START -->
+<style id="waqfMaddUpgradeV51Style">
+  .se-madd-word {
+    border-bottom: 1.5px dotted rgba(56, 189, 248, 0.55);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+    padding-bottom: 1px;
+  }
+  .se-madd-word:hover,
+  .se-madd-word.is-active {
+    background-color: rgba(56, 189, 248, 0.14);
+    border-bottom-color: rgba(56, 189, 248, 0.95);
+  }
+  .se-madd-word.is-lazim {
+    border-bottom-color: rgba(244, 114, 182, 0.6);
+  }
+  .se-madd-word.is-lazim:hover,
+  .se-madd-word.is-lazim.is-active {
+    background-color: rgba(244, 114, 182, 0.14);
+    border-bottom-color: rgba(244, 114, 182, 0.95);
+  }
+  #seMaddTooltip {
+    position: fixed;
+    z-index: 100002;
+    max-width: min(310px, calc(100vw - 24px));
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.97), rgba(10, 15, 30, 0.98));
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    border-radius: 14px;
+    padding: 12px 14px 12px 36px;
+    color: #e2e8f0;
+    direction: rtl;
+    text-align: right;
+    font-family: inherit;
+    line-height: 1.65;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(6px) scale(0.98);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  }
+  #seMaddTooltip.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  #seMaddTooltip.is-lazim {
+    border-color: rgba(244, 114, 182, 0.5);
+  }
+  #seMaddTooltip .se-madd-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #7dd3fc;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  #seMaddTooltip.is-lazim .se-madd-title {
+    color: #f9a8d4;
+  }
+  #seMaddTooltip .se-madd-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #bae6fd;
+  }
+  #seMaddTooltip.is-lazim .se-madd-badge {
+    background: rgba(244, 114, 182, 0.18);
+    border-color: rgba(244, 114, 182, 0.45);
+    color: #fbcfe8;
+  }
+  #seMaddTooltip .se-madd-desc {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+  #seMaddTooltip .se-madd-rule + .se-madd-rule {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.25);
+  }
+  .se-unified-close-btn {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(69, 10, 10, 0.5);
+    border: 1px solid rgba(239, 68, 68, 0.75);
+    color: rgb(252, 165, 165);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    z-index: 5;
+  }
+  .se-unified-close-btn:hover {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #f87171;
+  }
+</style>
+<script id="waqfMaddUpgradeV51Script">
+(() => {
+  if (window.__waqfMaddUpgradeV51) return;
+  window.__waqfMaddUpgradeV51 = true;
+
+  const WAQF_TITLES = [
+    'وقف لازم', 'وقف ممنوع', 'وقف جائز',
+    'الوصل أولى', 'الوقف أولى', 'وقف المعانقة', 'سكتة لطيفة'
+  ];
+
+  const MUQATTAAT_SURAHS = new Set([2,3,7,10,11,12,13,14,15,19,20,26,27,28,29,30,31,32,36,38,40,41,42,43,44,45,46,50,68]);
+
+  const HUKMI_PREFIXES = /^[\u0640-\u0652\u0670\u0671\u06D6-\u06ED]*([\u064A\u0647][\u064E]?[\u0640]?[\u0670]?[\u0653])/;
+
+  let activeWordEl = null;
+  let maddTip = null;
+
+  function ensureMaddTip() {
+    if (maddTip && document.body.contains(maddTip)) return maddTip;
+    maddTip = document.createElement('div');
+    maddTip.id = 'seMaddTooltip';
+    maddTip.setAttribute('role', 'dialog');
+    maddTip.innerHTML = '<button type="button" class="se-unified-close-btn" aria-label="إغلاق" title="إغلاق">×</button><div class="se-madd-body"></div>';
+    maddTip.querySelector('.se-unified-close-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideMaddTip();
+    });
+    document.body.appendChild(maddTip);
+    return maddTip;
+  }
+
+  function hideMaddTip() {
+    if (maddTip) maddTip.classList.remove('is-visible', 'is-lazim');
+    if (activeWordEl) {
+      activeWordEl.classList.remove('is-active');
+      activeWordEl = null;
+    }
+  }
+
+  function positionTip(anchorEl, tipEl) {
+    const r = anchorEl.getBoundingClientRect();
+    const tw = tipEl.offsetWidth || 260;
+    const th = tipEl.offsetHeight || 90;
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(12, Math.min(window.innerWidth - tw - 12, left));
+    let top = r.top - th - 10;
+    if (top < 54) top = r.bottom + 10;
+    top = Math.max(12, Math.min(window.innerHeight - th - 12, top));
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = top + 'px';
+  }
+
+  // إضافة زر الإغلاق × لنافذة الوقف الموجودة أصلاً
+  function patchExistingWaqfTip() {
+    const candidates = document.querySelectorAll('div');
+    for (const el of candidates) {
+      if (el.id === 'seMaddTooltip') continue;
+      if (el.querySelector('.se-unified-close-btn')) continue;
+      const cs = window.getComputedStyle(el);
+      if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+      if (el.offsetWidth > 420 || el.offsetWidth < 80) continue;
+      if (el.children.length > 8) continue;
+      const t = el.textContent || '';
+      if (t.length > 260) continue;
+      if (WAQF_TITLES.some(w => t.includes(w))) {
+        el.dataset.seWaqfClosePatched = '1';
+        el.style.paddingLeft = Math.max(parseFloat(cs.paddingLeft) || 12, 36) + 'px';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'se-unified-close-btn';
+        btn.setAttribute('aria-label', 'إغلاق');
+        btn.title = 'إغلاق';
+        btn.textContent = '×';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.dataset.seClosedByBtn = '1';
+          el.style.opacity = '0';
+          el.style.visibility = 'hidden';
+          el.style.pointerEvents = 'none';
+          el.classList.remove('show', 'visible', 'is-visible', 'open', 'active');
+        });
+        el.appendChild(btn);
+      }
+    }
+  }
+
+  // إعادة إظهار نافذة الوقف إذا أغلقها المستخدم بـ × ثم نقر على علامة وقف أخرى
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!target || !target.closest) return;
+    if (target.closest('.se-unified-close-btn')) return;
+
+    const textNode = target.textContent || '';
+    if (/[\u06D6-\u06DC]/.test(textNode) && textNode.trim().length <= 4) {
+      document.querySelectorAll('[data-se-closed-by-btn="1"]').forEach(el => {
+        el.dataset.seClosedByBtn = '0';
+        el.style.opacity = '';
+        el.style.visibility = '';
+        el.style.pointerEvents = '';
+      });
+    }
+
+    setTimeout(patchExistingWaqfTip, 20);
+    setTimeout(patchExistingWaqfTip, 120);
+    if (maddTip && maddTip.classList.contains('is-visible')) {
+      if (!target.closest('#seMaddTooltip') && !target.closest('.se-madd-word')) {
+        hideMaddTip();
+      }
+    }
+  }, true);
+
+  document.addEventListener('contextmenu', (e) => {
+    if (resolveTargetInfo(e.target)) {
+      e.preventDefault();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      hideMaddTip();
+      document.querySelectorAll('[data-se-waqf-close-patched="1"]').forEach(el => {
+        el.dataset.seClosedByBtn = '1';
+        el.style.opacity = '0';
+        el.style.visibility = 'hidden';
+        el.style.pointerEvents = 'none';
+      });
+    }
+  });
+
+  // تحليل نوع المد في كلمة عثمانية تحتوي على \u0653
+  function classifyMaddWord(word, nextWord, surahNum, ayahNum) {
+    const results = [];
+    const indices = [];
+    for (let i = 0; i < word.length; i++) {
+      if (word[i] === '\u0653') indices.push(i);
+    }
+    if (!indices.length) return results;
+
+    // 1) الحروف المقطّعة في أوائل السور (آية 1 أو 2)
+    if (MUQATTAAT_SURAHS.has(surahNum) && (ayahNum === 1 || (surahNum === 42 && ayahNum === 2))) {
+      results.push({
+        title: 'مد لازم حرفي',
+        badge: '6 حركات',
+        lazim: true,
+        desc: 'في الحروف المقطّعة بأوائل السور، يُمدّ لزوماً 6 حركات.'
+      });
+      return results;
+    }
+
+    const nextStartsHamza = /^[\u0621\u0623\u0625\u0622\u0624\u0626]/.test(nextWord || '');
+
+    for (const idx of indices) {
+      const prev = word.slice(Math.max(0, idx - 3), idx);
+      const after = word.slice(idx + 1);
+      const afterLetters = after.replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+
+      // صلة كبرى: واو/ياء صلة صغيرة عليها مدة قبل همزة
+      if (/[\u06E5\u06E6]/.test(prev) && (nextStartsHamza || /^[\u0621\u0623\u0625\u0622]/.test(after))) {
+        results.push({
+          title: 'مد صلة كبرى',
+          badge: '4–5 حركات',
+          lazim: false,
+          desc: 'هاء الضمير جاء بعدها همزة في الكلمة التالية؛ يُلحق بالمد المنفصل فيُمدّ 4 أو 5 حركات (يجوز القصر 2 من طريق الطيبة).'
+        });
+        continue;
+      }
+
+      // مد لازم كلمي مثقّل (شدّة بعد حرف المد في نفس الكلمة)
+      if (/^[\u064B-\u0650\u0652\u0670]*[^\u0621\u0623\u0625\u0622][\u064B-\u0650]*\u0651/.test(after)) {
+        results.push({
+          title: 'مد لازم كلمي مثقّل',
+          badge: '6 حركات',
+          lazim: true,
+          desc: 'حرف مدّ جاء بعده حرف مشدّد في نفس الكلمة، فيُمدّ لزوماً 6 حركات.'
+        });
+        continue;
+      }
+
+      // مد لازم كلمي مخفّف (سكون أصلي بعد حرف المد في نفس الكلمة)
+      if (/^[\u064B-\u0650\u0670]*[^\u0621\u0623\u0625\u0622][\u0652\u06E1]/.test(after)) {
+        results.push({
+          title: 'مد لازم كلمي مخفّف',
+          badge: '6 حركات',
+          lazim: true,
+          desc: 'حرف مدّ جاء بعده حرف ساكن سكوناً أصلياً غير مشدّد، فيُمدّ لزوماً 6 حركات.'
+        });
+        continue;
+      }
+
+      // مد منفصل (حقيقي في آخر الكلمة قبل همزة أول الكلمة التالية)
+      if (afterLetters.length === 0 && nextStartsHamza) {
+        results.push({
+          title: 'مد جائز منفصل',
+          badge: '4–5 حركات',
+          lazim: false,
+          desc: 'حرف مدّ في آخر الكلمة وبعده همزة في أول الكلمة التالية؛ يُمدّ 4 أو 5 حركات (ويجوز القصر حركتين من طريق الطيبة).'
+        });
+        continue;
+      }
+
+      // منفصل حكمي: مثل يَـٰٓأَيُّهَا، هَـٰٓؤُلَآءِ، هَـٰٓأَنتُمْ
+      if (idx <= 5 && HUKMI_PREFIXES.test(word.slice(0, idx + 1)) && /^[\u0640\u064B-\u0650]*[\u0621\u0623\u0625\u0622\u0624\u0626]/.test(after)) {
+        results.push({
+          title: 'مد جائز منفصل (حكمي)',
+          badge: '4–5 حركات',
+          lazim: false,
+          desc: 'كلمتان اتّصلتا في رسم المصحف (مثل: يَٰٓأَيُّهَا، هَٰٓؤُلَآءِ)، وحكمه كالمنفصل: 4 أو 5 حركات.'
+        });
+        continue;
+      }
+
+      // مد واجب متصل: همزة بعد حرف المد في نفس الكلمة
+      if (/[\u0621\u0623\u0625\u0622\u0624\u0626]/.test(after)) {
+        results.push({
+          title: 'مد واجب متصل',
+          badge: '4–5 حركات',
+          lazim: false,
+          desc: 'حرف مدّ جاء بعده همزة في نفس الكلمة، فيجب مدّه 4 أو 5 حركات (ويُمدّ 6 حركات عند الوقف على الهمزة المتطرّفة).'
+        });
+        continue;
+      }
+
+      // احتياط لحالات أخرى عليها علامة مد
+      if (nextStartsHamza) {
+        results.push({
+          title: 'مد جائز منفصل',
+          badge: '4–5 حركات',
+          lazim: false,
+          desc: 'حرف مدّ يليه همزة في الكلمة التالية؛ يُمدّ 4 أو 5 حركات.'
+        });
+      }
+    }
+
+    // إزالة التكرار المتطابق داخل الكلمة
+    const seen = new Set();
+    return results.filter(r => {
+      const k = r.title + '|' + r.badge;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
+  function enhanceMaddMarks() {
+    const container = document.getElementById('quranTextContainer');
+    if (!container) return;
+
+    const surahSelect = document.getElementById('quranReaderSurahSelect');
+    const surahNum = surahSelect ? (parseInt(surahSelect.value, 10) || 0) : 0;
+
+    const ayahs = container.querySelectorAll('.ayah-text[data-ayah-num]');
+    for (const ayahEl of ayahs) {
+      if (ayahEl.dataset.seMaddDone === '1') continue;
+      ayahEl.dataset.seMaddDone = '1';
+
+      const ayahNum = parseInt(ayahEl.dataset.ayahNum, 10) || 0;
+      const walker = document.createTreeWalker(ayahEl, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.includes('\u0653')) return NodeFilter.FILTER_REJECT;
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          if (p.closest('.se-madd-word, .se-unified-close-btn')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) textNodes.push(n);
+
+      for (const tn of textNodes) {
+        const raw = tn.nodeValue;
+        const parts = raw.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        let changed = false;
+
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          if (!part) continue;
+          if (/^\s+$/.test(part) || !part.includes('\u0653')) {
+            frag.appendChild(document.createTextNode(part));
+            continue;
+          }
+
+          // إيجاد الكلمة التالية (لتصنيف المد المنفصل)
+          let nextWord = '';
+          for (let j = i + 1; j < parts.length; j++) {
+            if (parts[j] && !/^\s+$/.test(parts[j])) { nextWord = parts[j]; break; }
+          }
+          if (!nextWord && tn.nextSibling) {
+            const sibTxt = (tn.nextSibling.textContent || '').trim();
+            nextWord = sibTxt.split(/\s+/)[0] || '';
+          }
+
+          const rules = classifyMaddWord(part, nextWord, surahNum, ayahNum);
+          if (!rules.length) {
+            frag.appendChild(document.createTextNode(part));
+            continue;
+          }
+
+          changed = true;
+          const span = document.createElement('span');
+          const hasLazim = rules.some(r => r.lazim);
+          span.className = 'se-madd-word' + (hasLazim ? ' is-lazim' : '');
+          span.textContent = part;
+          span.dataset.maddRules = JSON.stringify(rules);
+          span.title = rules.map(r => `${r.title} (${r.badge})`).join(' • ');
+          span.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const tip = ensureMaddTip();
+            if (activeWordEl === span && tip.classList.contains('is-visible')) {
+              hideMaddTip();
+              return;
+            }
+            if (activeWordEl) activeWordEl.classList.remove('is-active');
+            activeWordEl = span;
+            span.classList.add('is-active');
+
+            const body = tip.querySelector('.se-madd-body');
+            body.innerHTML = rules.map(r => `
+              <div class="se-madd-rule">
+                <div class="se-madd-title">
+                  <span>${r.title}</span>
+                  <span class="se-madd-badge">${r.badge}</span>
+                </div>
+                <div class="se-madd-desc">${r.desc}</div>
+              </div>
+            `).join('');
+
+            tip.classList.toggle('is-lazim', hasLazim);
+            tip.classList.add('is-visible');
+            positionTip(span, tip);
+          });
+          frag.appendChild(span);
+        }
+
+        if (changed && tn.parentNode) {
+          tn.parentNode.replaceChild(frag, tn);
+        }
+      }
+    }
+  }
+
+  // إغلاق نافذة المد عند التمرير داخل القارئ
+  document.addEventListener('scroll', (e) => {
+    setTimeout(patchExistingWaqfTip, 20);
+    setTimeout(patchExistingWaqfTip, 120);
+    if (maddTip && maddTip.classList.contains('is-visible')) {
+      hideMaddTip();
+    }
+  }, { passive: true, capture: true });
+
+  setInterval(() => {
+    patchExistingWaqfTip();
+    enhanceMaddMarks();
+  }, 900);
+
+  patchExistingWaqfTip();
+  enhanceMaddMarks();
+})();
+</script>
+<!-- WAQF-MADD-UPGRADE-V51-END -->
+
+<!-- TAJWEED-ENGINE-V52-START -->
+<style id="tajweedEngineV52Style">
+  #btnFloatTajweed {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.72);
+    color: #cbd5e1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+  }
+  #btnFloatTajweed:hover {
+    border-color: rgba(52, 211, 153, 0.65);
+    color: #ecfdf5;
+  }
+  #btnFloatTajweed.is-on {
+    background: rgba(6, 78, 59, 0.85);
+    border-color: rgba(52, 211, 153, 0.85);
+    color: #a7f3d0;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.32);
+  }
+  #btnFloatTajweed .se-tj-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #64748b;
+    transition: background-color 0.18s ease;
+  }
+  #btnFloatTajweed.is-on .se-tj-dot {
+    background: #34d399;
+    box-shadow: 0 0 6px #34d399;
+  }
+
+  /* لا يظهر أي تلوين تجويد إلا عند تفعيل زر تجويد */
+  body.se-tajweed-on [data-tj-cat] {
+    border-radius: 4px;
+    padding: 0 2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  body.se-tajweed-on [data-tj-cat="ghunnah"] {
+    background: rgba(16, 185, 129, 0.16);
+    box-shadow: inset 0 -1.5px 0 rgba(52, 211, 153, 0.6);
+  }
+  body.se-tajweed-on [data-tj-cat="iqlab"] {
+    background: rgba(251, 146, 60, 0.18);
+    box-shadow: inset 0 -1.5px 0 rgba(251, 146, 60, 0.7);
+  }
+  body.se-tajweed-on [data-tj-cat="idgham"] {
+    background: rgba(167, 139, 250, 0.18);
+    box-shadow: inset 0 -1.5px 0 rgba(167, 139, 250, 0.68);
+  }
+  body.se-tajweed-on [data-tj-cat="ikhfa"] {
+    background: rgba(34, 211, 238, 0.15);
+    box-shadow: inset 0 -1.5px 0 rgba(34, 211, 238, 0.62);
+  }
+  body.se-tajweed-on [data-tj-cat="izhar"] {
+    background: rgba(163, 230, 53, 0.13);
+    box-shadow: inset 0 -1.5px 0 rgba(163, 230, 53, 0.55);
+  }
+  body.se-tajweed-on [data-tj-cat]:hover {
+    filter: brightness(1.18);
+  }
+
+  #seTajweedTooltip {
+    position: fixed;
+    z-index: 100003;
+    max-width: min(320px, calc(100vw - 24px));
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.97), rgba(10, 15, 30, 0.98));
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    border-radius: 14px;
+    padding: 12px 14px 12px 36px;
+    color: #e2e8f0;
+    direction: rtl;
+    text-align: right;
+    font-family: inherit;
+    line-height: 1.65;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(6px) scale(0.98);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  }
+  #seTajweedTooltip.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  #seTajweedTooltip .se-tj-word-head {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  #seTajweedTooltip .se-tj-rule + .se-tj-rule {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.22);
+  }
+  #seTajweedTooltip .se-tj-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
+  }
+  #seTajweedTooltip .se-tj-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    opacity: 0.9;
+  }
+  #seTajweedTooltip .se-tj-desc {
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+  .se-tj-cat-ghunnah { color: #6ee7b7; }
+  .se-tj-cat-iqlab   { color: #fdba74; }
+  .se-tj-cat-idgham  { color: #c4b5fd; }
+  .se-tj-cat-ikhfa   { color: #67e8f9; }
+  .se-tj-cat-izhar   { color: #bef264; }
+
+  #seTajweedToast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(10px);
+    z-index: 100004;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    color: #d1fae5;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+    max-width: calc(100vw - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #seTajweedToast.is-show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+<script id="tajweedEngineV52Script">
+(() => {
+  if (window.__tajweedEngineV52) return;
+  window.__tajweedEngineV52 = true;
+
+  const STORAGE_KEY = 'se_tajweed_enabled_v1';
+  const HALQ = /[\u0621\u0623\u0625\u0622\u0624\u0626\u0647\u0639\u062D\u063A\u062E]/;
+  const IDGHAM_GHUNNAH = /[\u064A\u0646\u0645\u0648]/;
+  const IDGHAM_NO_GHUNNAH = /[\u0644\u0631]/;
+  const IKHFA = /[\u0635\u0630\u062B\u0643\u062C\u0634\u0642\u0633\u062F\u0637\u0632\u0641\u062A\u0636\u0638]/;
+  const ARABIC_LETTER = /[\u0621-\u063A\u0641-\u064A]/;
+  const SUKUN = /[\u0652\u06E1]/;
+  const VOWEL = /[\u064B-\u0650\u0670]/;
+  const TANWEEN = /[\u064B\u064C\u064D]/;
+  const IQLAB_MIM = /[\u06E2\u06ED]/;
+  const SHADDAH = '\u0651';
+
+  let enabled = false;
+  try { enabled = localStorage.getItem(STORAGE_KEY) === '1'; } catch {}
+  document.body.classList.toggle('se-tajweed-on', enabled);
+
+  let tjTip = null;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    let el = document.getElementById('seTajweedToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'seTajweedToast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-show'), 2600);
+  }
+
+  function ensureTjTip() {
+    if (tjTip && document.body.contains(tjTip)) return tjTip;
+    tjTip = document.createElement('div');
+    tjTip.id = 'seTajweedTooltip';
+    tjTip.setAttribute('role', 'dialog');
+    tjTip.innerHTML = '<button type="button" class="se-unified-close-btn" aria-label="إغلاق" title="إغلاق">×</button><div class="se-tj-body"></div>';
+    tjTip.querySelector('.se-unified-close-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideTjTip();
+    });
+    document.body.appendChild(tjTip);
+    return tjTip;
+  }
+
+  function hideTjTip() {
+    if (tjTip) tjTip.classList.remove('is-visible');
+  }
+
+  function positionTjTip(anchorEl, tipEl) {
+    const r = anchorEl.getBoundingClientRect();
+    const tw = tipEl.offsetWidth || 270;
+    const th = tipEl.offsetHeight || 100;
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(12, Math.min(window.innerWidth - tw - 12, left));
+    let top = r.top - th - 10;
+    if (top < 54) top = r.bottom + 10;
+    top = Math.max(12, Math.min(window.innerHeight - th - 12, top));
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = top + 'px';
+  }
+
+  function firstArabicLetter(str) {
+    for (let i = 0; i < str.length; i++) {
+      if (ARABIC_LETTER.test(str[i])) return str[i];
+    }
+    return '';
+  }
+
+  function getMarksAfter(word, idx) {
+    let j = idx + 1;
+    let marks = '';
+    while (j < word.length && !ARABIC_LETTER.test(word[j])) {
+      marks += word[j];
+      j++;
+    }
+    return { marks, nextLetter: j < word.length ? word[j] : '' };
+  }
+
+  function classifyTajweedWord(word, nextWord) {
+    const rules = [];
+    const nextFirst = firstArabicLetter(nextWord || '');
+
+    for (let i = 0; i < word.length; i++) {
+      const ch = word[i];
+      if (ch !== '\u0646' && ch !== '\u0645' && !TANWEEN.test(ch)) continue;
+
+      // 1) تنوين (ً ٍ ٌ) في آخر الكلمة غالباً
+      if (TANWEEN.test(ch)) {
+        const { marks } = getMarksAfter(word, i);
+        if (nextFirst === '\u0628') {
+          rules.push({
+            cat: 'iqlab',
+            title: 'إقلاب (قلب)',
+            badge: 'حركتان',
+            desc: 'تنوين جاء بعده حرف الباء، فيُقلب ميماً مخفاة مع غنّة بمقدار حركتين.'
+          });
+          continue;
+        }
+        if (!nextFirst) continue;
+        if (HALQ.test(nextFirst)) {
+          rules.push({
+            cat: 'izhar',
+            title: 'إظهار حلقي',
+            badge: 'بدون غنة',
+            desc: `تنوين جاء بعده حرف الحلق (${nextFirst})، فيُظهر النطق بالتنوين واضحاً دون غنة زائدة.`
+          });
+        } else if (IDGHAM_GHUNNAH.test(nextFirst)) {
+          rules.push({
+            cat: 'idgham',
+            title: 'إدغام بغنّة',
+            badge: 'حركتان',
+            desc: `تنوين جاء بعده (${nextFirst}) من حروف «ينمو»، فيُدغم فيه مع غنّة بمقدار حركتين.`
+          });
+        } else if (IDGHAM_NO_GHUNNAH.test(nextFirst)) {
+          rules.push({
+            cat: 'idgham',
+            title: 'إدغام بغير غنّة',
+            badge: 'كامل',
+            desc: `تنوين جاء بعده (${nextFirst})، فيُدغم فيه إدغاماً كاملاً بلا غنّة.`
+          });
+        } else if (IKHFA.test(nextFirst)) {
+          rules.push({
+            cat: 'ikhfa',
+            title: 'إخفاء حقيقي',
+            badge: 'حركتان',
+            desc: `تنوين جاء بعده (${nextFirst}) من حروف الإخفاء، فيُخفى بين الإظهار والإدغام مع غنّة حركتين.`
+          });
+        }
+        continue;
+      }
+
+      const { marks, nextLetter } = getMarksAfter(word, i);
+      const afterLetter = nextLetter || nextFirst;
+
+      // 2) نون أو ميم مشدّدتان (غنة أكمل ما تكون)
+      if (marks.includes(SHADDAH)) {
+        rules.push({
+          cat: 'ghunnah',
+          title: ch === '\u0646' ? 'غُنّة (نون مشدّدة)' : 'غُنّة (ميم مشدّدة)',
+          badge: 'حركتان',
+          desc: 'أكمل مراتب الغنّة؛ تُظهر من الخيشوم بمقدار حركتين.'
+        });
+        continue;
+      }
+
+      // 3) أحكام النون الساكنة
+      if (ch === '\u0646') {
+        if (IQLAB_MIM.test(marks) && afterLetter === '\u0628') {
+          rules.push({
+            cat: 'iqlab',
+            title: 'إقلاب (قلب)',
+            badge: 'حركتان',
+            desc: 'نون ساكنة جاء بعدها حرف الباء (علامة الميم الصغيرة)، فتُقلب ميماً مخفاة مع غنّة حركتين.'
+          });
+          continue;
+        }
+        const hasSukun = SUKUN.test(marks);
+        const hasVowel = VOWEL.test(marks);
+        if (hasSukun && afterLetter && HALQ.test(afterLetter)) {
+          rules.push({
+            cat: 'izhar',
+            title: 'إظهار حلقي',
+            badge: 'بدون غنة',
+            desc: `نون ساكنة جاء بعدها حرف الحلق (${afterLetter})، فتُنطق واضحة بلا غنّة زائدة.`
+          });
+        } else if (!hasVowel && !hasSukun && afterLetter) {
+          if (IDGHAM_GHUNNAH.test(afterLetter)) {
+            rules.push({
+              cat: 'idgham',
+              title: 'إدغام بغنّة',
+              badge: 'حركتان',
+              desc: `نون ساكنة عارية جاء بعدها (${afterLetter}) من حروف «ينمو»، فتُدغم فيه بغنّة حركتين.`
+            });
+          } else if (IDGHAM_NO_GHUNNAH.test(afterLetter)) {
+            rules.push({
+              cat: 'idgham',
+              title: 'إدغام بغير غنّة',
+              badge: 'كامل',
+              desc: `نون ساكنة عارية جاء بعدها (${afterLetter})، فتُدغم فيه إدغاماً كاملاً بلا غنّة.`
+            });
+          } else if (IKHFA.test(afterLetter)) {
+            rules.push({
+              cat: 'ikhfa',
+              title: 'إخفاء حقيقي',
+              badge: 'حركتان',
+              desc: `نون ساكنة عارية جاء بعدها (${afterLetter}) من حروف الإخفاء، فتُخفى بغنّة حركتين.`
+            });
+          } else if (afterLetter === '\u0628') {
+            rules.push({
+              cat: 'iqlab',
+              title: 'إقلاب (قلب)',
+              badge: 'حركتان',
+              desc: 'نون ساكنة جاء بعدها حرف الباء، فتُقلب ميماً مخفاة بغنّة حركتين.'
+            });
+          }
+        }
+      }
+
+      // 4) أحكام الميم الساكنة
+      if (ch === '\u0645') {
+        const hasSukun = SUKUN.test(marks);
+        const hasVowel = VOWEL.test(marks);
+        if (!hasVowel && !hasSukun && afterLetter === '\u0628') {
+          rules.push({
+            cat: 'ikhfa',
+            title: 'إخفاء شفوي',
+            badge: 'حركتان',
+            desc: 'ميم ساكنة جاء بعدها حرف الباء، فتُخفى مع غنّة بمقدار حركتين.'
+          });
+        } else if (!hasVowel && !hasSukun && afterLetter === '\u0645') {
+          rules.push({
+            cat: 'idgham',
+            title: 'إدغام شفوي (مثلين صغير)',
+            badge: 'حركتان',
+            desc: 'ميم ساكنة جاء بعدها ميم، فتُدغم فيها مع غنّة بمقدار حركتين.'
+          });
+        } else if (hasSukun && afterLetter && afterLetter !== '\u0628' && afterLetter !== '\u0645') {
+          rules.push({
+            cat: 'izhar',
+            title: 'إظهار شفوي',
+            badge: 'بدون غنة',
+            desc: `ميم ساكنة جاء بعدها (${afterLetter})، فتُنطق واضحة بلا إخفاء ولا إدغام.`
+          });
+        }
+      }
+    }
+
+    // إزالة التكرار المتطابق داخل الكلمة الواحدة
+    const seen = new Set();
+    return rules.filter(r => {
+      const k = r.cat + '|' + r.title;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
+  function showTjPopup(el, word, rules) {
+    const tip = ensureTjTip();
+    const body = tip.querySelector('.se-tj-body');
+    body.innerHTML =
+      `<div class="se-tj-word-head">أحكام التجويد في: <strong style="color:#f8fafc">${word}</strong></div>` +
+      rules.map(r => `
+        <div class="se-tj-rule">
+          <div class="se-tj-title se-tj-cat-${r.cat}">
+            <span>${r.title}</span>
+            <span class="se-tj-badge">${r.badge}</span>
+          </div>
+          <div class="se-tj-desc">${r.desc}</div>
+        </div>
+      `).join('');
+    tip.classList.add('is-visible');
+    positionTjTip(el, tip);
+  }
+
+  function pickPrimaryCat(rules) {
+    const order = ['iqlab', 'ghunnah', 'idgham', 'ikhfa', 'izhar'];
+    for (const c of order) {
+      if (rules.some(r => r.cat === c)) return c;
+    }
+    return rules[0].cat;
+  }
+
+  function enhanceTajweed() {
+    if (!enabled) return; // لا نستهلك أي معالجة طالما الزر مطفأ
+    const container = document.getElementById('quranTextContainer');
+    if (!container) return;
+
+    const ayahs = container.querySelectorAll('.ayah-text[data-ayah-num]');
+    for (const ayahEl of ayahs) {
+      if (ayahEl.dataset.seTjDone === '1') continue;
+      ayahEl.dataset.seTjDone = '1';
+
+      // أولاً: الكلمات الموسومة أصلاً بالمد (.se-madd-word) بدون تداخل spans
+      const maddWords = ayahEl.querySelectorAll('.se-madd-word');
+      for (const mw of maddWords) {
+        if (mw.dataset.tjRules) continue;
+        const nextSibTxt = (mw.nextSibling && mw.nextSibling.textContent ? mw.nextSibling.textContent : '').trim();
+        const nextWord = nextSibTxt.split(/\s+/)[0] || '';
+        const rules = classifyTajweedWord(mw.textContent || '', nextWord);
+        if (rules.length) {
+          mw.dataset.tjCat = pickPrimaryCat(rules);
+          mw.dataset.tjRules = JSON.stringify(rules);
+        }
+      }
+
+      // ثانياً: باقي النصوص داخل الآية
+      const walker = document.createTreeWalker(ayahEl, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const val = node.nodeValue || '';
+          if (!/[\u0646\u0645\u064B\u064C\u064D]/.test(val)) return NodeFilter.FILTER_REJECT;
+          const p = node.parentElement;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          if (p.closest('.se-madd-word, .se-tj-word, .se-unified-close-btn')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      for (const tn of nodes) {
+        const raw = tn.nodeValue;
+        const parts = raw.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        let changed = false;
+
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          if (!part) continue;
+          if (/^\s+$/.test(part) || !/[\u0646\u0645\u064B\u064C\u064D]/.test(part)) {
+            frag.appendChild(document.createTextNode(part));
+            continue;
+          }
+
+          let nextWord = '';
+          for (let j = i + 1; j < parts.length; j++) {
+            if (parts[j] && !/^\s+$/.test(parts[j])) { nextWord = parts[j]; break; }
+          }
+          if (!nextWord && tn.nextSibling) {
+            nextWord = ((tn.nextSibling.textContent || '').trim().split(/\s+/)[0]) || '';
+          }
+
+          const rules = classifyTajweedWord(part, nextWord);
+          if (!rules.length) {
+            frag.appendChild(document.createTextNode(part));
+            continue;
+          }
+
+          changed = true;
+          const span = document.createElement('span');
+          span.className = 'se-tj-word';
+          span.dataset.tjCat = pickPrimaryCat(rules);
+          span.dataset.tjRules = JSON.stringify(rules);
+          span.textContent = part;
+          frag.appendChild(span);
+        }
+
+        if (changed && tn.parentNode) {
+          tn.parentNode.replaceChild(frag, tn);
+        }
+      }
+    }
+  }
+
+  function injectCapsuleButton() {
+    const bar = document.getElementById('quranFloatingReadBar');
+    if (!bar) return;
+    let btn = document.getElementById('btnFloatTajweed');
+    if (btn) {
+      btn.classList.toggle('is-on', enabled);
+      return;
+    }
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnFloatTajweed';
+    btn.className = enabled ? 'is-on' : '';
+    btn.title = 'تفعيل أو إخفاء ألوان أحكام التجويد (الغنة، الإقلاب، الإدغام، الإخفاء، الإظهار)';
+    btn.innerHTML = '<span class="se-tj-dot"></span><span>تجويد</span>';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      enabled = !enabled;
+      try { localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0'); } catch {}
+      document.body.classList.toggle('se-tajweed-on', enabled);
+      btn.classList.toggle('is-on', enabled);
+      hideTjTip();
+      if (enabled) {
+        enhanceTajweed();
+        showToast('تم تفعيل التجويد — مرّر المؤشر (أو اضغط مطوّلاً بالجوال) لعرض الحكم');
+      } else {
+        showToast('تم إخفاء ألوان التجويد');
+      }
+    });
+    bar.appendChild(btn);
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!enabled) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.se-unified-close-btn')) return;
+
+    const wordEl = t.closest('[data-tj-rules]');
+    if (false && wordEl && !wordEl.closest('#seTajweedTooltip')) {
+      try {
+        const rules = JSON.parse(wordEl.dataset.tjRules || '[]');
+        if (rules.length) {
+          showTjPopup(wordEl, wordEl.textContent.trim(), rules);
+          return;
+        }
+      } catch {}
+    }
+
+    if (tjTip && tjTip.classList.contains('is-visible') && !t.closest('#seTajweedTooltip')) {
+      hideTjTip();
+    }
+  });
+
+  document.addEventListener('scroll', () => {
+    if (tjTip && tjTip.classList.contains('is-visible')) hideTjTip();
+  }, { passive: true, capture: true });
+
+  document.addEventListener('contextmenu', (e) => {
+    if (resolveTargetInfo(e.target)) {
+      e.preventDefault();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hideTjTip();
+  });
+
+  setInterval(() => {
+    injectCapsuleButton();
+    if (enabled) enhanceTajweed();
+  }, 900);
+
+  injectCapsuleButton();
+  if (enabled) enhanceTajweed();
+})();
+</script>
+<!-- TAJWEED-ENGINE-V52-END -->
+
+<!-- DIRECT-HOVER-LONGPRESS-V54-START -->
+<style id="directHoverV54Style">
+  #quranTextContainer .se-madd-word,
+  #quranTextContainer [data-tj-rules],
+  #quranTextContainer .waqf-mark {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+  #seDirectTooltip {
+    position: fixed;
+    z-index: 100005;
+    max-width: min(320px, calc(100vw - 24px));
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(10, 15, 30, 0.99));
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    border-radius: 14px;
+    padding: 12px 14px 12px 36px;
+    color: #e2e8f0;
+    direction: rtl;
+    text-align: right;
+    font-family: inherit;
+    line-height: 1.65;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(6px) scale(0.98);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  }
+  #seDirectTooltip.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  #seDirectTooltip.theme-waqf { border-color: rgba(251, 191, 36, 0.55); }
+  #seDirectTooltip.theme-madd { border-color: rgba(56, 189, 248, 0.55); }
+  #seDirectTooltip.theme-madd-lazim { border-color: rgba(244, 114, 182, 0.55); }
+  #seDirectTooltip.theme-tj { border-color: rgba(52, 211, 153, 0.55); }
+
+  #seDirectTooltip .dt-sec + .dt-sec {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.22);
+  }
+  #seDirectTooltip .dt-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
+  }
+  #seDirectTooltip .dt-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    opacity: 0.92;
+  }
+  #seDirectTooltip .dt-desc {
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+  #seDirectTooltip .dt-word {
+    font-size: 0.76rem;
+    color: #94a3b8;
+    margin-bottom: 5px;
+  }
+</style>
+<script id="directHoverV54Script">
+(() => {
+  if (window.__directHoverV54) return;
+  window.__directHoverV54 = true;
+
+  const WAQF_MAP = {
+    '\u06D8': { title: 'وقف لازم (م)', desc: 'يلزم الوقف هنا، لأن الوصل قد يغيّر المعنى المراد.' },
+    '\u06D9': { title: 'وقف ممنوع (لا)', desc: 'لا يصح الوقف هنا لأن المعنى لم يتم بعد.' },
+    '\u06DA': { title: 'وقف جائز (ج)', desc: 'يجوز الوقف ويجوز الوصل مع تساوي الأمرين.' },
+    '\u06D6': { title: 'الوصل أولى (صلى)', desc: 'يجوز الوقف، لكن الوصل هنا أولى وأفضل.' },
+    '\u06D7': { title: 'الوقف أولى (قلى)', desc: 'يجوز الوصل، لكن الوقف هنا أولى وأفضل.' },
+    '\u06DB': { title: 'وقف المعانقة (∴)', desc: 'إذا وقفت على أحد الموضعين فلا تقف على الآخر.' },
+    '\u06DC': { title: 'سكتة لطيفة (س)', desc: 'سكتة يسيرة بدون تنفس ثم متابعة القراءة.' }
+  };
+
+  const TJ_COLORS = {
+    ghunnah: '#6ee7b7',
+    iqlab: '#fdba74',
+    idgham: '#c4b5fd',
+    ikhfa: '#67e8f9',
+    izhar: '#bef264'
+  };
+
+  const isTouch = () => window.matchMedia && window.matchMedia('(hover: none)').matches;
+  let tip = null;
+  let hideTimer = null;
+  let showTimer = null;
+  let pressTimer = null;
+  let pressX = 0, pressY = 0;
+  let suppressNextClick = false;
+  let currentAnchor = null;
+
+  function ensureTip() {
+    if (tip && document.body.contains(tip)) return tip;
+    tip = document.createElement('div');
+    tip.id = 'seDirectTooltip';
+    tip.setAttribute('role', 'dialog');
+    tip.innerHTML = '<button type="button" class="se-unified-close-btn" aria-label="إغلاق" title="إغلاق">×</button><div class="dt-body"></div>';
+    tip.querySelector('.se-unified-close-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideTip();
+    });
+    tip.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    tip.addEventListener('mouseleave', () => scheduleHide());
+    document.body.appendChild(tip);
+    return tip;
+  }
+
+  function hideTip() {
+    clearTimeout(showTimer);
+    clearTimeout(hideTimer);
+    if (tip) {
+      tip.classList.remove('is-visible', 'theme-waqf', 'theme-madd', 'theme-madd-lazim', 'theme-tj');
+    }
+    currentAnchor = null;
+  }
+
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hideTip, 220);
+  }
+
+  function positionTip(el, tipEl) {
+    const r = el.getBoundingClientRect();
+    const tw = tipEl.offsetWidth || 270;
+    const th = tipEl.offsetHeight || 100;
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(12, Math.min(window.innerWidth - tw - 12, left));
+    let top = r.top - th - 10;
+    if (top < 54) top = r.bottom + 10;
+    top = Math.max(12, Math.min(window.innerHeight - th - 12, top));
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = top + 'px';
+  }
+
+  function resolveTargetInfo(target) {
+    if (!target || !target.closest || !target.closest('#quranTextContainer')) return null;
+
+    // 1) علامة وقف ذهبية
+    const txt = (target.textContent || '').trim();
+    if (txt.length <= 3) {
+      for (const ch of Object.keys(WAQF_MAP)) {
+        if (txt.includes(ch)) {
+          return { el: target, type: 'waqf', data: WAQF_MAP[ch] };
+        }
+      }
+    }
+
+    // 2) كلمة مد أو تجويد (أو كلاهما معاً)
+    const el = target.closest('.se-madd-word, [data-tj-rules]');
+    if (!el || el.closest('#seDirectTooltip')) return null;
+
+    let maddRules = [];
+    let tjRules = [];
+    try { if (el.dataset.maddRules) maddRules = JSON.parse(el.dataset.maddRules); } catch {}
+    try {
+      if (document.body.classList.contains('se-tajweed-on') && el.dataset.tjRules) {
+        tjRules = JSON.parse(el.dataset.tjRules);
+      }
+    } catch {}
+
+    if (!maddRules.length && !tjRules.length) return null;
+    return { el, type: tjRules.length ? 'tj' : 'madd', word: el.textContent.trim(), maddRules, tjRules };
+  }
+
+  function renderInfo(info) {
+    if (!info) return;
+    const t = ensureTip();
+    const body = t.querySelector('.dt-body');
+    t.classList.remove('theme-waqf', 'theme-madd', 'theme-madd-lazim', 'theme-tj');
+
+    if (info.type === 'waqf') {
+      t.classList.add('theme-waqf');
+      body.innerHTML = `
+        <div class="dt-sec">
+          <div class="dt-title" style="color:#fcd34d">${info.data.title}</div>
+          <div class="dt-desc">${info.data.desc}</div>
+        </div>`;
+    } else {
+      const hasLazim = (info.maddRules || []).some(r => r.lazim);
+      t.classList.add(info.tjRules.length ? 'theme-tj' : (hasLazim ? 'theme-madd-lazim' : 'theme-madd'));
+      const parts = [];
+      if (info.word) {
+        parts.push(`<div class="dt-word">الكلمة: <strong style="color:#f8fafc">${info.word}</strong></div>`);
+      }
+      for (const r of (info.tjRules || [])) {
+        const col = TJ_COLORS[r.cat] || '#6ee7b7';
+        parts.push(`
+          <div class="dt-sec">
+            <div class="dt-title" style="color:${col}">
+              <span>${r.title}</span>
+              <span class="dt-badge">${r.badge}</span>
+            </div>
+            <div class="dt-desc">${r.desc}</div>
+          </div>`);
+      }
+      for (const r of (info.maddRules || [])) {
+        const col = r.lazim ? '#f9a8d4' : '#7dd3fc';
+        parts.push(`
+          <div class="dt-sec">
+            <div class="dt-title" style="color:${col}">
+              <span>${r.title}</span>
+              <span class="dt-badge">${r.badge}</span>
+            </div>
+            <div class="dt-desc">${r.desc}</div>
+          </div>`);
+      }
+      body.innerHTML = parts.join('');
+    }
+
+    currentAnchor = info.el;
+    t.classList.add('is-visible');
+    positionTip(info.el, t);
+  }
+
+  // على الكمبيوتر: تمرير المؤشر فقط (لا يرسل أي click ولا يشغّل الصوت أبداً)
+  document.addEventListener('mouseover', (e) => {
+    if (isTouch()) return;
+    const info = resolveTargetInfo(e.target);
+    if (!info) return;
+    clearTimeout(hideTimer);
+    clearTimeout(showTimer);
+    showTimer = setTimeout(() => renderInfo(info), 150);
+  }, true);
+
+  document.addEventListener('mouseout', (e) => {
+    if (isTouch()) return;
+    clearTimeout(showTimer);
+    const info = resolveTargetInfo(e.target);
+    if (info && info.el === currentAnchor) {
+      scheduleHide();
+    }
+  }, true);
+
+  // على الجوال: ضغط مطوّل (420ms) لفتح الشرح بدون تشغيل الصوت
+  document.addEventListener('touchstart', (e) => {
+    const info = resolveTargetInfo(e.target);
+    if (!info) return;
+    const touch = e.touches[0];
+    pressX = touch.clientX;
+    pressY = touch.clientY;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      suppressNextClick = true;
+      try { window.getSelection && window.getSelection().removeAllRanges(); } catch {}
+      try { navigator.vibrate && navigator.vibrate(15); } catch {}
+      renderInfo(info);
+      setTimeout(() => { suppressNextClick = false; }, 500);
+    }, 330);
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!pressTimer) return;
+    const touch = e.touches[0];
+    if (Math.abs(touch.clientX - pressX) > 10 || Math.abs(touch.clientY - pressY) > 10) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchend', () => {
+    clearTimeout(pressTimer);
+    pressTimer = null;
+  }, { passive: true, capture: true });
+
+  // منع تفعيل صوت الآية بعد الضغط المطوّل فقط (أما النقرة العادية فتشتغل 100%)
+  document.addEventListener('click', (e) => {
+    if (suppressNextClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressNextClick = false;
+      return;
+    }
+    if (tip && tip.classList.contains('is-visible') && !e.target.closest('#seDirectTooltip')) {
+      hideTip();
+    }
+  }, true);
+
+  document.addEventListener('scroll', () => {
+    if (tip && tip.classList.contains('is-visible')) hideTip();
+  }, { passive: true, capture: true });
+
+  document.addEventListener('contextmenu', (e) => {
+    if (resolveTargetInfo(e.target)) {
+      e.preventDefault();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hideTip();
+  });
+})();
+</script>
+<!-- DIRECT-HOVER-LONGPRESS-V54-END -->
 </body>
 </html>
