@@ -3722,7 +3722,7 @@ body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
                 title="عرض سجل التغييرات والإصدارات"
             >
                 <span>الإصدار</span>
-                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v5.0</span>
+                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v6.0</span>
                 <span class="text-slate-500">• سجل التغييرات</span>
             </button>
         </div>
@@ -18443,7 +18443,7 @@ document.addEventListener('click', (e) => {
     }
 })();
 (() => {
-    const APP_VERSION = "v5.0";
+    const APP_VERSION = "v6.0";
     const STORAGE_KEY = "app_perf_mode";
     const VALID_MODES = ["auto", "full", "lite"];
 
@@ -18594,15 +18594,30 @@ document.addEventListener('click', (e) => {
 <script>
 (() => {
     const SEEN_VERSION_KEY = "app_last_seen_version";
-    const CURRENT_VERSION = window.APP_VERSION || "v5.0";
+    const CURRENT_VERSION = window.APP_VERSION || "v6.0";
 
     // سجل الإصدارات (أضف الإصدار الأحدث دائماً في الأعلى)
     const RELEASE_NOTES = [
         {
+            version: "v6.0",
+            date: "2026-12-28",
+            title: "محرّك أحكام التجويد والمدود التفاعلي، العرض بالماوس والضغط المطوّل، وترقية أشرطة الحركة إلى GPU 60fps",
+            summary: "إطلاق الإصدار v6.0 بإضافة شرح أحكام التجويد (الغنة، الإقلاب، الإظهار، الإدغام، الإخفاء) بزر تحكم داخل الكبسولة العائمة، وشرح أحكام المدود الفرعية مع عدد الحركات، وفصل عرض الشرح عن تشغيل صوت الآيات، وترقية شريطَي المناسبات والصلاة على النبي إلى حركة GPU سلسة بدون فراغات.",
+            changes: [
+                "إضافة شرح أحكام المدود الفرعية تلقائياً (الواجب المتصل، الجائز المنفصل والمنفصل الحكمي، اللازم الكلمي المثقّل والمخفّف والحرفي، والصلة الكبرى) بخط متقطّع هادئ مع بيان مقدار المد (4–5 أو 6 حركات) دون المساس باتصال الرسم العثماني.",
+                "إضافة محرّك أحكام التجويد (النون والميم المشدّدتان، الإقلاب مع اشتراط حرف الباء، الإظهار الحلقي والشفوي، الإدغام بغنة وبغير غنة والشفوي، والإخفاء الحقيقي والشفوي) وزر تشغيل/إيقاف «تجويد» داخل الكبسولة العائمة مع حفظ اختيار القارئ.",
+                "فصل عرض الشرح تماماً عن تشغيل صوت الآيات: تمرير المؤشر (Hover) يفتح الشرح على الكمبيوتر، والضغط المطوّل (330ms) يفتحه على الجوال، بينما تبقى النقرة العادية مخصّصة بالكامل للاستماع للآية.",
+                "منع قائمة «نسخ | تحديد الكل» الافتراضية على الكلمات التفاعلية فقط لتصفح مريح على الجوال، مع بقاء النسخ والتحديد طبيعياً على باقي كلمات الآية.",
+                "توحيد زر الإغلاق (×) الأحمر على نوافذ شرح الوقف والمد والتجويد وإصلاح إعادة إظهاره عند تبديل علامات الوقف.",
+                "ترقية البانر العلوي للمناسبات وشريط «فضل الصلاة على النبي» إلى حركة GPU CSS (@keyframes) سلسة 60fps بتكرار لا نهائي بدون أي فراغ أو تقطيع، مع إزالة تعارض transition: all وإيقاف مؤقت عند تمرير الماوس أو اللمس.",
+                "توحيد رقم الإصدار إلى v6.0 وتحديث Service Worker إلى mutanafisun-pwa-v6.0 لتجاوز الكاش القديم."
+            ]
+        },
+        {
             version: "v5.0",
             date: "2026-12-28",
             title: "بانر المناسبات الإسلامية وفضائل السور، مؤقّت النوم، شرح علامات الوقف، وراحة القراءة على الجوال",
-            summary: "إطلاق الإصدار v5.0 ببانر المناسبات الإسلامية الذكي المربوط بتقويم أم القرى مع بطاقات مشاركة فاخرة للواتساب، ومؤقّت النوم للصوت مع خفض تدريجي، وشرح فوري لعلامات الوقف السبع باللمس، وتحسينات جوهرية لراحة القراءة على الجوال والأداء ومحرك الثيمات.",
+            summary: "إطلاق الإصدار v6.0 ببانر المناسبات الإسلامية الذكي المربوط بتقويم أم القرى مع بطاقات مشاركة فاخرة للواتساب، ومؤقّت النوم للصوت مع خفض تدريجي، وشرح فوري لعلامات الوقف السبع باللمس، وتحسينات جوهرية لراحة القراءة على الجوال والأداء ومحرك الثيمات.",
             changes: [
                 "إضافة بانر المناسبات الإسلامية الذكي (بتقويم أم القرى) في أعلى الصفحة الرئيسية بإزاحة تحفظ ظهور التاريخ والوقت كاملين دون قص، ويتحرك بشريط سلس يتوقف عند اللمس أو التمرير.",
                 "تغطية 18 مناسبة وفضيلة ثابتة بالأحاديث الصحيحة والآيات الكريمة (عرفة، عشر ذي الحجة، الأضحى وأيام التشريق، عيد الفطر، العشر الأواخر من رمضان، عاشوراء، الأيام البيض، الجمعة، الاثنين والخميس، أشهر الحج) مع تدوير يومي لفضائل السور في باقي الأيام (الملك، الزهراوان، آية الكرسي، آخر آيتين من البقرة، المعوذتان، الإخلاص، الفاتحة، والكافرون).",
@@ -29360,6 +29375,9 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
     top: 50%;
     left: 0;
     transform: translate3d(0, -50%, 0);
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
   #seFridayHomeBanner .se-fb-item {
     display: inline-flex;
@@ -29675,32 +29693,50 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
 
     function startTicker(wrap, track) {
       stopTicker();
-      let paused = false;
-      wrap.addEventListener('mouseenter', () => { paused = true; });
-      wrap.addEventListener('mouseleave', () => { paused = false; });
-      wrap.addEventListener('touchstart', () => { paused = true; }, { passive: true });
-      wrap.addEventListener('touchend', () => { paused = false; }, { passive: true });
-
       const firstItem = track.querySelector('.se-fb-item');
-      let pos = 0;
-      let lastTime = performance.now();
+      if (!firstItem) return;
+
+      const cycleW = Math.max(200, Math.round(firstItem.getBoundingClientRect().width || 600));
       const speedPxPerSec = 42;
+      const durationSec = Math.max(8, +(cycleW / speedPxPerSec).toFixed(2));
 
-      function step(now) {
-        if (!document.body.contains(track)) { stopTicker(); return; }
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        if (!paused && firstItem) {
-          const cycleW = firstItem.offsetWidth || 600;
-          pos += speedPxPerSec * dt;
-          if (pos >= cycleW) pos -= cycleW;
-          track.style.transform = `translate3d(${pos - cycleW}px, -50%, 0)`;
-        }
-        tickerRaf = requestAnimationFrame(step);
+      let styleEl = document.getElementById('seBannerGpuMarqueeStyle');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'seBannerGpuMarqueeStyle';
+        document.head.appendChild(styleEl);
       }
-      tickerRaf = requestAnimationFrame(step);
-    }
+      styleEl.textContent = `
+        #seFridayHomeBanner .se-fb-track-wrap,
+        #seFridayHomeBanner .se-fb-marquee {
+          transition: none !important;
+        }
+        @keyframes seBannerGpuMarquee {
+          from { transform: translate3d(-${cycleW}px, -50%, 0); }
+          to   { transform: translate3d(0px, -50%, 0); }
+        }
+        .se-banner-gpu-run {
+          transition: none !important;
+          contain: layout style;
+          will-change: transform;
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
+          animation: seBannerGpuMarquee ${durationSec}s linear infinite !important;
+        }
+        .se-banner-gpu-paused {
+          animation-play-state: paused !important;
+        }
+      `;
 
+      track.style.transform = `translate3d(-${cycleW}px, -50%, 0)`;
+      track.classList.add('se-banner-gpu-run');
+      track.classList.remove('se-banner-gpu-paused');
+
+      wrap.addEventListener('mouseenter', () => track.classList.add('se-banner-gpu-paused'));
+      wrap.addEventListener('mouseleave', () => track.classList.remove('se-banner-gpu-paused'));
+      wrap.addEventListener('touchstart', () => track.classList.add('se-banner-gpu-paused'), { passive: true });
+      wrap.addEventListener('touchend', () => track.classList.remove('se-banner-gpu-paused'), { passive: true });
+    }
     function drawRoundedRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -29960,7 +29996,14 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
 
       const wrap = el.querySelector('.se-fb-track-wrap');
       const track = el.querySelector('.se-fb-marquee');
-      startTicker(wrap, track);
+      const launchTicker = () => setTimeout(() => {
+        if (document.body.contains(track)) startTicker(wrap, track);
+      }, 1600);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(launchTicker).catch(launchTicker);
+      } else {
+        launchTicker();
+      }
     }
 
     function watchQuranModal() {
@@ -31374,5 +31417,115 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
 })();
 </script>
 <!-- DIRECT-HOVER-LONGPRESS-V54-END -->
+
+<!-- SALAWAT-MARQUEE-FIX-START -->
+<style id="salawatMarqueeFixStyle">
+  .marquee-container .se-salawat-wrap {
+    direction: ltr !important;
+    position: relative !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    display: block !important;
+  }
+  .marquee-container .se-salawat-track {
+    position: absolute !important;
+    left: 0 !important;
+    top: 50% !important;
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+    align-items: center !important;
+    width: max-content !important;
+    transition: none !important;
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .marquee-container .se-salawat-item {
+    direction: rtl !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding-right: 48px !important;
+  }
+  .marquee-container:hover .se-salawat-track,
+  .marquee-container .se-salawat-track.se-salawat-gpu-paused {
+    animation-play-state: paused !important;
+  }
+</style>
+<script id="salawatMarqueeGpuScript">
+(() => {
+  if (window.__salawatMarqueeGpuV2) return;
+  window.__salawatMarqueeGpuV2 = true;
+
+  function initSalawatMarquee() {
+    const container = document.querySelector('.marquee-container');
+    if (!container) return;
+    const track = container.querySelector('.animate-marquee');
+    if (!track || track.dataset.seGpuV2 === '1') return;
+    track.dataset.seGpuV2 = '1';
+
+    const wrap = track.parentElement;
+    if (!wrap) return;
+
+    // أخذ نص الحديث الأصلي مرة واحدة (حتى لو تم تغليفه سابقاً)
+    const oldItem = track.querySelector('.se-salawat-item');
+    const rawHTML = oldItem ? oldItem.innerHTML.replace(/<span[^>]*>•<\/span>\s*$/i, '') : track.innerHTML;
+
+    wrap.classList.add('se-salawat-wrap');
+    track.classList.remove('animate-marquee');
+    track.classList.add('se-salawat-track');
+    track.innerHTML =
+      `<span class="se-salawat-item">${rawHTML}<span style="color:rgba(110,231,183,0.5);padding-inline-start:14px;">•</span></span>` +
+      `<span class="se-salawat-item" aria-hidden="true">${rawHTML}<span style="color:rgba(110,231,183,0.5);padding-inline-start:14px;">•</span></span>`;
+
+    const applyAnim = () => {
+      const first = track.querySelector('.se-salawat-item');
+      if (!first) return;
+      const cycleW = Math.max(250, Math.round(first.getBoundingClientRect().width || 900));
+      const speedPxPerSec = 42; // نفس سرعة البانر العلوي
+      const durationSec = Math.max(10, +(cycleW / speedPxPerSec).toFixed(2));
+
+      let styleEl = document.getElementById('seSalawatGpuKeyframes');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'seSalawatGpuKeyframes';
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = `
+        @keyframes seSalawatGpuMarquee {
+          from { transform: translate3d(-${cycleW}px, -50%, 0); }
+          to   { transform: translate3d(0px, -50%, 0); }
+        }
+        .marquee-container .se-salawat-track.se-salawat-gpu-run {
+          transform: translate3d(-${cycleW}px, -50%, 0);
+          animation: seSalawatGpuMarquee ${durationSec}s linear infinite !important;
+        }
+      `;
+      track.classList.add('se-salawat-gpu-run');
+
+      container.addEventListener('touchstart', () => track.classList.add('se-salawat-gpu-paused'), { passive: true });
+      container.addEventListener('touchend', () => track.classList.remove('se-salawat-gpu-paused'), { passive: true });
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => setTimeout(applyAnim, 150)).catch(applyAnim);
+    } else {
+      setTimeout(applyAnim, 150);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSalawatMarquee);
+  } else {
+    initSalawatMarquee();
+  }
+})();
+</script>
+<!-- SALAWAT-MARQUEE-FIX-END -->
 </body>
 </html>
