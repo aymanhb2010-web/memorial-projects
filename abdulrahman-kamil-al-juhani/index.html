@@ -130,7 +130,7 @@ label:has(#btnImport){border-color:rgba(148,163,184,.72)!important;color:#cbd5e1
 
 
 
-<style id="waqf-attach-word-css">#quranTextContainer .waqf-mark-btn{color:inherit !important;padding:0 !important;background:transparent !important;border:0 !important;border-bottom:1.5px dotted rgba(251,191,36,.45) !important;border-radius:0 !important;cursor:pointer !important;}#quranTextContainer .waqf-mark-btn:hover{background:rgba(251,191,36,.15) !important;}</style>
+<style id="waqf-attach-word-css">#quranTextContainer .waqf-mark-btn{color:inherit !important;padding:0 !important;background:transparent !important;border:0 !important;border-bottom:1.5px dotted rgba(251,191,36,.45) !important;border-radius:0 !important;cursor:pointer !important;touch-action:auto !important;-webkit-user-select:none !important;user-select:none !important;-webkit-tap-highlight-color:transparent !important;}@media (hover: hover) and (pointer: fine){#quranTextContainer .waqf-mark-btn:hover{background:rgba(251,191,36,.15) !important;}}</style>
 
 <!-- KFGQPC-UTHMAN-TAHA-V2-START -->
 <style id="kfgqpc-uthman-taha-v2-css">
@@ -184,6 +184,58 @@ label:has(#btnImport){border-color:rgba(148,163,184,.72)!important;color:#cbd5e1
     pointer-events: none !important;
     transform: translate(-50%, 18px) !important;
     transition: opacity 0.25s ease, transform 0.25s ease !important;
+  }
+</style>
+<!-- BACKTOTOP-LIFT-V64 -->
+<style id="seBackToTopLift">
+  #backToTopBtn {
+    bottom: 52px !important;
+  }
+</style>
+<!-- UNIFIED-TOOLTIP-TOUCH-V64 -->
+<style id="seUnifiedTooltipTouch">
+  #quranTextContainer .se-madd-word,
+  #quranTextContainer .waqf-mark-btn,
+  #quranTextContainer [data-tj-cat],
+  #quranTextContainer [data-tj-rules] {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    touch-action: auto !important;
+  }
+</style>
+<!-- NO-TEXT-SELECT-QURAN-V64 -->
+<style id="seNoTextSelectQuran">
+  #quranTextContainer,
+  #quranTextContainer * {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+</style>
+<!-- NO-QURAN-HOVER-HIGHLIGHT-V64 -->
+<style id="seNoQuranHoverHighlight">
+  /* إلغاء تلوين الآية بالكامل عند تمرير الماوس (يبقى .ayah-playing لتلاوة القارئ كما هو) */
+  #quranTextContainer .ayah-text:not(.ayah-playing):hover {
+    color: inherit !important;
+  }
+  /* إلغاء المربعات الخلفية عند تمرير الماوس أو الضغط على الوقف والمد والتجويد */
+  #quranTextContainer .waqf-mark-btn:hover,
+  #quranTextContainer .waqf-mark-btn:focus-visible,
+  #quranTextContainer .se-madd-word:hover,
+  #quranTextContainer .se-madd-word.is-active,
+  #quranTextContainer .se-madd-word.is-lazim:hover,
+  #quranTextContainer .se-madd-word.is-lazim.is-active {
+    background: transparent !important;
+    background-color: transparent !important;
+    outline: none !important;
+  }
+  body.se-tajweed-on #quranTextContainer [data-tj-cat]:hover {
+    filter: none !important;
   }
 </style>
 </head>
@@ -12674,6 +12726,20 @@ https://114surah.com`;
                 delChanged = true;
             }
         });
+        /* SYNC-REVIVE-REMOTE-V64 */
+        const _justDeletedLocally = (Date.now() - (window.__seLastLocalDelTs || 0)) < 8000;
+        if (!_justDeletedLocally) {
+            const remDelSet = new Set((Array.isArray(remoteDeletedArr) ? remoteDeletedArr : []).map(String));
+            (Array.isArray(remoteArr) ? remoteArr : []).forEach((e) => {
+                privateEntryKeys(e).forEach((k) => {
+                    const sk = String(k);
+                    if (sk && deleted.has(sk) && !remDelSet.has(sk)) {
+                        deleted.delete(sk);
+                        delChanged = true;
+                    }
+                });
+            });
+        }
         if (delChanged) saveDeletedKeys(deleted);
 
         const isDeleted = (e) => {
@@ -12855,7 +12921,7 @@ https://114surah.com`;
             const localEntries = safeJsonParse(localStorage.getItem('quran_entries'), []);
             const remoteArr = Array.isArray(remote.quran_entries) ? remote.quran_entries : [];
             const remoteKeySet = new Set(remoteArr.flatMap(privateEntryKeys));
-            /* SYNC-UNDELETE-LOCAL-V64-APPLY */ const _localNowKeys = new Set(localEntries.flatMap(privateEntryKeys)); const _safeRemDel = (Array.isArray(remote.deleted_entry_keys) ? remote.deleted_entry_keys : []).filter(k => !_localNowKeys.has(String(k))); const mergedEntries = mergePrivateEntries(localEntries, remoteArr, _safeRemDel);
+            /* SYNC-UNDELETE-LOCAL-V64-APPLY */ const _localNowKeys = new Set(localEntries.flatMap(privateEntryKeys)); const _protectFresh = (Date.now() - (window.__seLastLocalAddTs || 0)) < 8000; const _safeRemDel = (Array.isArray(remote.deleted_entry_keys) ? remote.deleted_entry_keys : []).filter(k => !(_protectFresh && _localNowKeys.has(String(k)))); const mergedEntries = mergePrivateEntries(localEntries, remoteArr, _safeRemDel);
             const localHadExtra = mergedEntries.some(e => {
                 const ks = privateEntryKeys(e);
                 return ks.length && !ks.some(k => remoteKeySet.has(k));
@@ -12910,7 +12976,7 @@ https://114surah.com`;
                         const keys = privateEntryKeys(item);
                         return keys.length ? !keys.some(key => nextKeySet.has(key)) : true;
                     });
-                    if (removed.length) {
+                    if (removed.length) { window.__seLastLocalDelTs = Date.now();
                         const deleted = loadDeletedKeys();
                         if (addEntriesToDeleted(removed, deleted)) {
                             saveDeletedKeys(deleted);
@@ -12919,6 +12985,7 @@ https://114surah.com`;
                 }
             }
 
+            if (k === 'quran_entries' && !isApplyingPrivateRemote) { window.__seLastLocalAddTs = Date.now(); }
             if (PRIVATE_SYNC_KEYS.includes(k) && !isApplyingPrivateRemote) {
                 schedulePrivatePush();
             }
@@ -12986,14 +13053,14 @@ https://114surah.com`;
         chip.id = 'privateOwnerSyncChip';
         if (isSignedIn) {
             chip.title = 'متصل بحساب ' + (user.email || OWNER_EMAIL) + ' — اضغط للمزامنة الفورية';
-            chip.style.cssText = 'position:fixed;bottom:62px;left:18px;z-index:9999;background:#020617;border:1.5px solid #10b981;border-radius:999px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 8px rgba(16,185,129,.35);padding:0;';
+            chip.style.cssText = 'position:fixed;bottom:12px;left:12px;z-index:2147483000;background:#020617;border:1.5px solid #10b981;border-radius:999px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 8px rgba(16,185,129,.35);padding:0;';
             chip.innerHTML = '<span id="privateSyncStatusTxt" style="color:#34d399;font-size:13px;font-weight:900;line-height:1;">✓</span>';
             if (!existing) document.body.appendChild(chip);
             chip.onclick = () => { if (typeof window.pullAndMergePrivateState === 'function') window.pullAndMergePrivateState(true); };
         } else {
             chip.title = '';
             chip.onclick = null;
-            chip.style.cssText = 'position:fixed;bottom:62px;left:12px;z-index:9999;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:5px 8px;font-size:11px;display:flex;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.45);';
+            chip.style.cssText = 'position:fixed;bottom:12px;left:12px;z-index:2147483000;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:5px 8px;font-size:11px;display:flex;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.45);';
             chip.innerHTML = '<button id="privateGoogleLoginBtn" style="background:#059669;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-weight:700;cursor:pointer;">دخول Google</button>';
             if (!existing) document.body.appendChild(chip);
             document.getElementById('privateGoogleLoginBtn').onclick = signInPrivateGoogle;
@@ -29625,12 +29692,7 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
     }
 
     document.addEventListener('click', (e) => {
-      const waqfEl = e.target.closest && e.target.closest('.waqf-mark-btn');
-      if (waqfEl) {
-        e.stopPropagation();
-        showWaqfTooltip(waqfEl, waqfEl.getAttribute('data-waqf'));
-        return;
-      }
+      /* WAQF-UNIFY-DIRECT-V64: تم توحيد الوقف داخل #seDirectTooltip مثل المد */
       const tip = document.getElementById('seWaqfTooltip');
       if (tip && tip.classList.contains('is-open') && !tip.contains(e.target)) {
         hideWaqfTooltip();
@@ -31609,7 +31671,7 @@ setTimeout(() => renderOccasionBanner(detectTodayOccasion() || pickDailyBanner()
     currentAnchor = null;
   }
 
-  function scheduleHide() {
+  function scheduleHide() { /* SCHEDULE-HIDE-GUARD-V64 */ if (Date.now() - (window.__seTipOpenedAt || 0) < 700) return;
     clearTimeout(hideTimer);
     hideTimer = setTimeout(hideTip, 220);
   }
@@ -31630,7 +31692,15 @@ setTimeout(() => renderOccasionBanner(detectTodayOccasion() || pickDailyBanner()
   function resolveTargetInfo(target) {
     if (!target || !target.closest || !target.closest('#quranTextContainer')) return null;
 
-    // 1) علامة وقف ذهبية
+    // 1) علامة وقف ذهبية (متوافق مع WAQF-ATTACH-WORD-V64 — نفس نظام المد والتجويد بالضبط)
+    const waqfBtn = target.closest('.waqf-mark-btn');
+    if (waqfBtn) {
+      const wg = waqfBtn.getAttribute('data-waqf');
+      if (wg && WAQF_MAP[wg]) {
+        return { el: waqfBtn, type: 'waqf', data: WAQF_MAP[wg] };
+      }
+    }
+    // 1b) احتياطي لأي علامة وقف منفردة
     const txt = (target.textContent || '').trim();
     if (txt.length <= 3) {
       for (const ch of Object.keys(WAQF_MAP)) {
@@ -31765,12 +31835,22 @@ setTimeout(() => renderOccasionBanner(detectTodayOccasion() || pickDailyBanner()
       suppressNextClick = false;
       return;
     }
+    /* INSTANT-TAP-WAQF-TJ-V64: فتح فوري بضغطة وحدة للوقف والتجويد مثل المد تماماً */
+    const quickInfo = resolveTargetInfo(e.target);
+    if (quickInfo && (quickInfo.type === 'waqf' || quickInfo.type === 'tj') && !e.target.closest('#seDirectTooltip')) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.__seTipOpenedAt = Date.now();
+      renderInfo(quickInfo);
+      return;
+    }
     if (tip && tip.classList.contains('is-visible') && !e.target.closest('#seDirectTooltip')) {
       hideTip();
     }
   }, true);
 
   document.addEventListener('scroll', () => {
+    if (Date.now() - (window.__seTipOpenedAt || 0) < 700) return;
     if (tip && tip.classList.contains('is-visible')) hideTip();
   }, { passive: true, capture: true });
 
@@ -34764,36 +34844,6 @@ window.openHaramainLive=openHr;new MutationObserver(ensureBtn).observe(document.
 </script>
 <!-- SERVICES-ATHAN-UPGRADE-V64-END -->
 
-<!-- WAQF-HOVER-V64-START -->
-<script>
-(function () {
-  var lastHovered = null;
-  var hideTimer = null;
 
-  document.addEventListener('mouseover', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('#quranTextContainer .waqf-mark-btn') : null;
-    if (!btn) return;
-    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
-    if (lastHovered === btn && document.getElementById('seWaqfTooltip')) return;
-    lastHovered = btn;
-    btn.click();
-  });
-
-  document.addEventListener('mouseout', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('#quranTextContainer .waqf-mark-btn') : null;
-    if (!btn) return;
-    var rel = e.relatedTarget;
-    if (rel && (btn.contains(rel) || (rel.closest && rel.closest('#seWaqfTooltip')))) return;
-    hideTimer = setTimeout(function () {
-      var tt = document.getElementById('seWaqfTooltip');
-      if (tt && (!tt.matches || !tt.matches(':hover'))) {
-        tt.remove();
-      }
-      lastHovered = null;
-    }, 180);
-  });
-})();
-</script>
-<!-- WAQF-HOVER-V64-END -->
 </body>
 </html>
