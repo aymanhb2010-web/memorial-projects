@@ -126,6 +126,69 @@ label:has(#btnImport){border-color:rgba(148,163,184,.72)!important;color:#cbd5e1
 </style>
 <script id="syncPulseGlowV63">setTimeout(()=>{try{document.getAnimations({subtree:true}).forEach(a=>{if(a.animationName==="pulseGlowComposited")a.currentTime=0})}catch{}},1100);</script>
 <!-- SE-HOME-GLOW-END -->
+
+
+
+
+
+
+
+<style id="waqf-attach-word-css">#quranTextContainer .waqf-mark-btn{color:inherit !important;padding:0 !important;background:transparent !important;border:0 !important;border-bottom:1.5px dotted rgba(251,191,36,.45) !important;border-radius:0 !important;cursor:pointer !important;}#quranTextContainer .waqf-mark-btn:hover{background:rgba(251,191,36,.15) !important;}</style>
+
+<!-- KFGQPC-UTHMAN-TAHA-V2-START -->
+<style id="kfgqpc-uthman-taha-v2-css">
+  @font-face {
+    font-family: 'KFGQPC Uthman Taha Naskh';
+    src: url('./naskh-regular-2.0.ttf') format('truetype'),
+         url('https://114surah.com/naskh-regular-2.0.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  #quranTextContainer,
+  #quranTextContainer .ayah-text,
+  #quranTextContainer span,
+  .font-\[\'Amiri_Quran\'\],
+  .font-\[\'Amiri_Quran\'\,serif\],
+  [style*="Amiri Quran"] {
+    font-family: 'KFGQPC Uthman Taha Naskh', 'Amiri Quran', 'Amiri', serif !important;
+    font-feature-settings: "liga" 1, "calt" 1;
+  }
+</style>
+<!-- KFGQPC-UTHMAN-TAHA-V2-END -->
+
+<!-- GPU-AUTOSCROLL-V64-START -->
+<style id="gpu-autoscroll-v64-css">
+  body.se-autoscrolling #quranModal [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.se-autoscrolling #quranTextContainer {
+    transition: none !important;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  /* PAUSE-ALL-ANIMS-SCROLL-V64 */
+  body.se-autoscrolling *,
+  body.se-autoscrolling *::before,
+  body.se-autoscrolling *::after {
+    animation-play-state: paused !important;
+  }
+</style>
+<!-- GPU-AUTOSCROLL-V64-END -->
+<!-- HIDE-FLOAT-BAR-AUTOSCROLL-V64 -->
+<style id="seHideFloatBarAutoscroll">
+  #quranFloatingReadBar {
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  body.se-autoscrolling #quranFloatingReadBar {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translate(-50%, 18px) !important;
+    transition: opacity 0.25s ease, transform 0.25s ease !important;
+  }
+</style>
 </head>
 
 <body class="min-h-screen p-4 md:p-8 bg-slate-950 text-slate-100 overflow-x-hidden w-full max-w-[100vw]">
@@ -5262,13 +5325,13 @@ function initQuranReaderDropdown() {
         
         function quickAddEntry() {
             if (!ensureReaderName()) return;
-            const date = document.getElementById('quickEntryDate').value;
+            /* QUICK-ENTRY-DATE-FIX-V64 */ const _qeNow = new Date(); const _qeToday = _qeNow.getFullYear() + '-' + String(_qeNow.getMonth() + 1).padStart(2, '0') + '-' + String(_qeNow.getDate()).padStart(2, '0'); const _qeDateEl = document.getElementById('quickEntryDate'); const date = (_qeDateEl && _qeDateEl.value) ? _qeDateEl.value : _qeToday; if (_qeDateEl && !_qeDateEl.value) _qeDateEl.value = _qeToday;
             const type = document.getElementById('quickEntryType').value;
             let rawFrom = parseInt(document.getElementById('quickEntryFrom').value);
             let rawTo = parseInt(document.getElementById('quickEntryTo').value);
             const surahSelect = document.getElementById('quranReaderSurahSelect');
             const surahIndex = parseInt(surahSelect.value) - 1;
-            const sObj = surahsData[surahIndex];
+            const sObj = (surahIndex >= 0 && surahsData[surahIndex]) ? surahsData[surahIndex] : null; if (!sObj) { alert('الرجاء اختيار سورة من المصحف أولاً قبل الحفظ السريع.'); return; }
             const t = translations.ar || {};
 
             if(!rawFrom || !rawTo) { 
@@ -5294,7 +5357,7 @@ function initQuranReaderDropdown() {
 
             entries.push({date, type, surah: sObj.name, from, to, count, pages, letters});
             saveToLocalStorage();
-            renderAll();
+            renderAll(); if (typeof renderTiwalReviewGrid === 'function') { try { renderTiwalReviewGrid(); } catch (_) {} }
             
             document.getElementById('quickEntryFrom').value = '';
             document.getElementById('quickEntryTo').value = '';
@@ -7935,7 +7998,8 @@ function renderApprovalsTab(students) {
             const status = String(sub.status || '').trim().toLowerCase();
             const isPendingGroup = status === 'needs_review' || status === 'pending' || status === 'waiting_review';
 
-            if (activeFilter === 'pending' && !isPendingGroup) return false;
+            if (activeFilter === 'pending' && !(status === 'pending' || status === 'waiting_review' || status === '')) return false;
+            if (activeFilter === 'returned' && status !== 'needs_review') return false;
             if (activeFilter === 'approved' && status !== 'approved') return false;
 
             if (!searchQuery) return true;
@@ -7950,7 +8014,8 @@ function renderApprovalsTab(students) {
             return haystack.includes(searchQuery);
         });
 
-        const pendingTotal = subs.filter((x) => priority(x.status) === 0).length;
+        const pendingTotal = subs.filter((x) => { const s = String(x.status || '').trim().toLowerCase(); return s === 'pending' || s === 'waiting_review' || s === ''; }).length;
+        const returnedTotal = subs.filter((x) => String(x.status || '').trim().toLowerCase() === 'needs_review').length;
         const approvedTotal = subs.filter((x) => String(x.status || '').trim().toLowerCase() === 'approved').length;
 
         const filterBar = `
@@ -7958,6 +8023,7 @@ function renderApprovalsTab(students) {
                 <div class="flex flex-wrap items-center gap-1.5">
                     <button type="button" onclick="window.__mahdharaApprovalFilter='all'; window.__refreshMahdharaApprovals();" class="px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${activeFilter === 'all' ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-900 border-slate-800 text-slate-400'}">الكل (${subs.length})</button>
                     <button type="button" onclick="window.__mahdharaApprovalFilter='pending'; window.__refreshMahdharaApprovals();" class="px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${activeFilter === 'pending' ? 'bg-rose-500/20 border-rose-400 text-rose-200' : 'bg-slate-900 border-slate-800 text-slate-400'}">تحت الإجراء (${pendingTotal})</button>
+                    <button type="button" onclick="window.__mahdharaApprovalFilter='returned'; window.__refreshMahdharaApprovals();" style="padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ${activeFilter === 'returned' ? '#fb7185' : '#334155'};background:${activeFilter === 'returned' ? 'rgba(159,18,57,.45)' : '#0f172a'};color:${activeFilter === 'returned' ? '#fecdd3' : '#94a3b8'};">مُعاد للطالب (${returnedTotal})</button>
                     <button type="button" onclick="window.__mahdharaApprovalFilter='approved'; window.__refreshMahdharaApprovals();" class="px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${activeFilter === 'approved' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-800 text-slate-400'}">معتمد (${approvedTotal})</button>
                 </div>
                 <input id="mahdharaApprovalSearchInput" type="text" value="${escHtml(window.__mahdharaApprovalSearch || '')}" onfocus="window.__mahdharaApprovalSearchFocused=true;" onblur="window.__mahdharaApprovalSearchFocused=false;" oninput="window.__mahdharaApprovalSearch=this.value; window.renderApprovalsTab(typeof loadStudents==='function'?loadStudents():[]);" placeholder="بحث باسم الطالب أو الجوال..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-100 outline-none focus:border-amber-400 sm:w-64">
@@ -7967,7 +8033,7 @@ function renderApprovalsTab(students) {
         box.innerHTML = `
             <div class="space-y-2" dir="rtl">
                 ${filterBar}
-                ${filteredSubs.length ? filteredSubs.map((sub) => {
+                ${(() => { window.__seShownCertKeys = new Set(); return ''; })()}${filteredSubs.length ? filteredSubs.map((sub) => {
                     const st = byId[sub.studentId];
                     const activeStudent = isStudentActive(sub);
                     const identifier = (st && st.phone) || sub.phone || sub.inviteCode || sub.studentId;
@@ -7983,15 +8049,25 @@ function renderApprovalsTab(students) {
                     const subTime = typeof formatSubmissionTime === 'function' ? formatSubmissionTime(sub) : '';
 
                     const approveBtn = (activeStudent && status !== 'needs_review' && status !== 'approved')
-                        ? `<button type="button" onclick="reviewSubmissionWithNote('${safeId}', 'approved')" class="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold whitespace-nowrap cursor-pointer">اعتماد الحفظ</button>`
+                        ? `<button type="button" onclick="reviewSubmissionWithNote('${safeId}', 'approved')" style="background:#059669;color:#fff;border:1px solid #34d399;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 0 10px rgba(16,185,129,.25);">✓ اعتماد الحفظ</button>`
                         : '';
 
-                    const returnBtn = (activeStudent && status !== 'needs_review')
-                        ? `<button type="button" onclick="reviewSubmissionWithNote('${safeId}', 'needs_review')" class="px-2.5 py-1 rounded bg-rose-800 hover:bg-rose-700 text-white font-bold whitespace-nowrap cursor-pointer">إرجاع للطالب</button>`
+                    const returnBtn = (activeStudent && status !== 'needs_review' && status !== 'approved')
+                        ? `<button type="button" onclick="reviewSubmissionWithNote('${safeId}', 'needs_review')" style="background:#9f1239;color:#fff;border:1px solid #fb7185;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">↩ إرجاع للطالب</button>`
                         : '';
 
-                    const certBtn = (status === 'approved' && typeof window.maybeOpenJuzCertificateAfterApproval === 'function')
-                        ? `<button type="button" onclick="(function(){ const list=(function(){ try{ if(typeof loadSubmissions==='function'){ const r=loadSubmissions(); if(Array.isArray(r)) return r; } }catch(_){} try{ const raw=JSON.parse(localStorage.getItem('mutqinan_mahdhara_submissions_v1')||'[]'); return Array.isArray(raw)?raw:[]; }catch(_){ return []; } })(); const s=list.find(x=>x.id==='${safeId}'); const stList=(typeof loadStudents==='function'?loadStudents():[]); const st=(Array.isArray(stList)?stList:[]).find(x=>x.id===(s&&s.studentId))||null; if(s) window.maybeOpenJuzCertificateAfterApproval(s, st, s.supervisorNote||''); })()" class="px-2.5 py-1 rounded bg-amber-700/80 hover:bg-amber-600 text-amber-100 font-bold whitespace-nowrap cursor-pointer">بطاقة الجزء</button>`
+                    const hifzCheck = (status === 'approved' && typeof window.canIssueTypedJuzCertificate === 'function') ? window.canIssueTypedJuzCertificate(st, sub, 'hifz') : { ok: false };
+                    const revCheck = (status === 'approved' && typeof window.canIssueTypedJuzCertificate === 'function') ? window.canIssueTypedJuzCertificate(st, sub, 'review') : { ok: false };
+                    const certCheck = hifzCheck.ok ? hifzCheck : revCheck;
+                    const certLabel = hifzCheck.ok ? ('📗 بطاقة إتمام حفظ (جزء ' + hifzCheck.juz + ')') : ('🏅 بطاقة إتقان ومراجعة (جزء ' + revCheck.juz + ')');
+                    const certStyle = hifzCheck.ok
+                        ? 'background:#065f46;color:#d1fae5;border:1px solid #34d399;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;'
+                        : 'background:#78350f;color:#fef3c7;border:1px solid #fbbf24;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;';
+                    const certDedupKey = certCheck.ok ? ((st ? st.id : sub.studentId) + '|' + certCheck.mode + '|' + certCheck.juz) : '';
+                    const certFirstHere = certCheck.ok && (!window.__seShownCertKeys || !window.__seShownCertKeys.has(certDedupKey));
+                    if (certFirstHere && window.__seShownCertKeys) window.__seShownCertKeys.add(certDedupKey);
+                    const certBtn = (certFirstHere && typeof window.maybeOpenJuzCertificateAfterApproval === 'function')
+                        ? `<button type="button" onclick="(function(){ window.__seCertMode='${certCheck.mode}'; const list=(function(){ try{ if(typeof loadSubmissions==='function'){ const r=loadSubmissions(); if(Array.isArray(r)) return r; } }catch(_){} try{ const raw=JSON.parse(localStorage.getItem('mutqinan_mahdhara_submissions_v1')||'[]'); return Array.isArray(raw)?raw:[]; }catch(_){ return []; } })(); const s=list.find(x=>x.id==='${safeId}'); const stList=(typeof loadStudents==='function'?loadStudents():[]); const st=(Array.isArray(stList)?stList:[]).find(x=>x.id===(s&&s.studentId))||null; if(s) window.maybeOpenJuzCertificateAfterApproval(s, st, s.supervisorNote||''); })()" style="${certStyle}">${certLabel}</button>`
                         : '';
 
                     return `
@@ -10244,15 +10320,16 @@ window.renderEntryActionCell = function renderEntryActionCell(row, idx) {
             } catch (_) {}
         }
         const safeKey = String(rowKey).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        return `<button type="button" onclick="window.reendorseReturnedEntry('${safeKey}')" class="text-amber-300 hover:text-amber-200 bg-amber-950/50 px-2.5 py-1 rounded-lg border border-amber-700/70 text-xs font-semibold whitespace-nowrap cursor-pointer transition">إعادة التعميد</button>`;
+        const _noteAttr = String((matchedSub && matchedSub.supervisorNote) || "").replace(/"/g, "&quot;");
+        return `<button type="button" title="${_noteAttr || 'مُعاد من الشيخ — اضغط لإعادة الإرسال'}" onclick="window.reendorseReturnedEntry('${safeKey}')" style="background:#881337;color:#fecdd3;border:1px solid #fb7185;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;">↩ مُعاد من الشيخ</button>`;
     }
 
     if (status === 'pending' || status === 'waiting_review') {
-        return '<span class="inline-flex items-center justify-center text-amber-300 bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-900 text-xs whitespace-nowrap transition">تحت الإجراء</span>';
+        return '<span data-se-pending="1" class="inline-flex items-center justify-center text-amber-300 bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-900 text-xs whitespace-nowrap transition">تحت الإجراء</span>';
     }
 
     if (status === 'approved' || (Array.isArray(endorsed) && endorsed.includes(rowKey))) {
-        return '<span class="inline-flex items-center justify-center text-emerald-300 bg-emerald-950/40 px-2.5 py-1 rounded-lg border border-emerald-900 text-xs whitespace-nowrap transition">معتمد</span>';
+        return '<span data-se-approved="1" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;background:rgba(6,95,70,.45);color:#6ee7b7;border:1px solid rgba(52,211,153,.55);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap;">🔒 معتمد</span>';
     }
 
     return '';
@@ -10295,7 +10372,7 @@ window.submitEntryForEndorsement = async function submitEntryForEndorsement(orig
         ? buildMahdharaRowKey(item, origIndex)
         : (item.entryKey || `idx_${origIndex}_${item.date || ''}_${item.type || ''}_${item.surah || ''}`);
 
-    const snapshotEntries = Array.isArray(list) && list.length ? list.slice(-300) : readJson('quran_entries', []);
+    const snapshotEntries = Array.isArray(list) && list.length ? list.slice(-1000) : readJson('quran_entries', []);
     const subsKey = 'mutqinan_mahdhara_submissions_v1';
     const subs = readJson(subsKey, []);
     const arr = Array.isArray(subs) ? subs : [];
@@ -10827,7 +10904,7 @@ initApp();
 
     document.addEventListener('click', function unlockAudio() {
         if (!currentAthanAudio) {
-            currentAthanAudio = new Audio('athanMAK.mp3');
+            currentAthanAudio = new Audio('https://114surah.com/athanMAK.mp3');
             currentAthanAudio.volume = 0;
             currentAthanAudio.play().then(() => {
                 currentAthanAudio.pause();
@@ -10891,11 +10968,11 @@ initApp();
         } else {
             if (typeof stopAthanAudio === 'function') stopAthanAudio();
 
-            let audioFileName = 'athanMAK.mp3';
+            let audioFileName = 'https://114surah.com/athanMAK.mp3';
             if (audioType === 'madinah') {
-                audioFileName = 'athanMAD.mp3';
+                audioFileName = 'https://114surah.com/athanMAD.mp3';
             } else if (audioType === 'riyadh') {
-                audioFileName = 'athanRiyadh.mp3';
+                audioFileName = 'https://114surah.com/athanRiyadh.mp3';
             }
 
             currentAthanAudio = new Audio(audioFileName);
@@ -11096,9 +11173,9 @@ initApp();
         if (playSound) {
             const audioSelect = document.getElementById('athanAudioSelect');
             const audioType = (audioSelect && audioSelect.value) ? audioSelect.value : (localStorage.getItem('quran_athan_audio') || 'makkah');
-            let audioFileName = 'athanMAK.mp3';
-            if (audioType === 'madinah') audioFileName = 'athanMAD.mp3';
-            if (audioType === 'riyadh') audioFileName = 'athanRiyadh.mp3';
+            let audioFileName = 'https://114surah.com/athanMAK.mp3';
+            if (audioType === 'madinah') audioFileName = 'https://114surah.com/athanMAD.mp3';
+            if (audioType === 'riyadh') audioFileName = 'https://114surah.com/athanRiyadh.mp3';
 
             stopAthanAudio();
             currentAthanAudio = new Audio(audioFileName);
@@ -11478,15 +11555,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (auth.currentUser) return Promise.resolve(auth.currentUser);
         if (!authReadyPromise) {
             authReadyPromise = new Promise((resolve, reject) => {
+                /* AUTH-PERSIST-RACE-FIX-V64 */
+                let anonTriggered = false;
                 const unsub = onAuthStateChanged(auth, (user) => {
                     if (user) {
                         unsub();
                         resolve(user);
+                        return;
                     }
-                });
-                signInAnonymously(auth).catch((err) => {
-                    authReadyPromise = null;
-                    reject(err);
+                    if (!anonTriggered) {
+                        anonTriggered = true;
+                        signInAnonymously(auth).catch((err) => {
+                            unsub();
+                            authReadyPromise = null;
+                            reject(err);
+                        });
+                    }
                 });
             });
         }
@@ -12660,7 +12744,7 @@ https://114surah.com`;
         else { st.textContent = '✓'; st.style.color = '#34d399'; }
     }
     async function pullAndMergePrivateState(pushIfLocalHasExtra = true) {
-        if (!privateSyncUid || isApplyingPrivateRemote) return;
+        if (!privateSyncUid || isApplyingPrivateRemote || window.__mahdharaActiveMirrorStudentId) return;
         updateSyncChipStatus('جاري المزامنة...');
         try {
             const snap = await get(ref(db, `users/${privateSyncUid}/state`));
@@ -12685,7 +12769,7 @@ https://114surah.com`;
     window.pullAndMergePrivateState = pullAndMergePrivateState;
     async function pushPrivateStateNow(skipPrePull = false) {
         window.__privateSyncUid = privateSyncUid;
-        if (!privateSyncUid || isApplyingPrivateRemote) return;
+        if (!privateSyncUid || isApplyingPrivateRemote || window.__mahdharaActiveMirrorStudentId) return;
         if (privatePushInFlight) { privatePushQueued = true; return; }
         privatePushInFlight = true;
         try {
@@ -12699,9 +12783,9 @@ https://114surah.com`;
                     const snap = await get(stateRef);
                     if (snap.exists()) {
                         const rem = snap.val();
-                        currentEntries = mergePrivateEntries(currentEntries, rem.quran_entries, rem.deleted_entry_keys);
+                        /* SYNC-UNDELETE-LOCAL-V64 */ const _freshLocalKeys = new Set(currentEntries.flatMap(privateEntryKeys)); const _filteredRemDel = (Array.isArray(rem.deleted_entry_keys) ? rem.deleted_entry_keys : []).filter(k => !_freshLocalKeys.has(String(k))); currentEntries = mergePrivateEntries(currentEntries, rem.quran_entries, _filteredRemDel);
                         currentPlanner = mergePrivatePlanner(currentPlanner, rem.mutqinan_tiwal_planner_v1);
-                        if (Array.isArray(rem.deleted_entry_keys)) rem.deleted_entry_keys.forEach(k => deletedSet.add(String(k)));
+                        _filteredRemDel.forEach(k => deletedSet.add(String(k)));
                         clearEntriesFromDeleted(currentEntries, deletedSet);
                         isApplyingPrivateRemote = true;
                         origSetItem('quran_entries', JSON.stringify(currentEntries));
@@ -12757,7 +12841,7 @@ https://114surah.com`;
     };
 
     function schedulePrivatePush() {
-        if (!privateSyncUid || isApplyingPrivateRemote) return;
+        if (!privateSyncUid || isApplyingPrivateRemote || window.__mahdharaActiveMirrorStudentId) return;
         lastLocalMutationAt = Date.now();
         bumpLocalRev();
         clearTimeout(privatePushTimer);
@@ -12767,14 +12851,14 @@ https://114surah.com`;
     function applyPrivateRemoteState(remote, autoPushExtra = true) {
         if (!remote || typeof remote !== 'object') return null;
         const incomingRev = Number(remote.rev || remote.updatedAt || 0);
-        if (privatePushInFlight || privatePushQueued) return null;
+        if (privatePushInFlight || privatePushQueued || window.__mahdharaActiveMirrorStudentId) return null;
         if (Date.now() - lastLocalMutationAt < 400 && incomingRev <= localRev) return null;
         isApplyingPrivateRemote = true;
         try {
             const localEntries = safeJsonParse(localStorage.getItem('quran_entries'), []);
             const remoteArr = Array.isArray(remote.quran_entries) ? remote.quran_entries : [];
             const remoteKeySet = new Set(remoteArr.flatMap(privateEntryKeys));
-            const mergedEntries = mergePrivateEntries(localEntries, remoteArr, remote.deleted_entry_keys);
+            /* SYNC-UNDELETE-LOCAL-V64-APPLY */ const _localNowKeys = new Set(localEntries.flatMap(privateEntryKeys)); const _safeRemDel = (Array.isArray(remote.deleted_entry_keys) ? remote.deleted_entry_keys : []).filter(k => !_localNowKeys.has(String(k))); const mergedEntries = mergePrivateEntries(localEntries, remoteArr, _safeRemDel);
             const localHadExtra = mergedEntries.some(e => {
                 const ks = privateEntryKeys(e);
                 return ks.length && !ks.some(k => remoteKeySet.has(k));
@@ -14881,7 +14965,7 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
                             && computeCoveredVersesInRange(surah.todayReviewSet, c.from, c.to) >= (c.to - c.from + 1);
                         return {
                             ...c,
-                            done: Boolean(c.done) || (Boolean(info.lastCompletedAt === today) && coveredInChunk)
+                            /* TIWAL-SYNC-LAST-ENTRY-V64 */ done: Boolean(c.done) || coveredInChunk
                         };
                     });
 
@@ -14956,14 +15040,16 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
                 : requiredEndVerse;
             const taskRequiredCount = Math.max(1, taskEndVerse - taskStartVerse + 1);
 
+            // TIWAL-FREE-LENGTH-V64
             const coveredVersesToday = surah.reviewedTodayInEntries
                 ? Math.max(
                     computeCoveredVersesInRange(surah.todayReviewSet, plannedStartVerse, requiredEndVerse),
-                    (orderMode === 'sequential' && anchorVerse > 0) ? computeCoveredVersesInRange(surah.todayReviewSet, 1, anchorVerse) : 0
+                    (orderMode === 'sequential' && anchorVerse > 0) ? computeCoveredVersesInRange(surah.todayReviewSet, 1, anchorVerse) : 0,
+                    surah.todayReviewSet.size
                 )
                 : 0;
 
-            const completedFullSurahToday = surah.reviewedTodayInEntries && (surah.todayReviewSet.size >= surah.total);
+            const completedFullSurahToday = surah.reviewedTodayInEntries && ((surah.todayReviewSet.size >= surah.total) || (orderMode === 'random' && randomAllDone));
             const completedPartialTaskToday = (orderMode === 'sequential')
                 && surah.reviewedTodayInEntries
                 && anchorVerse > 0
@@ -14988,20 +15074,26 @@ window.setTiwalStabilityFilter = window.setTiwalStabilityFilter || function (key
                     && surah.todayReviewSet.size >= activeChunkSpan
                 ));
 
+            const completedFreeLengthToday = surah.reviewedTodayInEntries && (surah.todayReviewSet.size >= totalRequiredInPlan);
             const doneToday = completedFullSurahToday
                 || completedPartialTaskToday
                 || completedRandomChunkToday
+                || completedFreeLengthToday
                 || (coveredVersesToday >= totalRequiredInPlan);
 
-            if (completedFullSurahToday && info.anchorVerse !== 0) {
+            /* TIWAL-SYNC-LAST-ENTRY-V64-SEQ */ if (orderMode === 'sequential' && surah.reviewedTodayInEntries && surah.todayMaxReviewedVerse > (Number(info.anchorVerse) || 0) && !completedFullSurahToday) { info.anchorVerse = surah.todayMaxReviewedVerse; info.anchorDate = today; if (surah.lastReviewFrom) info.lastCompletedFrom = surah.lastReviewFrom; if (surah.lastReviewTo) info.lastCompletedTo = surah.lastReviewTo; info.lastCompletedAt = today; state[surah.id] = info; stateMutated = true; } if (completedFullSurahToday && info.anchorVerse !== 0) {
                 info.anchorVerse = 0;
                 info.anchorDate = today;
                 state[surah.id] = info;
                 stateMutated = true;
             }
 
-            if (doneToday && !lastCompletedRange && surah.reviewedTodayInEntries && surah.lastReviewFrom && surah.lastReviewTo) {
-                lastCompletedRange = { from: surah.lastReviewFrom, to: surah.lastReviewTo };
+            if (surah.reviewedTodayInEntries && surah.lastReviewFrom && surah.lastReviewTo) {
+                const actualSpan = Math.max(1, Number(surah.lastReviewTo) - Number(surah.lastReviewFrom) + 1);
+                const curSpan = lastCompletedRange ? Math.max(1, Number(lastCompletedRange.to) - Number(lastCompletedRange.from) + 1) : 0;
+                if (!lastCompletedRange || info.lastCompletedAt !== today || actualSpan > curSpan) {
+                    lastCompletedRange = { from: surah.lastReviewFrom, to: surah.lastReviewTo };
+                }
             }
 
             const remainingVersesInPlan = doneToday ? 0 : Math.max(0, totalRequiredInPlan - coveredVersesToday);
@@ -21835,56 +21927,103 @@ if (typeof clearGiftAndReload === "undefined") {
         }
     }
 
-    function quranScrollTick(ts) {
-        if (!quranAutoScrollActive) return;
+    /* GPU-AUTOSCROLL-V64-TICK */
+    let _qsContainer = null;
+    let _qsModal = null;
+    let _qsText = null;
+    let _qsBaseScroll = 0;
+    let _qsOffset = 0;
+    let _qsMaxOffset = 0;
+    let _qsOrigBehavior = '';
 
-        const container = document.getElementById('quranReaderContainer');
-        const modal = document.getElementById('quranModal');
-
-        // إيقاف تلقائي إذا أُغلقت نافذة المصحف
-        if (!container || !modal || modal.classList.contains('hidden')) {
-            stopQuranAutoScroll();
-            return;
+    function _qsSyncTransformToScroll() {
+        if (_qsText) {
+            _qsText.style.transform = '';
+            _qsText.style.willChange = '';
         }
-
-        if (quranAutoScrollLastTs === null) quranAutoScrollLastTs = ts;
-        const dt = (ts - quranAutoScrollLastTs) / 1000;
-        quranAutoScrollLastTs = ts;
-
-        const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
-        if (container.scrollTop >= maxScroll - 1) {
-            stopQuranAutoScroll();
-            return;
+        if (_qsContainer) {
+            if (_qsOffset > 0) {
+                _qsContainer.style.scrollBehavior = 'auto';
+                _qsContainer.scrollTop = _qsBaseScroll + _qsOffset;
+            }
+            _qsContainer.style.scrollBehavior = _qsOrigBehavior || '';
+            _qsContainer.style.willChange = '';
         }
+        document.body.classList.remove('se-autoscrolling');
+        _qsOffset = 0;
+        _qsContainer = null;
+        _qsModal = null;
+        _qsText = null;
+    }
 
-        quranAutoScrollSubPx += quranAutoScrollSpeed * dt;
-        const wholePx = Math.floor(quranAutoScrollSubPx);
+    /* WEB-ANIM-AUTOSCROLL-V64-START */
+    let _qsAnim = null;
+    let _qsAnimDuration = 0;
+    let _qsAnimBaseSpeed = 22;
 
-        if (wholePx >= 1) {
-            container.scrollTop = Math.min(maxScroll, container.scrollTop + wholePx);
-            quranAutoScrollSubPx -= wholePx;
-        }
-
-        quranAutoScrollRaf = requestAnimationFrame(quranScrollTick);
+    function quranScrollTick() {
+        // تم استبدال حلقة rAF بمحرك Web Animations على خيط الـ GPU مباشرة
     }
 
     window.startQuranAutoScroll = function () {
         const container = document.getElementById('quranReaderContainer');
-        if (!container) return;
+        const modal = document.getElementById('quranModal');
+        if (!container || !modal || modal.classList.contains('hidden')) return;
 
         const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
         if (maxScroll <= 0) return;
+
+        if (_qsAnim) {
+            _qsAnim.onfinish = null;
+            _qsAnim.cancel();
+            _qsAnim = null;
+        }
+        if (quranAutoScrollRaf) {
+            cancelAnimationFrame(quranAutoScrollRaf);
+            quranAutoScrollRaf = null;
+        }
 
         if (container.scrollTop >= maxScroll - 1) {
             container.scrollTop = 0;
         }
 
+        _qsContainer = container;
+        _qsModal = modal;
+        _qsText = container.firstElementChild;
+        if (!_qsText) return;
+
+        _qsBaseScroll = container.scrollTop;
+        _qsMaxOffset = Math.max(0, maxScroll - _qsBaseScroll);
+        if (_qsMaxOffset <= 0) return;
+
+        _qsOrigBehavior = container.style.scrollBehavior || '';
+        _qsAnimBaseSpeed = quranAutoScrollSpeed || 22;
+        _qsAnimDuration = (_qsMaxOffset / _qsAnimBaseSpeed) * 1000;
+
+        _qsText.style.transition = 'none';
+        _qsText.style.willChange = 'transform';
+        document.body.classList.add('se-autoscrolling');
+
+        _qsAnim = _qsText.animate(
+            [
+                { transform: 'translate3d(0, 0, 0)' },
+                { transform: 'translate3d(0, ' + (-_qsMaxOffset) + 'px, 0)' }
+            ],
+            {
+                duration: _qsAnimDuration,
+                easing: 'linear',
+                fill: 'forwards'
+            }
+        );
+
+        _qsAnim.onfinish = function () {
+            if (quranAutoScrollActive) window.stopQuranAutoScroll();
+        };
+
         quranAutoScrollActive = true;
         quranAutoScrollLastTs = null;
         quranAutoScrollSubPx = 0;
         updateAutoScrollButtonsUI();
-        if (quranAutoScrollRaf) cancelAnimationFrame(quranAutoScrollRaf);
-        quranAutoScrollRaf = requestAnimationFrame(quranScrollTick);
     };
 
     window.stopQuranAutoScroll = function () {
@@ -21895,6 +22034,36 @@ if (typeof clearGiftAndReload === "undefined") {
             cancelAnimationFrame(quranAutoScrollRaf);
             quranAutoScrollRaf = null;
         }
+
+        let moved = 0;
+        if (_qsAnim) {
+            const cur = Number(_qsAnim.currentTime) || 0;
+            const dur = _qsAnimDuration || 1;
+            moved = Math.min(_qsMaxOffset, Math.max(0, _qsMaxOffset * (cur / dur)));
+            _qsAnim.onfinish = null;
+            _qsAnim.cancel();
+            _qsAnim = null;
+        }
+
+        if (_qsContainer && moved > 0) {
+            _qsContainer.style.scrollBehavior = 'auto';
+            _qsContainer.scrollTo({ top: Math.round(_qsBaseScroll + moved), behavior: 'instant' });
+            _qsContainer.style.scrollBehavior = _qsOrigBehavior || '';
+        }
+        if (_qsText) {
+            _qsText.style.transform = '';
+            _qsText.style.willChange = '';
+            _qsText.style.transition = '';
+        }
+
+        _qsOffset = 0;
+        _qsBaseScroll = 0;
+        _qsMaxOffset = 0;
+        _qsAnimDuration = 0;
+        _qsContainer = null;
+        _qsModal = null;
+        _qsText = null;
+        document.body.classList.remove('se-autoscrolling');
         updateAutoScrollButtonsUI();
     };
 
@@ -21912,7 +22081,11 @@ if (typeof clearGiftAndReload === "undefined") {
         quranAutoScrollSpeed = parsed;
         localStorage.setItem('mutanafisoon_quran_scroll_speed', String(parsed));
         syncSpeedSelects(parsed);
+        if (_qsAnim && _qsAnimBaseSpeed > 0) {
+            _qsAnim.playbackRate = parsed / _qsAnimBaseSpeed;
+        }
     };
+    /* WEB-ANIM-AUTOSCROLL-V64-END */
 
     document.addEventListener('DOMContentLoaded', () => {
         syncSpeedSelects(quranAutoScrollSpeed);
@@ -23739,6 +23912,7 @@ function renderStudentsTab(students) {
                                     <button type="button" onclick="copyStudentCode('${escHtml(s.inviteCode)}')" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-400/40 whitespace-nowrap cursor-pointer">نسخ الكود</button>
                                     <button type="button" onclick="toggleStudentCode('${escHtml(s.id)}')" class="px-2 py-0.5 rounded bg-amber-950 text-amber-200 border border-amber-500/40 whitespace-nowrap cursor-pointer">${s.codeStatus === 'active' ? 'تعطيل' : 'تفعيل'}</button>
                                     <button type="button" onclick="regenerateStudentCode('${escHtml(s.id)}')" class="px-2 py-0.5 rounded bg-sky-950 text-sky-200 border border-sky-500/40 whitespace-nowrap cursor-pointer">تجديد</button>
+                                    <button type="button" onclick="window.deleteMahdharaStudent('${escHtml(s.id)}')" class="px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-500/50 hover:bg-rose-900 whitespace-nowrap cursor-pointer">حذف</button>
                                 </div>
                             </td>
                         </tr>`;
@@ -23754,6 +23928,20 @@ function renderStudentsTab(students) {
         window.applySectionCollapseState('mahdharaAddStudentForm', null, isAddStudentCollapsed);
     }
 }
+window.deleteMahdharaStudent = function (studentId) {
+    if (!studentId || typeof loadStudents !== 'function' || typeof saveStudents !== 'function') return;
+    const list = loadStudents();
+    const st = list.find(x => x && x.id === studentId);
+    if (!st) return;
+    if (!confirm('تأكيد حذف الطالب "' + (st.name || studentId) + '" من جدول المحضرة؟')) return;
+    const next = list.filter(x => x && x.id !== studentId);
+    saveStudents(next);
+    if (window.__mahdharaActiveMirrorStudentId === studentId && typeof window.restoreSupervisorLiveOnPage === 'function') {
+        window.restoreSupervisorLiveOnPage();
+    }
+    if (typeof renderStudentsTab === 'function') renderStudentsTab(next);
+};
+
 window.isResetUnlockedForStudent = function (studentId) {
     if (!studentId) return false;
     try {
@@ -24434,9 +24622,9 @@ window.toggleStudentResetLock = function (studentId) {
 
     function readLocalQuranEntries() {
         const fromLs = readJson(KEY_QURAN, null);
-        if (Array.isArray(fromLs)) return fromLs.slice(-300);
+        if (Array.isArray(fromLs)) return fromLs.slice(-1000);
         const arr = getCurrentEntriesArray();
-        return Array.isArray(arr) ? arr.slice(-300) : [];
+        return Array.isArray(arr) ? arr.slice(-1000) : [];
     }
 
     function getActiveStudentId() {
@@ -24525,7 +24713,8 @@ window.toggleStudentResetLock = function (studentId) {
         const student = getStudentRecord(targetStudentId, false) || getStudentRecord(null, false);
         if (!student) return { ok: false, reason: 'student_not_found' };
 
-        const list = Array.isArray(customEntries) ? customEntries.slice(-300) : readLocalQuranEntries();
+        const list = Array.isArray(customEntries) ? customEntries.slice(-1000) : readLocalQuranEntries();
+        if (typeof window.checkMahdharaAutoBackup990 === 'function' && Array.isArray(list) && list.length >= 990) { window.checkMahdharaAutoBackup990(student.id, student.name, list); }
         const isSupervisor = isSupervisorMode();
         const map = readJson(KEY_MAP, {});
         const prevEntries = extractMapEntries(map, student);
@@ -25480,9 +25669,10 @@ window.jumpToAppSection = window.jumpToAppSection || function (target) {
       const fatihaStart = toLinearAyah(1, 1);
       const fatihaEnd = toLinearAyah(1, 7);
       const hasFatihaApproved = merged.some(([ms, me]) => ms <= fatihaStart && me >= fatihaEnd);
-      if (!hasFatihaApproved) return false;
+      if (!hasFatihaApproved && targetJuz === 1) return false;
 
-      const strictPrev = window.MUTANAFISUN_STRICT_PREVIOUS_JUZ !== false;
+      // JUZ-CERT-ANY-ORDER-V64
+      const strictPrev = window.MUTANAFISUN_STRICT_PREVIOUS_JUZ === true;
       if (!strictPrev) return true;
 
       for (let prev = 1; prev < targetJuz; prev++) {
@@ -25491,6 +25681,7 @@ window.jumpToAppSection = window.jumpToAppSection || function (target) {
       return true;
     }
 
+    window.MUTANAFISUN_STRICT_PREVIOUS_JUZ = false;
     function getAppCompletedJuzData(student, sub) {
       const merged = collectApprovedVerseIntervals(student, sub);
       const completedJuzList = [];
@@ -25523,6 +25714,48 @@ window.jumpToAppSection = window.jumpToAppSection || function (target) {
       }
       return 0;
     }
+
+    // JUZ-DUAL-CERT-V64
+    function collectApprovedTypedIntervals(student, sub, mode) {
+      const subs = readJson(STORAGE_SUBS, []);
+      const studentId = student?.id || sub?.studentId;
+      const phone = student?.phone || sub?.phone;
+      const approvedSubs = (Array.isArray(subs) ? subs : []).filter((s) => {
+        if (!s || s.status !== "approved") return false;
+        const ownerOk = (studentId && s.studentId === studentId) || (phone && s.phone === phone);
+        if (!ownerOk) return false;
+        const isRev = typeof isReviewSubmission === "function" ? isReviewSubmission(s) : /مراجع/i.test(String(s.summary || s.type || ""));
+        return mode === "review" ? isRev : !isRev;
+      });
+      const intervals = [];
+      const addEntry = (e) => {
+        if (!e || typeof e !== "object") return;
+        const sNum = resolveSurahNumber(e.surah || e.surahName || e.summary || e.title || "");
+        const text = String(e.summary || e.title || "");
+        const m = text.match(/(\d{1,3})\s*[-–—]\s*(\d{1,3})/);
+        const from = Number(e.from ?? e.fromAyah ?? (m ? m[1] : 0) ?? 0);
+        const to = Number(e.to ?? e.toAyah ?? (m ? m[2] : 0) ?? 0);
+        if (sNum && from > 0 && to >= from) {
+          intervals.push([toLinearAyah(sNum, from), toLinearAyah(sNum, to)]);
+        }
+      };
+      for (const s of approvedSubs) addEntry(s);
+      return mergeIntervals(intervals);
+    }
+    window.canIssueTypedJuzCertificate = function(student, sub, mode) {
+      if (!sub || sub.status !== "approved") return { ok: false, juz: 0, mode };
+      const isRev = typeof isReviewSubmission === "function" ? isReviewSubmission(sub) : /مراجع/i.test(String(sub.summary || sub.type || ""));
+      if ((mode === "review") !== isRev) return { ok: false, juz: 0, mode };
+      const merged = collectApprovedTypedIntervals(student, sub, mode);
+      const completed = [];
+      for (let j = 1; j <= 30; j++) {
+        if (isJuzCompletedFromMerged(merged, j)) completed.push(j);
+      }
+      if (!completed.length) return { ok: false, juz: 0, mode };
+      const reqJ = extractJuzNumberFromSubmission(sub) || 0;
+      const targetJ = (reqJ && completed.includes(reqJ)) ? reqJ : completed[completed.length - 1];
+      return { ok: true, juz: targetJ, mode, completedJuzList: completed };
+    };
 
     function canIssueJuzCertificate(student, sub, requestedJuz) {
       if (!sub || sub.status !== "approved") return { ok: false, juz: 0, reason: "not_approved" };
@@ -29314,12 +29547,25 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
             const p = parts[k];
             if (!p) continue;
             if (WAQF_INFO[p]) {
+                            /* WAQF-ATTACH-WORD-V64 */
               const w = document.createElement('span');
               w.className = 'waqf-mark-btn';
               w.setAttribute('role', 'button');
               w.setAttribute('tabindex', '0');
               w.setAttribute('data-waqf', p);
-              w.textContent = p;
+              let wordText = p;
+              const prevNode = frag.lastChild;
+              if (prevNode && prevNode.nodeType === 3) {
+                const pv = prevNode.nodeValue || '';
+                const m = pv.match(/(\S+\s*)$/);
+                if (m && m[1]) {
+                  const head = pv.slice(0, pv.length - m[1].length);
+                  prevNode.nodeValue = head;
+                  wordText = m[1] + p;
+                  if (!head) frag.removeChild(prevNode);
+                }
+              }
+              w.textContent = wordText;
               frag.appendChild(w);
             } else {
               frag.appendChild(document.createTextNode(p));
@@ -30054,7 +30300,7 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
       document.getElementById('seFridayHomeBanner')?.remove();
     }
 
-    function renderOccasionBanner(occ, forcePreview) {
+    function renderOccasionBanner(occ, forcePreview) { /* BANNER-RESTORE-FIX-V64 */ if (occ) window.__lastOccasionBanner = occ;
       document.getElementById('seFridayBanner')?.remove();
       removeBanner();
 
@@ -30098,7 +30344,7 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
       });
 
       el.querySelector('.se-fb-close').addEventListener('click', () => {
-        /* session-only close */
+        /* session-only close */ window.__userDismissedFridayBanner = true;
         removeBanner();
       });
 
@@ -30121,7 +30367,7 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
       const m = document.getElementById('quranModal');
       if (!m) return;
       new MutationObserver(() => {
-        if (document.getElementById('seFridayHomeBanner') && isQuranOpen()) {
+        if (isQuranOpen()) { if (document.getElementById('seFridayHomeBanner')) removeBanner(); } else if (!window.__userDismissedFridayBanner && !document.getElementById('seFridayHomeBanner') && window.__lastOccasionBanner) { renderOccasionBanner(window.__lastOccasionBanner, false); } if (false) {
           removeBanner();
         }
       }).observe(m, { attributes: true, attributeFilter: ['class', 'style'] });
@@ -30392,7 +30638,7 @@ setTimeout(() => renderOccasionBanner(detectTodayOccasion() || pickDailyBanner()
   }, true);
 
   document.addEventListener('contextmenu', (e) => {
-    if (resolveTargetInfo(e.target)) {
+    if (typeof resolveTargetInfo === 'function' && resolveTargetInfo(e.target)) {
       e.preventDefault();
     }
   }, true);
@@ -31217,7 +31463,7 @@ setTimeout(() => renderOccasionBanner(detectTodayOccasion() || pickDailyBanner()
   }, { passive: true, capture: true });
 
   document.addEventListener('contextmenu', (e) => {
-    if (resolveTargetInfo(e.target)) {
+    if (typeof resolveTargetInfo === 'function' && resolveTargetInfo(e.target)) {
       e.preventDefault();
     }
   }, true);
@@ -31532,7 +31778,7 @@ setTimeout(() => renderOccasionBanner(detectTodayOccasion() || pickDailyBanner()
   }, { passive: true, capture: true });
 
   document.addEventListener('contextmenu', (e) => {
-    if (resolveTargetInfo(e.target)) {
+    if (typeof resolveTargetInfo === 'function' && resolveTargetInfo(e.target)) {
       e.preventDefault();
     }
   }, true);
@@ -34027,5 +34273,530 @@ window.openHaramainLive=openHr;new MutationObserver(ensureBtn).observe(document.
 </script>
 <!-- HADEETHENC-LIBRARY-V64-END -->
 
+<!-- MAHDHARA-PREVIEW-ISOLATION-V64-START -->
+<script>
+(function(){
+  var _lsBackup = null;
+  function ensureBanner(studentId){ var old=document.getElementById("seMirrorBanner"); if(old) old.remove(); return;
+    var b = document.getElementById("seMirrorBanner");
+    if(!studentId){ if(b) b.remove(); return; }
+    if(!b){
+      b = document.createElement("div");
+      b.id = "seMirrorBanner";
+      b.setAttribute("dir","rtl");
+      b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(90deg,#78350f,#b45309,#78350f);color:#fef3c7;padding:8px 14px;font-family:Cairo,sans-serif;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,.5);";
+      document.body.appendChild(b);
+    }
+    var nm = "";
+    try { var st = typeof getStudentRecord === "function" ? getStudentRecord(studentId, false) : null; nm = st && st.name ? st.name : studentId; } catch(_) { nm = studentId; }
+    b.innerHTML = "<span>👁 وضع معاينة الطالب: <b>"+nm+"</b> — سجلاتك الخاصة مخفية ومحمية مؤقتاً</span>" +
+      "<button type=\"button\" onclick=\"window.restoreSupervisorLiveOnPage && window.restoreSupervisorLiveOnPage()\" style=\"background:#020617;color:#fcd34d;border:1px solid #fcd34d;border-radius:8px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;\">العودة لسجلاتي ×</button>";
+  }
+  function restoreLsBackup(){
+    if(_lsBackup !== null){
+      try { window.__mahdharaRestoringSup = true; localStorage.setItem("quran_entries", _lsBackup); } catch(_) {}
+      finally { window.__mahdharaRestoringSup = false; _lsBackup = null; }
+    }
+  }
+  var _checkTimer = setInterval(function(){
+    if(typeof window.mountStudentLiveOnPage === "function" && !window.mountStudentLiveOnPage.__v64Isolated){
+      var origMount = window.mountStudentLiveOnPage;
+      var wrappedMount = async function(studentId, fromCloudFirst){
+        if(!window.__mahdharaActiveMirrorStudentId && _lsBackup === null){
+          try { _lsBackup = localStorage.getItem("quran_entries") || "[]"; } catch(_) { _lsBackup = "[]"; }
+        }
+        window.__mahdharaActiveMirrorStudentId = String(studentId || "pending");
+        var res = await origMount.call(this, studentId, fromCloudFirst);
+        try {
+          if(Array.isArray(window.entries)){
+            localStorage.setItem("quran_entries", JSON.stringify(window.entries));
+          }
+          if(typeof renderAll === "function") renderAll();
+          if(typeof renderTiwalReviewGrid === "function") renderTiwalReviewGrid();
+        } catch(_) {}
+        ensureBanner(window.__mahdharaActiveMirrorStudentId);
+        return res;
+      };
+      wrappedMount.__v64Isolated = true;
+      window.mountStudentLiveOnPage = wrappedMount;
+    }
+    if(typeof window.restoreSupervisorLiveOnPage === "function" && !window.restoreSupervisorLiveOnPage.__v64Isolated){
+      var origRestore = window.restoreSupervisorLiveOnPage;
+      var wrappedRestore = function(){
+        restoreLsBackup();
+        var res = origRestore.call(this);
+        ensureBanner("");
+        try {
+          if(typeof renderAll === "function") renderAll();
+          if(typeof renderTiwalReviewGrid === "function") renderTiwalReviewGrid();
+        } catch(_) {}
+        return res;
+      };
+      wrappedRestore.__v64Isolated = true;
+      window.restoreSupervisorLiveOnPage = wrappedRestore;
+    }
+    if(window.mountStudentLiveOnPage?.__v64Isolated && window.restoreSupervisorLiveOnPage?.__v64Isolated){
+      clearInterval(_checkTimer);
+    }
+  }, 400);
+  window.addEventListener("beforeunload", restoreLsBackup);
+})();
+</script>
+<!-- MAHDHARA-PREVIEW-ISOLATION-V64-END -->
+
+<!-- MAHDHARA-BACKUP-990-V64-START -->
+<script>
+(function(){
+  var KEY = "mahdhara_autobackup_990_done_v1";
+  function loadDone(){ try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(_) { return {}; } }
+  function saveDone(o){ try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(_) {} }
+  function downloadBackup(name, entriesArr){
+    var safeName = String(name || "student").replace(/[\\/:*?"<>|]/g, "_").trim() || "student";
+    var d = new Date().toISOString().slice(0,10);
+    var payload = JSON.stringify({ app: "مُتنافسون - المحضرة", exportedAt: new Date().toISOString(), student: name, count: entriesArr.length, quran_entries: entriesArr }, null, 2);
+    var blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mahdhara-backup-" + safeName + "-" + d + ".json";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  window.checkMahdharaAutoBackup990 = function(studentId, studentName, list){
+    if (!Array.isArray(list) || list.length < 990) return;
+    var bucket = Math.floor(list.length / 990);
+    var idKey = String(studentId || "local");
+    var done = loadDone();
+    if (done[idKey] === bucket) return;
+    done[idKey] = bucket; saveDone(done);
+    downloadBackup(studentName || idKey, list);
+  };
+  setTimeout(function(){
+    try {
+      var raw = JSON.parse(localStorage.getItem("quran_entries") || "[]");
+      if (Array.isArray(raw) && raw.length >= 990) window.checkMahdharaAutoBackup990("main", localStorage.getItem("quran_username") || "main", raw);
+    } catch(_) {}
+  }, 2500);
+})();
+</script>
+<!-- MAHDHARA-BACKUP-990-V64-END -->
+
+<!-- APPROVED-ROW-LOCK-V64-START -->
+<script>
+(function(){
+  function lockApprovedRows(){
+    document.querySelectorAll('[data-se-approved="1"]').forEach(function(badge){
+      var tr = badge.closest("tr");
+      if(!tr) return;
+      tr.querySelectorAll("button").forEach(function(btn){
+        var tx = (btn.textContent || "").trim();
+        var oc = btn.getAttribute("onclick") || "";
+        if(/تعديل|حذف/.test(tx) || /editEntry|deleteEntry/i.test(oc)){
+          btn.style.display = "none";
+        }
+      });
+    });
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", lockApprovedRows);
+  else lockApprovedRows();
+  var _tm = null;
+  var _mo = new MutationObserver(function(){
+    clearTimeout(_tm);
+    _tm = setTimeout(lockApprovedRows, 60);
+  });
+  _mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<!-- APPROVED-ROW-LOCK-V64-END -->
+
+
+<!-- ROW-LOCK-PENDING-V64-START -->
+<script>
+(function () {
+  function isLockedBadge(el) {
+    if (!el) return false;
+    if (el.hasAttribute('data-se-pending') || el.hasAttribute('data-se-approved')) return true;
+    var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    return txt === 'تحت الإجراء' || txt === 'معتمد' || txt === '🔒 معتمد';
+  }
+
+  function applyRowLocks() {
+    var rows = document.querySelectorAll('table tbody tr');
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      var locked = false;
+      var badges = tr.querySelectorAll('span');
+      for (var j = 0; j < badges.length; j++) {
+        if (isLockedBadge(badges[j])) {
+          locked = true;
+          break;
+        }
+      }
+      var btns = tr.querySelectorAll('button');
+      for (var k = 0; k < btns.length; k++) {
+        var b = btns[k];
+        var label = (b.textContent || '').trim();
+        if (label !== 'تعديل' && label !== 'حذف') continue;
+        if (locked) {
+          if (b.style.display !== 'none') b.style.display = 'none';
+          b.setAttribute('data-se-locked-btn', '1');
+        } else if (b.getAttribute('data-se-locked-btn') === '1') {
+          b.style.display = '';
+          b.removeAttribute('data-se-locked-btn');
+        }
+      }
+    }
+  }
+
+  function startObserver() {
+    applyRowLocks();
+    if (!window.MutationObserver || !document.body) return;
+    var pending = false;
+    var obs = new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () {
+        pending = false;
+        applyRowLocks();
+      }, 40);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startObserver);
+  } else {
+    startObserver();
+  }
+})();
+</script>
+<!-- ROW-LOCK-PENDING-V64-END -->
+
+<!-- SERVICES-ATHAN-UPGRADE-V64-START -->
+<script>
+(function () {
+  var CDN_BASE = 'https://cdn.jsdelivr.net/gh/Kiwifu/adhan-mp3@main/';
+  var FALLBACK_MAK = 'https://114surah.com/athanMAK.mp3';
+
+  var EXTRA_ATHANS = [
+    { key: 'ali_mulla_hq',   label: 'علي بن أحمد ملا — الحرم المكي (HQ)', file: 'Ali_Ibn_Ahmad_Mala_-_HQ_(علي_بن_أحمد_ملا).mp3' },
+    { key: 'abdulbasit_fajr',label: 'عبد الباسط عبد الصمد — فجر مصر',     file: 'Abdulbasit_Abdusamad_6_-_Fajr_Egypt_(عبد_الباسط_عبد_الصمد_-_فجر_مصر).mp3' },
+    { key: 'mejlad_fajr',    label: 'أحمد نواف المجلد — الفجر',           file: 'Ahmad_Nawaf_Al_Mejlad_2_-_Fajr_(أحمد_نواف_المجلد_-_الفجر).mp3' },
+    { key: 'trablsy_kwt',    label: 'أحمد الطرابلسي — الكويت',            file: 'Ahmd_At-Trablsy_1_(أحمد_الطرابلسي).mp3' },
+    { key: 'fakhru_qat',     label: 'أحمد فخرو — قطر',                    file: 'Ahmad_Fakhru_-_Qatar_(أحمد_فخرو_-_قطر).mp3' },
+    { key: 'muscat_oman',    label: 'أذان مسقط — عُمان',                  file: 'Adhan_Muscat_Oman_(أذان_مسقط_عُمان).mp3' }
+  ];
+
+  var EXTRA_MAP = {};
+  EXTRA_ATHANS.forEach(function (a) {
+    EXTRA_MAP[a.key] = CDN_BASE + encodeURIComponent(a.file);
+  });
+
+  var CITIES = [
+    { id: 'auto',      label: '📍 موقعي تلقائياً (GPS)' },
+    { id: 'makkah',    label: 'السعودية — مكة المكرمة',   lat: 21.3891, lon: 39.8579, method: 4 },
+    { id: 'madinah',   label: 'السعودية — المدينة المنورة',lat: 24.5247, lon: 39.5692, method: 4 },
+    { id: 'jeddah',    label: 'السعودية — جدة',            lat: 21.4858, lon: 39.1925, method: 4 },
+    { id: 'riyadh',    label: 'السعودية — الرياض',         lat: 24.7136, lon: 46.6753, method: 4 },
+    { id: 'dammam',    label: 'السعودية — الدمام',         lat: 26.4207, lon: 50.0888, method: 4 },
+    { id: 'abha',      label: 'السعودية — أبها',           lat: 18.2164, lon: 42.5053, method: 4 },
+    { id: 'tabuk',     label: 'السعودية — تبوك',           lat: 28.3835, lon: 36.5662, method: 4 },
+    { id: 'buraidah',  label: 'السعودية — بريدة',          lat: 26.3260, lon: 43.9750, method: 4 },
+    { id: 'kuwait',    label: 'الكويت — مدينة الكويت',     lat: 29.3759, lon: 47.9774, method: 4 },
+    { id: 'doha',      label: 'قطر — الدوحة',              lat: 25.2854, lon: 51.5310, method: 4 },
+    { id: 'dubai',     label: 'الإمارات — دبي',            lat: 25.2048, lon: 55.2708, method: 4 },
+    { id: 'manama',    label: 'البحرين — المنامة',         lat: 26.2285, lon: 50.5860, method: 4 },
+    { id: 'muscat',    label: 'عُمان — مسقط',              lat: 23.5880, lon: 58.3829, method: 4 },
+    { id: 'amman',     label: 'الأردن — عمّان',            lat: 31.9454, lon: 35.9284, method: 3 },
+    { id: 'jerusalem', label: 'فلسطين — القدس',            lat: 31.7683, lon: 35.2137, method: 3 },
+    { id: 'cairo',     label: 'مصر — القاهرة',             lat: 30.0444, lon: 31.2357, method: 5 },
+    { id: 'rabat',     label: 'المغرب — الرباط',           lat: 34.0209, lon: -6.8416, method: 3 },
+    { id: 'istanbul',  label: 'تركيا — إسطنبول',           lat: 41.0082, lon: 28.9784, method: 3 }
+  ];
+
+  var CITY_KEY = 'mutanafisun_prayer_city_v1';
+
+  function injectExtraAthanOptions() {
+    var sel = document.getElementById('athanAudioSelect');
+    if (!sel || sel.getAttribute('data-extra-athan-added') === '1') return;
+    sel.setAttribute('data-extra-athan-added', '1');
+
+    var grp = document.createElement('optgroup');
+    grp.label = 'أصوات إضافية (مصدر مفتوح)';
+    EXTRA_ATHANS.forEach(function (a) {
+      var opt = document.createElement('option');
+      opt.value = a.key;
+      opt.textContent = a.label;
+      opt.className = 'bg-slate-900 text-slate-100';
+      grp.appendChild(opt);
+    });
+    sel.appendChild(grp);
+
+    var saved = localStorage.getItem('quran_athan_audio');
+    if (saved && EXTRA_MAP[saved]) sel.value = saved;
+  }
+
+  function wrapTestAthanPlayer() {
+    if (typeof window.toggleTestAthanAudio !== 'function' || window.toggleTestAthanAudio._v64Wrapped) return;
+    var origToggle = window.toggleTestAthanAudio;
+
+    window.toggleTestAthanAudio = function () {
+      var sel = document.getElementById('athanAudioSelect') || document.getElementById('athanaAudioSelect');
+      var audioType = sel ? sel.value : 'makkah';
+      if (!EXTRA_MAP[audioType]) {
+        return origToggle.apply(this, arguments);
+      }
+
+      var btn = document.getElementById('testAthanBtn');
+      if (typeof isPlayingTest !== 'undefined' && isPlayingTest) {
+        if (typeof stopAthanAudio === 'function') stopAthanAudio();
+        return;
+      }
+      if (typeof stopAthanAudio === 'function') stopAthanAudio();
+
+      var url = EXTRA_MAP[audioType];
+      var audio = new Audio(url);
+      currentAthanAudio = audio;
+
+      var onEnd = function () {
+        isPlayingTest = false;
+        if (btn) {
+          btn.innerHTML = '🔊 اختبار صوت الأذان';
+          btn.style.backgroundColor = '';
+        }
+      };
+      audio.onended = onEnd;
+
+      audio.play().then(function () {
+        isPlayingTest = true;
+        if (btn) {
+          btn.innerHTML = '⏹️ إيقاف صوت الأذان';
+          btn.style.setProperty('background-color', '#d97706', 'important');
+        }
+      }).catch(function () {
+        // Fallback تلقائي لأذان الحرم المكي إذا تعذر المصدر الخارجي
+        var fb = new Audio(FALLBACK_MAK);
+        currentAthanAudio = fb;
+        fb.onended = onEnd;
+        fb.play().then(function () {
+          isPlayingTest = true;
+          if (btn) {
+            btn.innerHTML = '⏹️ إيقاف صوت الأذان';
+            btn.style.setProperty('background-color', '#d97706', 'important');
+          }
+        }).catch(function () {
+          alert('تعذّر تشغيل صوت الأذان حالياً.');
+        });
+      });
+    };
+    window.toggleTestAthanAudio._v64Wrapped = true;
+  }
+
+  function format12h(tStr) {
+    if (!tStr) return '--:--';
+    var clean = String(tStr).split(' ')[0];
+    var parts = clean.split(':');
+    if (parts.length < 2) return clean;
+    var h = parseInt(parts[0], 10);
+    var m = parts[1];
+    if (isNaN(h)) return clean;
+    var suffix = h >= 12 ? 'م' : 'ص';
+    var h12 = h % 12;
+    if (h12 === 0) h12 = 12;
+    return h12 + ':' + m + ' ' + suffix;
+  }
+
+  function getNextPrayerKey(timings) {
+    if (!timings) return '';
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var order = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    for (var i = 0; i < order.length; i++) {
+      var k = order[i];
+      var clean = String(timings[k] || '').split(' ')[0];
+      var p = clean.split(':');
+      if (p.length < 2) continue;
+      var tMin = parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+      if (tMin > nowMin) return k;
+    }
+    return 'Fajr';
+  }
+
+  function renderPrayerGrid(timings, cityLabel) {
+    var infoEl = document.getElementById('nextPrayerInfo');
+    if (!infoEl || !timings) return;
+
+    var grid = document.getElementById('sePrayerTimesGrid');
+    if (!grid) {
+      grid = document.createElement('div');
+      grid.id = 'sePrayerTimesGrid';
+      grid.className = 'mt-3 space-y-2';
+      infoEl.parentNode.insertBefore(grid, infoEl.nextSibling);
+    }
+
+    var nextKey = getNextPrayerKey(timings);
+    var items = [
+      { k: 'Fajr',    n: 'الفجر' },
+      { k: 'Sunrise', n: 'الشروق' },
+      { k: 'Dhuhr',   n: 'الظهر' },
+      { k: 'Asr',     n: 'العصر' },
+      { k: 'Maghrib', n: 'المغرب' },
+      { k: 'Isha',    n: 'العشاء' }
+    ];
+
+    var cards = items.map(function (it) {
+      var active = (it.k === nextKey);
+      var style = active
+        ? 'background:rgba(16,185,129,.18);border:1px solid rgba(16,185,129,.7);color:#a7f3d0;'
+        : 'background:rgba(15,23,42,.65);border:1px solid rgba(51,65,85,.7);color:#e2e8f0;';
+      return '<div style="border-radius:10px;padding:6px 4px;text-align:center;' + style + '">'
+        + '<div style="font-size:11px;opacity:.85;">' + it.n + (active ? ' •' : '') + '</div>'
+        + '<div style="font-size:12px;font-weight:700;direction:ltr;margin-top:2px;">' + format12h(timings[it.k]) + '</div>'
+        + '</div>';
+    }).join('');
+
+    grid.innerHTML =
+      (cityLabel ? '<div style="font-size:11px;color:#94a3b8;text-align:center;">' + cityLabel + '</div>' : '')
+      + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">' + cards + '</div>';
+  }
+
+  function fetchByCity(cityObj) {
+    var infoEl = document.getElementById('nextPrayerInfo');
+    if (!cityObj || cityObj.id === 'auto') {
+      if (typeof fetchPrayerTimes === 'function') fetchPrayerTimes();
+      return;
+    }
+    var today = new Date();
+    var dateStr = today.getDate() + '-' + (today.getMonth() + 1) + '-' + today.getFullYear();
+    var url = 'https://api.aladhan.com/v1/timings/' + dateStr
+      + '?latitude=' + cityObj.lat + '&longitude=' + cityObj.lon + '&method=' + (cityObj.method || 4);
+
+    if (infoEl) infoEl.textContent = 'جاري جلب مواقيت ' + cityObj.label + '...';
+    fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.data && data.data.timings) {
+          window.currentPrayerTimes = data.data.timings;
+          window.prayerLocationFallback = false;
+          renderPrayerGrid(data.data.timings, cityObj.label);
+          if (typeof startCountdownTimer === 'function') startCountdownTimer();
+        } else if (infoEl) {
+          infoEl.textContent = 'تعذّر قراءة مواقيت المدينة المختارة.';
+        }
+      })
+      .catch(function () {
+        if (infoEl) infoEl.textContent = 'تعذّر الاتصال بخدمة مواقيت الصلاة.';
+      });
+  }
+
+  function injectCitySelector() {
+    var infoEl = document.getElementById('nextPrayerInfo');
+    if (!infoEl || document.getElementById('sePrayerCityRow')) return;
+
+    var row = document.createElement('div');
+    row.id = 'sePrayerCityRow';
+    row.className = 'mt-3 flex flex-wrap items-center gap-2';
+
+    var sel = document.createElement('select');
+    sel.id = 'sePrayerCitySelect';
+    sel.className = 'flex-1 h-[36px] rounded-lg px-2.5 text-xs bg-slate-900 text-slate-100 border border-slate-700 focus:outline-none focus:border-emerald-500';
+    sel.setAttribute('aria-label', 'اختيار الدولة أو المدينة لمواقيت الصلاة');
+
+    CITIES.forEach(function (c) {
+      var opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.label;
+      opt.className = 'bg-slate-900 text-slate-100';
+      sel.appendChild(opt);
+    });
+
+    var savedId = localStorage.getItem(CITY_KEY) || 'auto';
+    sel.value = CITIES.some(function (c) { return c.id === savedId; }) ? savedId : 'auto';
+
+    var refreshBtn = document.createElement('button');
+    refreshBtn.type = 'button';
+    refreshBtn.textContent = 'تحديث';
+    refreshBtn.className = 'h-[36px] px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-bold cursor-pointer';
+
+    var applyCity = function () {
+      var id = sel.value;
+      localStorage.setItem(CITY_KEY, id);
+      var found = CITIES.find(function (c) { return c.id === id; });
+      fetchByCity(found);
+    };
+
+    sel.addEventListener('change', applyCity);
+    refreshBtn.addEventListener('click', applyCity);
+
+    row.appendChild(sel);
+    row.appendChild(refreshBtn);
+    infoEl.parentNode.insertBefore(row, infoEl);
+
+    if (savedId !== 'auto') {
+      var initCity = CITIES.find(function (c) { return c.id === savedId; });
+      if (initCity) setTimeout(function () { fetchByCity(initCity); }, 500);
+    } else if (window.currentPrayerTimes) {
+      renderPrayerGrid(window.currentPrayerTimes, 'الموقع التلقائي');
+    }
+  }
+
+  function init() {
+    injectExtraAthanOptions();
+    wrapTestAthanPlayer();
+    injectCitySelector();
+
+    // مزامنة جدول المواقيت أول ما تصل البيانات من fetchPrayerTimes الأصلية
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (window.currentPrayerTimes && !document.getElementById('sePrayerTimesGrid')) {
+        var savedId = localStorage.getItem(CITY_KEY) || 'auto';
+        var found = CITIES.find(function (c) { return c.id === savedId; });
+        renderPrayerGrid(window.currentPrayerTimes, (found && found.id !== 'auto') ? found.label : '');
+        clearInterval(timer);
+      }
+      if (tries > 30) clearInterval(timer);
+    }, 1000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+<!-- SERVICES-ATHAN-UPGRADE-V64-END -->
+
+<!-- WAQF-HOVER-V64-START -->
+<script>
+(function () {
+  var lastHovered = null;
+  var hideTimer = null;
+
+  document.addEventListener('mouseover', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('#quranTextContainer .waqf-mark-btn') : null;
+    if (!btn) return;
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    if (lastHovered === btn && document.getElementById('seWaqfTooltip')) return;
+    lastHovered = btn;
+    btn.click();
+  });
+
+  document.addEventListener('mouseout', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('#quranTextContainer .waqf-mark-btn') : null;
+    if (!btn) return;
+    var rel = e.relatedTarget;
+    if (rel && (btn.contains(rel) || (rel.closest && rel.closest('#seWaqfTooltip')))) return;
+    hideTimer = setTimeout(function () {
+      var tt = document.getElementById('seWaqfTooltip');
+      if (tt && (!tt.matches || !tt.matches(':hover'))) {
+        tt.remove();
+      }
+      lastHovered = null;
+    }, 180);
+  });
+})();
+</script>
+<!-- WAQF-HOVER-V64-END -->
 </body>
 </html>
