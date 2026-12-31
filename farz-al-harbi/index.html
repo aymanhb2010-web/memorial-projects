@@ -9079,7 +9079,7 @@ function getActiveEntriesList() {
                             <div class="card-short-view space-y-3">
                                 <div class="flex justify-between items-start">
                                     <span class="${isPrayerGoalAchieved ? 'bg-amber-950 text-amber-300 border-amber-700' : 'bg-emerald-950 text-emerald-300 border-emerald-700'} text-xs px-2.5 py-1 rounded-lg border font-bold inline-flex items-center gap-1.5">
-                                        ${isPrayerGoalAchieved ? '👑 إنجاز ذهبي مبارك' : '✨ سجل الصلاة على النبي'}
+                                        ${isPrayerGoalAchieved ? '👑 إنجاز ذهبي مبارك' : '<span class="text-base leading-none">ﷺ</span>'}
                                     </span>
                                     <div class="flex items-center gap-2">
                                         <span class="text-xs font-bold ${isPrayerGoalAchieved ? 'text-amber-400' : 'text-slate-400'}">التكرار: ${formatLargeNumber(totalPrayersCount)} مرة</span>
@@ -9223,7 +9223,7 @@ function getActiveEntriesList() {
                                 <div class="flex justify-between items-start gap-2">
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="${isKhatmExceeded ? 'bg-amber-950 text-amber-300 border-amber-700' : 'bg-emerald-950 text-emerald-400 border-emerald-800'} text-xs px-2.5 py-1 rounded-lg border font-bold flex items-center gap-1.5">
-                                            ${isKhatmExceeded ? '👑 ختمة مباركة • ' : ''}${surahName}
+                                            ${isKhatmExceeded ? '👑 ' : ''}${surahName}
                                         </span>
                                         <span class="${isHifzComplete ? 'bg-indigo-950/80 text-indigo-300 border-indigo-700/60' : 'bg-slate-800 text-slate-300 border-slate-700'} text-[11px] px-2 py-0.5 rounded-lg border font-bold">
                                             ${typeLabel}
@@ -9318,7 +9318,7 @@ function getActiveEntriesList() {
                 const headerBadge = document.getElementById('tplPrayerHeaderBadge');
                 if (headerBadge) {
                     headerBadge.style.color = isExceeded ? '#fbbf24' : '#34d399';
-                    headerBadge.innerHTML = isExceeded ? `👑 إنجاز ذهبي مبارك` : `✨ سجل الصلاة على النبي ﷺ`;
+                    headerBadge.innerHTML = isExceeded ? `👑 إنجاز ذهبي مبارك` : `<span class="text-base leading-none">ﷺ</span>`;
                 }
 
                 safeSetText('tplPrayerRepeatsBadge', `التكرار: ${formatLargeNumber(totalCount)} مرة`);
@@ -15556,7 +15556,7 @@ https://114surah.com`;
     <!-- 2. قالب بطاقة الصلاة على النبي ﷺ (المستقل) -->
     <div id="exportPrayerCardTemplate" class="relative overflow-hidden text-white flex flex-col justify-between" style="position: fixed; left: -9999px; top: 0; width: 620px; background: radial-gradient(circle at center, #11261f 0%, #0d0f12 100%); border: 2px solid #10b981; border-radius: 24px; padding: 35px 30px; box-sizing: border-box; direction: rtl; font-family: 'Cairo', sans-serif; pointer-events: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 0 5px;">
-            <div id="tplPrayerHeaderBadge" style="color: #34d399; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px;">✨ سجل الصلاة على النبي ﷺ</div>
+            <div id="tplPrayerHeaderBadge" style="color: #34d399; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px;"><span style="font-size:18px;line-height:1">ﷺ</span></div>
             <span id="tplPrayerRepeatsBadge" style="font-size: 14px; color: #34d399; font-weight: bold;">التكرار: 0 مرة</span>
         </div>
         <div style="text-align: center; margin-bottom: 20px;">
@@ -37741,7 +37741,7 @@ window.__fmtTaskDateTime = function (ts) {
         : '<span class="px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/40 text-[10px]">⏳ مطلوبة</span>';
       return '<div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg p-2">' +
         '<div class="min-w-0">' +
-          '<div class="font-bold text-slate-100">' + esc(t.type) + ' ' + esc(t.surah) + ' ' + esc(t.from) + '-' + esc(t.to) + ' ' + badge + '</div>' +
+          '<div class="font-bold text-slate-100">' + (t.type === 'live_session' ? ('🎥 جلسة لايف ' + esc(t.title || '')) : (esc(t.type) + ' ' + esc(t.surah) + ' ' + esc(t.from) + '-' + esc(t.to))) + ' ' + badge + '</div>' +
           (t.dueDate ? '<div class="text-[10px] text-amber-300/90">المهلة: ' + esc(t.dueDate) + '</div>' : '') +
           (t.note ? '<div class="text-[10px] text-slate-400">' + esc(t.note) + '</div>' : '') +
           (t.createdAt ? '<div class="text-[10px] text-slate-500 mt-0.5">أُرسلت: ' + esc(window.__fmtTaskDateTime(t.createdAt)) + '</div>' : '') +
@@ -38332,15 +38332,37 @@ window.__fmtTaskDateTime = function (ts) {
           '</div>';
       return '<div style="background:#020617;border:1px solid #1e293b;border-radius:12px;padding:10px;">' +
         '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-          '<span style="background:' + pillBg + ';color:' + pillTx + ';padding:2px 7px;border-radius:6px;font-size:10px;font-weight:800;">' + esc(t.type) + '</span>' +
-          '<strong style="color:#f8fafc;font-size:13px;">' + esc(t.surah) + ' ' + esc(t.from) + '-' + esc(t.to) + '</strong>' +
+          '<span style="background:' + (t.type === 'live_session' ? '#065f46' : pillBg) + ';color:' + (t.type === 'live_session' ? '#ecfdf5' : pillTx) + ';padding:2px 7px;border-radius:6px;font-size:10px;font-weight:800;">' + (t.type === 'live_session' ? '🎥 جلسة لايف' : esc(t.type)) + '</span>' +
+          '<strong style="color:#f8fafc;font-size:13px;">' + (t.type === 'live_session' ? esc(t.title || 'دعوة لجلسة تسميع مباشرة') : (esc(t.surah) + ' ' + esc(t.from) + '-' + esc(t.to))) + '</strong>' +
           (t.dueDate ? '<span style="font-size:10px;color:#fbbf24;">• المهلة: ' + esc(t.dueDate) + '</span>' : '') +
         '</div>' +
         (t.note ? '<div style="margin-top:5px;padding:6px 8px;background:#0f172a;border-right:3px solid #34d399;border-radius:6px;color:#cbd5e1;font-size:11px;">' + esc(t.note) + '</div>' : '') +
         (t.createdAt ? '<div style="margin-top:4px;font-size:10px;color:#94a3b8;">أُرسلت: ' + esc(window.__fmtTaskDateTime(t.createdAt)) + '</div>' : '') +
+        ((t.type === 'live_session' && t.roomUrl)
+          ? '<button type="button" onclick="window.__joinLiveFromTask(\'' + esc(t.id) + '\',\'' + esc(t.roomUrl) + '\')" style="margin-top:8px;width:100%;padding:9px 12px;border-radius:10px;border:1px solid #34d399;background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:12px;font-weight:800;cursor:pointer;">🚀 انضم للجلسة الآن</button>'
+          : '') +
         actions +
       '</div>';
     }).join('');
+  };
+
+  window.__joinLiveFromTask = async function (taskId, roomUrl) {
+    if (!roomUrl) return;
+    try {
+      var linked = getLinked();
+      if (linked && linked.inviteCode && window.__seRtdb) {
+        var code = normCode(linked.inviteCode);
+        var pathRef = window.__seRtdb.ref(window.__seRtdb.db, 'mahdhara_students_cloud/' + code + '/tasks');
+        var snap = await window.__seRtdb.get(pathRef);
+        var list = Array.isArray(snap.val()) ? snap.val() : [];
+        var now = Date.now();
+        list.forEach(function (x) {
+          if (x && x.id === taskId && !x.joinedAt) x.joinedAt = now;
+        });
+        await window.__seRtdb.set(pathRef, list);
+      }
+    } catch (e) {}
+    window.open(roomUrl, '_blank', 'noopener,noreferrer');
   };
 
   window.__reopenSheikhTask = async function (taskId) {
@@ -41126,6 +41148,651 @@ window.__fmtTaskDateTime = function (ts) {
     }
     return res;
   };
+})();
+</script>
+<!-- MAHDHARA-LIVE-SESSION-V66 -->
+<style id="mahdharaLiveV66Style">
+  #seLiveBd,#seLiveRoomBd{
+    position:fixed;inset:0;z-index:2147483646;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;padding:12px;direction:rtl;font-family:inherit;
+  }
+  #seLiveBd.is-open,#seLiveRoomBd.is-open{display:flex}
+  #seLiveCard{
+    width:100%;max-width:580px;max-height:88vh;display:flex;flex-direction:column;
+    background:#0f172a;border:1px solid rgba(52,211,153,.35);border-radius:20px;
+    box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden;color:#f8fafc;
+  }
+  #seLiveRoomCard{
+    width:min(96vw,1040px);height:min(90vh,760px);display:flex;flex-direction:column;
+    background:#020617;border:1px solid rgba(52,211,153,.4);border-radius:18px;overflow:hidden;color:#f8fafc;
+  }
+  .se-lv-hd{
+    flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:13px 16px;background:rgba(15,23,42,.96);border-bottom:1px solid rgba(148,163,184,.18);
+  }
+  .se-lv-title{font-weight:800;font-size:1.02rem;display:flex;align-items:center;gap:8px}
+  .se-lv-sub{font-size:.74rem;color:#94a3b8;margin-top:2px}
+  .se-lv-close{
+    width:34px;height:34px;border-radius:10px;border:1px solid rgba(148,163,184,.28);
+    background:#1e293b;color:#f8fafc;font-size:1.25rem;line-height:1;cursor:pointer;flex-shrink:0;
+  }
+  .se-lv-tabs{
+    flex-shrink:0;display:flex;gap:6px;padding:10px 14px;background:rgba(15,23,42,.7);
+    border-bottom:1px solid rgba(148,163,184,.14);
+  }
+  .se-lv-tab{
+    flex:1;padding:7px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.25);
+    background:#1e293b;color:#cbd5e1;font-size:.8rem;font-weight:800;cursor:pointer;
+  }
+  .se-lv-tab.is-active{
+    background:rgba(16,185,129,.2);border-color:rgba(52,211,153,.55);color:#a7f3d0;
+  }
+  .se-lv-body{
+    flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;
+  }
+  .se-lv-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .se-lv-mode{
+    padding:10px 11px;border-radius:13px;border:1px solid rgba(148,163,184,.25);background:rgba(30,41,59,.7);
+    color:#e2e8f0;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:3px;
+  }
+  .se-lv-mode strong{font-size:.86rem}
+  .se-lv-mode span{font-size:.72rem;color:#94a3b8}
+  .se-lv-mode.is-active{border-color:#34d399;background:rgba(16,185,129,.18)}
+  .se-lv-lbl{font-size:.78rem;font-weight:700;color:#cbd5e1;margin-bottom:4px;display:block}
+  .se-lv-in{
+    width:100%;padding:8px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.3);
+    background:#020617;color:#f8fafc;font-size:.82rem;outline:none;box-sizing:border-box;
+  }
+  .se-lv-in:focus{border-color:#34d399}
+  .se-lv-st-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .se-lv-mini-btn{
+    padding:4px 9px;border-radius:8px;border:1px solid rgba(148,163,184,.28);
+    background:#1e293b;color:#cbd5e1;font-size:.73rem;font-weight:700;cursor:pointer;
+  }
+  .se-lv-st-list{
+    max-height:190px;overflow-y:auto;border:1px solid rgba(148,163,184,.2);border-radius:12px;
+    background:rgba(15,23,42,.7);padding:6px;display:flex;flex-direction:column;gap:4px;
+  }
+  .se-lv-st-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;
+    border-radius:9px;background:rgba(30,41,59,.55);cursor:pointer;font-size:.82rem;
+  }
+  .se-lv-st-row input{accent-color:#10b981;width:16px;height:16px;cursor:pointer}
+  .se-lv-code{font-size:.7rem;color:#94a3b8;font-family:monospace}
+  .se-lv-ft{
+    flex-shrink:0;padding:12px 16px;border-top:1px solid rgba(148,163,184,.16);
+    background:rgba(15,23,42,.95);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;
+  }
+  .se-lv-btn{
+    padding:8px 14px;border-radius:11px;border:1px solid rgba(148,163,184,.3);
+    background:#1e293b;color:#f8fafc;font-size:.82rem;font-weight:800;cursor:pointer;text-decoration:none;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .se-lv-btn.is-primary{background:#059669;border-color:#34d399;color:#fff}
+  .se-lv-btn.is-danger{background:rgba(220,38,38,.22);border-color:rgba(248,113,113,.5);color:#fecaca}
+  .se-lv-att-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;
+    border-radius:11px;background:rgba(30,41,59,.65);border:1px solid rgba(148,163,184,.16);font-size:.82rem;
+  }
+  #seLiveFrame{flex:1;width:100%;border:0;background:#020617}
+
+  /* Student live invite banner */
+  #seLiveBanner{
+    position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483645;
+    width:min(94vw,470px);display:none;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 14px;border-radius:16px;background:rgba(6,78,59,.96);
+    border:1px solid #34d399;box-shadow:0 16px 40px rgba(0,0,0,.55);color:#f8fafc;direction:rtl;
+  }
+  #seLiveBanner.is-show{display:flex}
+  .se-lvb-txt{font-size:.82rem;font-weight:800;line-height:1.4}
+  .se-lvb-sub{font-size:.72rem;color:#a7f3d0;font-weight:600}
+  .se-lvb-btn{
+    padding:7px 13px;border-radius:10px;border:none;background:#10b981;color:#022c22;
+    font-size:.8rem;font-weight:900;cursor:pointer;white-space:nowrap;flex-shrink:0;
+  }
+  @media (max-width:480px){.se-lv-modes{grid-template-columns:1fr}}
+</style>
+<script id="mahdharaLiveV66Script">
+(()=>{
+  if(window.__mahdharaLiveV66) return;
+  window.__mahdharaLiveV66 = true;
+
+  const ACTIVE_KEY = 'mahdhara_live_active_v66';
+  const CUSTOM_URL_KEY = 'mahdhara_live_custom_url_v66';
+  const TASK_TYPE = 'live_session';
+
+  let mode = 'group'; // 'group' | 'solo'
+  let tab = 'setup';  // 'setup' | 'attendance'
+  let selectedCodes = new Set();
+  let lastInviteTask = null;
+  let lastBannerSig = '';
+
+  function getRt(){
+    const r = window.__seRtdb;
+    return (r && r.db && r.ref && r.get && r.set) ? r : null;
+  }
+
+  function loadStudents(){
+    const candidates = [
+      'mutqinan_mahdhara_students_v1',
+      'mahdhara_students_v1',
+      'se_mahdhara_students_v1',
+      'mahdhara_students'
+    ];
+    for(let i = 0; i < candidates.length; i++){
+      try {
+        const raw = localStorage.getItem(candidates[i]);
+        if(!raw) continue;
+        const arr = JSON.parse(raw);
+        if(Array.isArray(arr) && arr.length > 0){
+          return arr.filter(s => s && (s.inviteCode || s.code)).map(s => ({
+            name: String(s.name || s.studentName || 'طالب').trim(),
+            code: String(s.inviteCode || s.code).trim()
+          }));
+        }
+      } catch(e){}
+    }
+    return [];
+  }
+
+  function getActiveSession(){
+    try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || 'null'); } catch(e){ return null; }
+  }
+
+  function setActiveSession(obj){
+    try {
+      if(obj) localStorage.setItem(ACTIVE_KEY, JSON.stringify(obj));
+      else localStorage.removeItem(ACTIVE_KEY);
+    } catch(e){}
+  }
+
+  function getStudentSelfCode(){
+    try {
+      const raw = localStorage.getItem('mutqinan_mahdhara_linked_student_v1') || localStorage.getItem('mahdhara_linked_student');
+      if(raw){
+        const o = JSON.parse(raw);
+        if(o && o.inviteCode) return String(o.inviteCode).trim();
+      }
+    } catch(e){}
+    if(window.__mahdharaActiveStudentId && typeof window.__mahdharaActiveStudentId === 'string'){
+      return window.__mahdharaActiveStudentId.trim();
+    }
+    return '';
+  }
+
+  function buildRoomUrl(customUrl, sessionId){
+    const cu = (customUrl || '').trim();
+    if(cu && /^https?:\/\//i.test(cu)) return cu;
+    const slug = 'mutanafisun-live-' + String(sessionId).replace(/[^a-zA-Z0-9]/g,'').slice(-10);
+    return 'https://meet.ffmuc.net/' + slug + '#config.prejoinPageEnabled=false&config.startWithVideoMuted=true';
+  }
+
+  function fmtTime(ts){
+    try {
+      return new Date(ts).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+    } catch(e){ return ''; }
+  }
+
+  /* Supervisor modal */
+  function ensureModal(){
+    let bd = document.getElementById('seLiveBd');
+    if(bd) return bd;
+    bd = document.createElement('div');
+    bd.id = 'seLiveBd';
+    bd.innerHTML =
+      '<div id="seLiveCard" role="dialog" aria-modal="true" aria-label="جلسة التسميع المباشرة">' +
+        '<div class="se-lv-hd">' +
+          '<div>' +
+            '<div class="se-lv-title">🎥 جلسة لايف (صوت وفيديو)</div>' +
+            '<div class="se-lv-sub">حلقة تلقين جماعية أو تسميع فردي بالدور مع تسجيل حضور تلقائي</div>' +
+          '</div>' +
+          '<button type="button" class="se-lv-close" id="seLiveClose" title="إغلاق">×</button>' +
+        '</div>' +
+        '<div class="se-lv-tabs">' +
+          '<button type="button" class="se-lv-tab is-active" data-t="setup">⚙️ بدء / إدارة الجلسة</button>' +
+          '<button type="button" class="se-lv-tab" data-t="attendance">📋 الحضور</button>' +
+        '</div>' +
+        '<div class="se-lv-body" id="seLiveBody"></div>' +
+        '<div class="se-lv-ft" id="seLiveFt"></div>' +
+      '</div>';
+    document.body.appendChild(bd);
+    bd.addEventListener('click', e => { if(e.target === bd) bd.classList.remove('is-open'); });
+    bd.querySelector('#seLiveClose').addEventListener('click', () => bd.classList.remove('is-open'));
+    bd.querySelectorAll('.se-lv-tab').forEach(b => {
+      b.addEventListener('click', () => {
+        tab = b.dataset.t;
+        bd.querySelectorAll('.se-lv-tab').forEach(x => x.classList.toggle('is-active', x.dataset.t === tab));
+        renderModal();
+      });
+    });
+    return bd;
+  }
+
+  function openRoomModal(url, title){
+    let bd = document.getElementById('seLiveRoomBd');
+    if(!bd){
+      bd = document.createElement('div');
+      bd.setAttribute('id', 'seLiveRoomBd');
+      bd.innerHTML =
+        '<div id="seLiveRoomCard" style="height:auto;max-width:480px" role="dialog" aria-modal="true" aria-label="غرفة البث المباشر">' +
+          '<div class="se-lv-hd">' +
+            '<div class="se-lv-title" id="seLiveRoomTitle">🎥 غرفة التسميع المباشرة</div>' +
+            '<button type="button" class="se-lv-close" id="seLiveRoomClose" title="إغلاق">×</button>' +
+          '</div>' +
+          '<div style="padding:20px 18px;display:flex;flex-direction:column;gap:12px;text-align:center">' +
+            '<div style="font-size:.86rem;color:#cbd5e1;line-height:1.6">لأفضل جودة صوت وكاميرا على الجوال والكمبيوتر، تُفتح الغرفة في نافذة مستقلة مع تسجيل حضور الطلاب تلقائياً عند دخولهم.</div>' +
+            '<a id="seLiveRoomExt" href="#" target="_blank" rel="noopener noreferrer" class="se-lv-btn is-primary" style="justify-content:center;padding:12px 16px;font-size:.95rem">🚀 فتح غرفة البث الآن</a>' +
+            '<button type="button" class="se-lv-btn" id="seLiveRoomCopy" style="justify-content:center">📋 نسخ رابط الغرفة</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(bd);
+      bd.querySelector('#seLiveRoomClose').addEventListener('click', () => bd.classList.remove('is-open'));
+      bd.addEventListener('click', evt => { if(evt.target === bd) bd.classList.remove('is-open'); });
+      bd.querySelector('#seLiveRoomCopy').addEventListener('click', () => {
+        const href = bd.querySelector('#seLiveRoomExt').href;
+        if(navigator.clipboard) navigator.clipboard.writeText(href).catch(()=>{});
+        const btn = bd.querySelector('#seLiveRoomCopy');
+        btn.textContent = '✅ تم نسخ الرابط';
+        setTimeout(() => { btn.textContent = '📋 نسخ رابط الغرفة'; }, 1800);
+      });
+    }
+    bd.querySelector('#seLiveRoomTitle').textContent = title || '🎥 غرفة التسميع المباشرة';
+    bd.querySelector('#seLiveRoomExt').href = url;
+    bd.classList.add('is-open');
+  }
+
+  async function pushInviteToStudent(code, invite){
+    const rt = getRt();
+    if(!rt) return false;
+    try {
+      const pathRef = rt.ref(rt.db, 'mahdhara_students_cloud/' + code + '/tasks');
+      const snap = await rt.get(pathRef);
+      const list = Array.isArray(snap.val()) ? snap.val().filter(x => !(x && x.type === TASK_TYPE)) : [];
+      list.unshift(invite);
+      await rt.set(pathRef, list);
+      return true;
+    } catch(e){ return false; }
+  }
+
+  async function clearInviteFromStudent(code){
+    const rt = getRt();
+    if(!rt) return;
+    try {
+      const pathRef = rt.ref(rt.db, 'mahdhara_students_cloud/' + code + '/tasks');
+      const snap = await rt.get(pathRef);
+      const list = Array.isArray(snap.val()) ? snap.val().filter(x => !(x && x.type === TASK_TYPE)) : [];
+      await rt.set(pathRef, list);
+    } catch(e){}
+  }
+
+  async function startSession(manualCodes){
+    const codes = Array.from(new Set([].concat(Array.from(selectedCodes), manualCodes || []).filter(Boolean)));
+    if(codes.length === 0){
+      alert('اختر طالباً واحداً على الأقل أو اكتب كود الدعوة.');
+      return;
+    }
+    const customUrl = (document.getElementById('seLvCustomUrl') || {}).value || '';
+    try { localStorage.setItem(CUSTOM_URL_KEY, customUrl.trim()); } catch(e){}
+
+    const sessionId = 'lv_' + Date.now();
+    const roomUrl = buildRoomUrl(customUrl, sessionId);
+    const label = mode === 'group' ? 'حلقة تلقين جماعية' : 'تسميع فردي بالدور';
+    const invite = {
+      id: sessionId,
+      type: TASK_TYPE,
+      mode: mode,
+      title: '🎥 دعوة لايف: ' + label,
+      note: 'اضغط للانضمام المباشر بالصوت أو الكاميرا',
+      roomUrl: roomUrl,
+      status: 'active',
+      createdAt: Date.now(),
+      joinedAt: null
+    };
+
+    const students = loadStudents();
+    const invitedList = codes.map(c => {
+      const found = students.find(s => s.code === c);
+      return { code: c, name: found ? found.name : c };
+    });
+
+    await Promise.all(codes.map(c => pushInviteToStudent(c, invite)));
+    setActiveSession({ id: sessionId, mode, label, roomUrl, startedAt: Date.now(), invited: invitedList });
+
+    document.getElementById('seLiveBd').classList.remove('is-open');
+    openRoomModal(roomUrl, '🎥 ' + label);
+  }
+
+  async function endSession(){
+    const act = getActiveSession();
+    if(act && Array.isArray(act.invited)){
+      await Promise.all(act.invited.map(s => clearInviteFromStudent(s.code)));
+    }
+    setActiveSession(null);
+    const rb = document.getElementById('seLiveRoomBd');
+    if(rb){ rb.querySelector('#seLiveFrame').src = 'about:blank'; rb.classList.remove('is-open'); }
+    renderModal();
+  }
+
+  async function pingLiveStudent(code, act){
+    const rt = getRt();
+    if(!rt || !code || !act) return false;
+    const now = Date.now();
+    try {
+      const pathRef = rt.ref(rt.db, 'mahdhara_students_cloud/' + code + '/tasks');
+      const snap = await rt.get(pathRef);
+      const list = Array.isArray(snap.val()) ? snap.val() : [];
+      const found = list.find(x => x && x.type === TASK_TYPE && x.id === act.id);
+      if(found){
+        found.status = 'active';
+        found.pingAt = now;
+      } else {
+        list.unshift({
+          id: act.id,
+          type: TASK_TYPE,
+          title: act.label || '🎥 جلسة لايف',
+          note: 'اضغط للانضمام المباشر بالصوت أو الكاميرا',
+          roomUrl: act.roomUrl || act.url || '',
+          status: 'active',
+          createdAt: now,
+          pingAt: now,
+          joinedAt: null
+        });
+      }
+      await rt.set(pathRef, list);
+      return true;
+    } catch(e){
+      return false;
+    }
+  }
+
+  async function renderAttendance(body, ft){
+    const act = getActiveSession();
+    if(!act){
+      body.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:28px 10px;font-size:.86rem">لا توجد جلسة لايف نشطة حالياً.</div>';
+      ft.innerHTML = '';
+      return;
+    }
+    body.innerHTML = '<div style="color:#94a3b8;font-size:.82rem;text-align:center;padding:18px">جاري تحديث كشف الحضور...</div>';
+    ft.innerHTML =
+      '<button type="button" class="se-lv-btn" id="seLvPingAllBtn">🔔 نبه المنتظرين</button>' +
+      '<button type="button" class="se-lv-btn" id="seLvAttRefresh">🔄 تحديث</button>' +
+      '<button type="button" class="se-lv-btn is-danger" id="seLvEndBtn">⏹ إنهاء الجلسة للجميع</button>';
+    ft.querySelector('#seLvAttRefresh').onclick = () => renderModal();
+    ft.querySelector('#seLvEndBtn').onclick = endSession;
+
+    const rt = getRt();
+    const rows = [];
+    if(rt && Array.isArray(act.invited)){
+      for(const st of act.invited){
+        let joinedAt = null;
+        try {
+          const snap = await rt.get(rt.ref(rt.db, 'mahdhara_students_cloud/' + st.code + '/tasks'));
+          const list = Array.isArray(snap.val()) ? snap.val() : [];
+          const found = list.find(x => x && x.type === TASK_TYPE && x.id === act.id);
+          if(found && found.joinedAt) joinedAt = found.joinedAt;
+        } catch(e){}
+        rows.push({ name: st.name, code: st.code, joinedAt });
+      }
+    }
+
+    const joinedCount = rows.filter(r => r.joinedAt).length;
+    const waitingRows = rows.filter(r => !r.joinedAt);
+    const pingAllBtn = ft.querySelector('#seLvPingAllBtn');
+    if(pingAllBtn){
+      pingAllBtn.disabled = waitingRows.length === 0;
+      pingAllBtn.style.opacity = waitingRows.length === 0 ? '.5' : '1';
+      pingAllBtn.onclick = async () => {
+        if(!waitingRows.length) return;
+        pingAllBtn.disabled = true;
+        pingAllBtn.textContent = 'جاري التنبيه...';
+        await Promise.all(waitingRows.map(r => pingLiveStudent(r.code, act)));
+        pingAllBtn.textContent = '✅ تم تنبيه (' + waitingRows.length + ')';
+        setTimeout(() => {
+          pingAllBtn.textContent = '🔔 نبه المنتظرين';
+          pingAllBtn.disabled = false;
+        }, 1800);
+      };
+    }
+
+    body.innerHTML =
+      '<div style="font-size:.82rem;color:#a7f3d0;font-weight:800">الجلسة: ' + act.label + ' • الحضور: ' + joinedCount + ' / ' + rows.length + '</div>' +
+      rows.map(r =>
+        '<div class="se-lv-att-row" style="gap:8px">' +
+          '<div style="min-width:0;flex:1"><strong>' + r.name + '</strong> <span class="se-lv-code">(' + r.code + ')</span></div>' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
+            (r.joinedAt
+              ? ('<span style="font-size:.76rem;font-weight:700;color:#6ee7b7">✅ حضر ' + fmtTime(r.joinedAt) + '</span>')
+              : ('<span style="font-size:.74rem;font-weight:700;color:#94a3b8">⏳ بانتظار الدخول</span>' +
+                 '<button type="button" class="se-lv-btn se-lv-ping-one" data-code="' + r.code + '" style="padding:4px 9px;font-size:.74rem">🔔 نبه</button>')
+            ) +
+          '</div>' +
+        '</div>'
+      ).join('');
+
+    body.querySelectorAll('.se-lv-ping-one').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const code = btn.getAttribute('data-code');
+        btn.disabled = true;
+        btn.textContent = '...';
+        const ok = await pingLiveStudent(code, act);
+        btn.textContent = ok ? '✅ أُرسل' : '⚠️ فشل';
+        setTimeout(() => {
+          btn.textContent = '🔔 نبه';
+          btn.disabled = false;
+        }, 1800);
+      });
+    });
+  }
+
+  function renderModal(){
+    const bd = ensureModal();
+    const body = bd.querySelector('#seLiveBody');
+    const ft = bd.querySelector('#seLiveFt');
+    if(tab === 'attendance'){
+      renderAttendance(body, ft);
+      return;
+    }
+
+    const act = getActiveSession();
+    const students = loadStudents();
+    const savedCustom = localStorage.getItem(CUSTOM_URL_KEY) || '';
+
+    body.innerHTML =
+      (act ? '<div style="padding:9px 12px;border-radius:12px;background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.4);font-size:.8rem;display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+        '<span>🟢 جلسة نشطة الآن: <strong>' + act.label + '</strong></span>' +
+        '<button type="button" class="se-lv-mini-btn" id="seLvRejoin">↗ دخول الغرفة</button></div>' : '') +
+      '<div>' +
+        '<span class="se-lv-lbl">نوع الجلسة:</span>' +
+        '<div class="se-lv-modes">' +
+          '<button type="button" class="se-lv-mode' + (mode === 'group' ? ' is-active' : '') + '" data-m="group"><strong>📖 حلقة تلقين جماعية</strong><span>يقرأ الشيخ ويسمع معه عدة طلاب معاً</span></button>' +
+          '<button type="button" class="se-lv-mode' + (mode === 'solo' ? ' is-active' : '') + '" data-m="solo"><strong>🎙️ تسميع فردي بالدور</strong><span>دعوة مباشرة لطالب واحد للتسميع</span></button>' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="se-lv-st-head"><span class="se-lv-lbl">اختر الطلاب (' + students.length + '):</span>' +
+        (mode === 'group' ? '<div style="display:flex;gap:5px"><button type="button" class="se-lv-mini-btn" id="seLvSelAll">تحديد الكل</button><button type="button" class="se-lv-mini-btn" id="seLvSelNone">إلغاء</button></div>' : '') +
+        '</div>' +
+        '<div class="se-lv-st-list" id="seLvStList">' +
+          (students.length === 0
+            ? '<div style="padding:10px;color:#94a3b8;font-size:.78rem">اكتب كود الدعوة بالأسفل لإرسال الدعوة مباشرة.</div>'
+            : students.map(s =>
+                '<label class="se-lv-st-row">' +
+                  '<span style="display:flex;align-items:center;gap:8px"><input type="' + (mode === 'solo' ? 'radio' : 'checkbox') + '" name="seLvSt" value="' + s.code + '" ' + (selectedCodes.has(s.code) ? 'checked' : '') + '/> ' + s.name + '</span>' +
+                  '<span class="se-lv-code">' + s.code + '</span>' +
+                '</label>'
+              ).join('')
+          ) +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<label class="se-lv-lbl" for="seLvManual">كود دعوة إضافي (اختياري، افصل بفاصلة لعدة طلاب):</label>' +
+        '<input id="seLvManual" class="se-lv-in" placeholder="مثال: ABC123, DEF456" />' +
+      '</div>' +
+      '<div>' +
+        '<label class="se-lv-lbl" for="seLvCustomUrl">رابط غرفة مخصّص (اختياري — اتركه فارغاً لـ Jitsi التلقائي):</label>' +
+        '<input id="seLvCustomUrl" class="se-lv-in" value="' + savedCustom.replace(/"/g,'&quot;') + '" placeholder="Daily.co / Google Meet / Zoom" />' +
+      '</div>';
+
+    const rejoin = body.querySelector('#seLvRejoin');
+    if(rejoin && act) rejoin.onclick = () => { bd.classList.remove('is-open'); openRoomModal(act.roomUrl, '🎥 ' + act.label); };
+
+    body.querySelectorAll('.se-lv-mode').forEach(b => {
+      b.onclick = () => {
+        mode = b.dataset.m;
+        if(mode === 'solo' && selectedCodes.size > 1){
+          const first = selectedCodes.values().next().value;
+          selectedCodes = new Set([first]);
+        }
+        renderModal();
+      };
+    });
+
+    const selAll = body.querySelector('#seLvSelAll');
+    if(selAll) selAll.onclick = () => { students.forEach(s => selectedCodes.add(s.code)); renderModal(); };
+    const selNone = body.querySelector('#seLvSelNone');
+    if(selNone) selNone.onclick = () => { selectedCodes.clear(); renderModal(); };
+
+    body.querySelectorAll('input[name="seLvSt"]').forEach(inp => {
+      inp.onchange = () => {
+        if(mode === 'solo'){
+          selectedCodes = new Set(inp.checked ? [inp.value] : []);
+        } else {
+          if(inp.checked) selectedCodes.add(inp.value);
+          else selectedCodes.delete(inp.value);
+        }
+      };
+    });
+
+    ft.innerHTML =
+      (act ? '<button type="button" class="se-lv-btn is-danger" id="seLvEndBtn">⏹ إنهاء الجلسة</button>' : '') +
+      '<button type="button" class="se-lv-btn is-primary" id="seLvStartBtn">🚀 بدء الجلسة وإرسال الدعوة</button>';
+
+    const endB = ft.querySelector('#seLvEndBtn');
+    if(endB) endB.onclick = endSession;
+    ft.querySelector('#seLvStartBtn').onclick = () => {
+      const mRaw = (document.getElementById('seLvManual') || {}).value || '';
+      const manual = mRaw.split(/[،,\s]+/).map(x => x.trim()).filter(Boolean);
+      startSession(manual);
+    };
+  }
+
+  function openLiveHub(){
+    const bd = ensureModal();
+    tab = 'setup';
+    bd.querySelectorAll('.se-lv-tab').forEach(x => x.classList.toggle('is-active', x.dataset.t === tab));
+    renderModal();
+    bd.classList.add('is-open');
+  }
+  window.openMahdharaLiveHub = openLiveHub;
+  /* LIVE-BTN-CAPTURE-V66 */
+  document.addEventListener('click', function(e){ const b = e.target && e.target.closest ? e.target.closest('#seSupervisorLiveBtn') : null; if(b){ e.preventDefault(); e.stopImmediatePropagation(); openLiveHub(); } }, true);
+
+  /* Place supervisor button next to مهام الطلاب */
+  function ensureSupBtn(){
+    const anchor = document.getElementById('seSupervisorTasksHubBtn') ||
+      Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.indexOf('مهام الطلاب') >= 0);
+    if(!anchor || document.getElementById('seSupervisorLiveBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'seSupervisorLiveBtn';
+    btn.type = 'button';
+    btn.textContent = '🎥 جلسة لايف';
+    btn.title = 'بدء حلقة تلقين جماعية أو تسميع فردي بالدور';
+    btn.className = 'px-3 py-1 rounded-lg bg-emerald-900 hover:bg-emerald-800 text-emerald-100 border border-emerald-400/50 text-xs font-extrabold whitespace-nowrap cursor-pointer';
+    btn.style.marginInlineStart = '6px';
+    btn.addEventListener('click', openLiveHub);
+    anchor.insertAdjacentElement('afterend', btn);
+  }
+
+  /* Student live invite banner */
+  function ensureBanner(){
+    let b = document.getElementById('seLiveBanner');
+    if(b) return b;
+    b = document.createElement('div');
+    b.id = 'seLiveBanner';
+    b.innerHTML =
+      '<div style="flex:1;min-width:0"><div class="se-lvb-txt" id="seLvbTxt">🎥 الشيخ يدعوك لجلسة لايف</div><div class="se-lvb-sub">اضغط للانضمام المباشر وتسجيل حضورك</div></div>' +
+      '<button type="button" class="se-lvb-btn" id="seLvbJoin">انضم الآن</button>' +
+      '<button type="button" id="seLvbClose" title="إخفاء مؤقت" style="background:transparent;border:none;color:#cbd5e1;font-size:1.15rem;line-height:1;padding:2px 6px;cursor:pointer">×</button>';
+    document.body.appendChild(b);
+    b.querySelector('#seLvbClose').addEventListener('click', () => {
+      if(lastInviteTask && lastInviteTask.id){
+        try {
+          localStorage.setItem('se_lv_dismissed_' + lastInviteTask.id + '_' + (lastInviteTask.pingAt || 0), '1');
+        } catch(e){}
+      }
+      b.classList.remove('is-show');
+    });
+    b.querySelector('#seLvbJoin').addEventListener('click', async () => {
+      if(!lastInviteTask || !lastInviteTask.roomUrl) return;
+      const code = getStudentSelfCode();
+      const rt = getRt();
+      if(code && rt && !lastInviteTask.joinedAt){
+        try {
+          const pathRef = rt.ref(rt.db, 'mahdhara_students_cloud/' + code + '/tasks');
+          const snap = await rt.get(pathRef);
+          const list = Array.isArray(snap.val()) ? snap.val() : [];
+          list.forEach(x => {
+            if(x && x.type === TASK_TYPE && x.id === lastInviteTask.id && !x.joinedAt){
+              x.joinedAt = Date.now();
+            }
+          });
+          await rt.set(pathRef, list);
+          lastInviteTask.joinedAt = Date.now();
+        } catch(e){}
+      }
+      openRoomModal(lastInviteTask.roomUrl, lastInviteTask.title || '🎥 غرفة التسميع المباشرة');
+    });
+    return b;
+  }
+
+  async function pollStudentInvite(){
+    const code = getStudentSelfCode();
+    const rt = getRt();
+    if(!code || !rt || window.__mahdharaSupervisorMode){
+      if(lastBannerSig !== 'none'){
+        const b = document.getElementById('seLiveBanner');
+        if(b) b.classList.remove('is-show');
+        lastBannerSig = 'none';
+      }
+      return;
+    }
+    try {
+      const snap = await rt.get(rt.ref(rt.db, 'mahdhara_students_cloud/' + code + '/tasks'));
+      const list = Array.isArray(snap.val()) ? snap.val() : [];
+      const inv = list.find(x => x && x.type === TASK_TYPE && x.status === 'active' && x.roomUrl);
+      if(!inv){
+        lastInviteTask = null;
+        if(lastBannerSig !== 'none'){
+          const b = document.getElementById('seLiveBanner');
+          if(b) b.classList.remove('is-show');
+          lastBannerSig = 'none';
+        }
+        return;
+      }
+      lastInviteTask = inv;
+      const dismissKey = 'se_lv_dismissed_' + inv.id + '_' + (inv.pingAt || 0);
+      let isDismissed = false;
+      try { isDismissed = localStorage.getItem(dismissKey) === '1'; } catch(e){}
+      if(isDismissed){
+        const bHide = document.getElementById('seLiveBanner');
+        if(bHide) bHide.classList.remove('is-show');
+        lastBannerSig = 'dismissed:' + dismissKey;
+        return;
+      }
+      const sig = inv.id + '|' + (inv.pingAt || 0) + '|' + (inv.title || '');
+      if(sig !== lastBannerSig){
+        const b = ensureBanner();
+        const txt = b.querySelector('#seLvbTxt');
+        if(txt) txt.textContent = (inv.pingAt ? '🔔 ' : '🎥 ') + (inv.title || 'الشيخ يدعوك لجلسة لايف');
+        b.classList.add('is-show');
+        lastBannerSig = sig;
+      }
+    } catch(e){}
+  }
+
+  setInterval(ensureSupBtn, 1500);
+  setInterval(pollStudentInvite, 6000);
+  setTimeout(() => { ensureSupBtn(); pollStudentInvite(); }, 1800);
 })();
 </script>
 </body>
