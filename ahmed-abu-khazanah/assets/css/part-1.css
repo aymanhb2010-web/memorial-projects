@@ -1,0 +1,2666 @@
+.back-to-top-gold {
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.16), inset 0 0 10px rgba(251, 191, 36, 0.12);
+}
+
+.back-to-top-gold::after {    content: "";
+    position: absolute;
+    top: -120%;
+    left: -60%;
+    width: 50%;
+    height: 320%;
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.72), transparent);
+    transform: rotate(25deg);
+    animation: goldSheenSweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+body.light-mode .back-to-top-gold,
+html.light .back-to-top-gold,
+body.light .back-to-top-gold,
+[data-theme="light"] .back-to-top-gold {
+    background-color: rgba(255, 251, 235, 0.94);
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.45);
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22), inset 0 0 8px rgba(245, 158, 11, 0.16);
+}
+
+body.light-mode .back-to-top-gold::after,
+html.light .back-to-top-gold::after,
+body.light .back-to-top-gold::after,
+[data-theme="light"] .back-to-top-gold::after {
+    background: linear-gradient(90deg, transparent, rgba(217, 119, 6, 0.42), rgba(251, 191, 36, 0.65), transparent);
+}
+
+@keyframes goldSheenSweep {
+    0%, 72% {
+        left: -65%;
+        opacity: 0;
+    }
+    82% {
+        opacity: 1;
+    }
+    100% {
+        left: 135%;
+        opacity: 0;
+    }
+}
+
+#backToTopBtn.back-to-top-gold::after,
+.back-to-top-gold::after {
+    content: "";
+    position: absolute;
+    top: -120%;
+    left: -60%;
+    width: 55%;
+    height: 320%;
+    background: linear-gradient(90deg, transparent, rgba(254, 243, 199, 0.65), rgba(251, 191, 36, 0.55), transparent);
+    transform: rotate(25deg);
+    animation: goldSheenSweep 3.2s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* توافق تلقائي إذا كان الثيم الفاتح مفعلاً عبر كلاس أو سمة على html/body */
+body.light-mode .back-to-top-gold,
+html.light .back-to-top-gold,
+body.light .back-to-top-gold,
+[data-theme="light"] .back-to-top-gold {
+    background-color: rgba(255, 255, 255, 0.88);
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.35);
+    box-shadow: 0 6px 18px rgba(180, 83, 9, 0.14);
+}
+
+body.light-mode #backToTopBtn.back-to-top-gold,
+html.light #backToTopBtn.back-to-top-gold,
+body.light #backToTopBtn.back-to-top-gold,
+[data-theme="light"] #backToTopBtn.back-to-top-gold {
+    background-color: rgba(255, 251, 235, 0.94);
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.45);
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22), inset 0 0 8px rgba(245, 158, 11, 0.16);
+}
+
+body.light-mode #backToTopBtn.back-to-top-gold::after,
+html.light #backToTopBtn.back-to-top-gold::after,
+body.light #backToTopBtn.back-to-top-gold::after,
+[data-theme="light"] #backToTopBtn.back-to-top-gold::after {
+    background: linear-gradient(90deg, transparent, rgba(217, 119, 6, 0.45), rgba(251, 191, 36, 0.72), transparent);
+}
+
+    /* خلفية النجوم والشهب - للثيم الداكن فقط */
+#starfieldBg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+#starfieldBg::before,
+#starfieldBg::after {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  width: 130%;
+  height: 130%;
+  pointer-events: none;
+}
+
+#starfieldBg::before {
+  background-image:
+    radial-gradient(2px 2px at 8% 14%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 21% 32%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(2.5px 2.5px at 36% 12%, rgba(125, 211, 252, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 54% 26%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(2px 2px at 72% 18%, rgba(254, 243, 199, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 88% 36%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(2px 2px at 14% 64%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 39% 74%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(2.5px 2.5px at 66% 68%, rgba(125, 211, 252, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 84% 82%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 94% 15%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(2px 2px at 48% 50%, rgba(255, 255, 255, 0.55), transparent);
+  animation: starsFloatSlow 22s ease-in-out infinite alternate;
+}
+
+#starfieldBg::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 45%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(2px 2px at 29% 58%, rgba(254, 243, 199, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 47% 38%, rgba(125, 211, 252, 0.7), transparent),
+    radial-gradient(2px 2px at 77% 52%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 61% 88%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(2px 2px at 6% 88%, rgba(125, 211, 252, 0.7), transparent);
+  animation: starsFloatTwinkle 14s ease-in-out infinite alternate;
+}
+
+@keyframes starsFloatSlow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-32px, 24px, 0);
+  }
+}
+
+@keyframes starsFloatTwinkle {
+  0% {
+    transform: translate3d(20px, -14px, 0);
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-18px, 20px, 0);
+    opacity: 0.65;
+  }
+}
+
+/* شهب ومذنبات تنزل من الأعلى للأسفل مع ذيل خلف الرأس عكس اتجاه السقوط */
+.shooting-star {
+  position: absolute;
+  width: 110px;
+  height: 2px;
+  border-radius: 999px;
+  opacity: 0;
+}
+
+/* رأس المذنب المضيء */
+.shooting-star::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.95);
+}
+
+/* شهاب 1: ينزل من أعلى اليمين إلى الأسفل يساراً (الذيل للأعلى يميناً عكس السقوط) */
+.shooting-star.star-1 {
+  top: 8%;
+  right: 15%;
+  background: linear-gradient(
+    -90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(125, 211, 252, 0.35) 55%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.75));
+  animation: meteorFallToBottomLeft1 6.5s ease-in infinite;
+}
+
+.shooting-star.star-1::after {
+  left: -2px;
+}
+
+/* شهاب 2: ينزل من أعلى الوسط إلى الأسفل يساراً (الذيل للأعلى يميناً عكس السقوط) */
+.shooting-star.star-2 {
+  top: 10%;
+  right: 52%;
+  width: 90px;
+  background: linear-gradient(
+    -90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(125, 211, 252, 0.35) 55%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.75));
+  animation: meteorFallToBottomLeft2 9s ease-in 2.8s infinite;
+}
+
+.shooting-star.star-2::after {
+  left: -2px;
+}
+
+/* شهاب 3: ينزل من أعلى اليسار إلى الأسفل يميناً (الذيل للأعلى يساراً عكس السقوط) */
+.shooting-star.star-3 {
+  top: 9%;
+  left: 16%;
+  width: 95px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(125, 211, 252, 0.35) 55%,
+    rgba(255, 255, 255, 0.95) 100%
+  );
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.75));
+  animation: meteorFallToBottomRight 11s ease-in 5.2s infinite;
+}
+
+.shooting-star.star-3::after {
+  right: -2px;
+}
+
+@keyframes meteorFallToBottomLeft1 {
+  0% {
+    transform: rotate(-32deg) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  15% {
+    transform: rotate(-32deg) translate3d(-320px, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-32deg) translate3d(-320px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes meteorFallToBottomLeft2 {
+  0% {
+    transform: rotate(-32deg) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.95;
+  }
+  15% {
+    transform: rotate(-32deg) translate3d(-290px, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-32deg) translate3d(-290px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes meteorFallToBottomRight {
+  0% {
+    transform: rotate(32deg) translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.95;
+  }
+  15% {
+    transform: rotate(32deg) translate3d(300px, 0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(32deg) translate3d(300px, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* إظهار في الثيم الداكن فقط */
+html.theme-dark #starfieldBg {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* إخفاء تام في الثيم الفاتح والورقي */
+html.theme-light #starfieldBg,
+html.theme-sepia #starfieldBg {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+html.theme-light .shooting-star,
+html.theme-sepia .shooting-star {
+  animation: none !important;
+}
+
+/* لمعة بيضاء متحركة ذهاباً وإياباً على الإطار فقط مع الحفاظ على اللون الأحمر الأصلي */
+.reminder-shine-wrap,
+.name-shine-wrap {
+  position: relative;
+  border-radius: 0.75rem;
+}
+
+.reminder-shine-wrap::before,
+.name-shine-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0) 35%,
+    rgba(255, 255, 255, 0.9) 50%,
+    rgba(255, 255, 255, 0) 65%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  -webkit-mask:
+  linear-gradient(#fff 0 0) content-box,
+  linear-gradient(#fff 0 0);
+mask:
+  linear-gradient(#fff 0 0) content-box,
+  linear-gradient(#fff 0 0);
+-webkit-mask-composite: xor;
+mask-composite: exclude;
+  animation: reminderBeamSlide 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.name-shine-wrap::before {
+  animation-duration: 3s;
+}
+
+@keyframes reminderBeamSlide {
+  0% {
+    background-position: 160% 0;
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    background-position: -160% 0;
+    opacity: 0.35;
+  }
+}
+
+.reminder-shine-inner,
+.name-shine-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.smart-addons-pill-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #1e1035 0%, #140d29 55%, #0c1326 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.72);
+    box-shadow:
+        0 0 16px rgba(245, 158, 11, 0.28),
+        inset 0 0 12px rgba(139, 92, 246, 0.18);
+    color: #f8fafc;
+    font-weight: 800;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+}
+
+.smart-addons-pill-btn:hover {
+    border-color: #fde047;
+    box-shadow:
+        0 0 22px rgba(251, 191, 36, 0.48),
+        inset 0 0 14px rgba(167, 139, 250, 0.24);
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+.smart-addons-pill-btn:active {
+    transform: translateY(0);
+}
+
+.smart-addons-sparkle {
+    color: #fbbf24;
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+    font-size: 1rem;
+}
+
+.smart-addons-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: #ef4444;
+    border: 2px solid #090d16;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
+}
+
+.smart-addons-dot.hidden-dot {
+    display: none;
+}    
+
+.mutafallit-reminder-box {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.92)) !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.75) !important;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.25), inset 0 0 8px rgba(245, 158, 11, 0.08);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mutafallit-reminder-box:hover,
+.mutafallit-reminder-box:focus-within {
+    border-color: #fbbf24 !important;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45), inset 0 0 10px rgba(251, 191, 36, 0.14);
+}
+
+.mutafallit-days-input-clear {
+    background-color: #020617 !important;
+    border: 1.5px solid rgba(251, 191, 36, 0.75) !important;
+    color: #fde68a !important;
+    font-weight: 900 !important;
+}
+
+.mutafallit-days-input-clear:focus {
+    border-color: #34d399 !important;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
+
+/* تمييز واضح عند وجود سور متفلتة أو لزر الإدخال */
+.mutafallit-urgent-badge {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+    color: #090d16 !important;
+    border: 1.5px solid #fde68a !important;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.55) !important;
+    font-weight: 900 !important;
+}
+
+.entry-btn-highlighted {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+    color: #ffffff !important;
+    border: 1.5px solid #6ee7b7 !important;
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.48) !important;
+    font-weight: 800 !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.entry-btn-highlighted:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 0 24px rgba(16, 185, 129, 0.68) !important;
+}
+
+.reminder-days-box {
+    border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.92)) !important;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.24), inset 0 0 8px rgba(245, 158, 11, 0.08);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.reminder-days-box:hover,
+.reminder-days-box:focus-within {
+    border-color: #fbbf24 !important;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45), inset 0 0 10px rgba(251, 191, 36, 0.14);
+}
+
+.reminder-days-input {
+    color: #fde68a !important;
+    font-weight: 800 !important;
+    border: 1px solid rgba(251, 191, 36, 0.55) !important;
+    background-color: rgba(2, 6, 23, 0.85) !important;
+}
+
+.mutafallit-urgent-btn {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+    color: #090d16 !important;
+    border: 1.5px solid #fde68a !important;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.55) !important;
+    font-weight: 800 !important;
+}    
+
+@keyframes smartClosePulse {
+    0%, 100% {
+        border-color: rgba(248, 113, 113, 0.8);
+        box-shadow: 0 0 8px rgba(239, 68, 68, 0.35), inset 0 0 6px rgba(239, 68, 68, 0.12);
+        transform: scale(1);
+    }
+    50% {
+        border-color: rgba(252, 165, 165, 1);
+        box-shadow: 0 0 16px rgba(239, 68, 68, 0.72), inset 0 0 10px rgba(248, 113, 113, 0.24);
+        transform: scale(1.03);
+    }
+}
+
+.smart-close-pulse {
+    border: 1.5px solid rgba(248, 113, 113, 0.85) !important;
+    color: #fca5a5 !important;
+    animation: smartClosePulse 2s ease-in-out infinite;
+    will-change: opacity, transform;
+}
+
+.smart-close-pulse:hover {
+    animation: none;
+    border-color: #f87171 !important;
+    background-color: rgba(220, 38, 38, 0.22) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.85);
+    transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .smart-close-pulse {
+        animation: none;
+    }
+}
+
+/* === توهج حركي هادئ بألوان الطيف لبروازي العدادات === */
+@property --spectrum-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes shimmer {
+    100% { transform: translateX(100%); }
+}
+
+@keyframes spectrumSpinCalm {
+    0%, 100% { opacity: 0.92; transform: translateZ(0); }
+    50% { opacity: 1; transform: translateZ(0); }
+}
+/* تثبيت ارتفاع قسم المتنافسين الزمردي لمنع قفز التخطيط على الجوال وسطح المكتب */
+section.glowing-card.bg-gradient-to-r {
+    min-height: 260px;
+}
+@media (min-width: 1024px) {
+    section.glowing-card.bg-gradient-to-r {
+        min-height: 132px;
+    }
+}
+/* تثبيت ارتفاع شريط الأزرار الرئيسي لمنع إزاحة التصميم عند التفاف العناصر أو تحميل الخط */
+#mainActionButtonsBar {
+    min-height: 250px;
+}
+@media (min-width: 1024px) {
+    #mainActionButtonsBar {
+        min-height: 250px;
+        contain: layout style;
+    }
+}
+/* تثبيت أبعاد العدادات لمنع قفز التصميم عند تحديث الأرقام */
+#onlineCountersContent {
+    min-height: 112px;
+    contain: layout style;
+}
+
+@media (min-width: 1024px) {
+    #onlineCountersContent {
+        min-height: 62px;
+    }
+}
+
+.max-w-7xl.mx-auto.space-y-8 {
+    min-height: 1450px;
+    overflow-anchor: none;
+}
+
+@media (min-width: 1024px) {
+    .max-w-7xl.mx-auto.space-y-8 {
+        min-height: 1850px;
+    }
+}
+
+#totalMutanafisunCount,
+#onlineMutanafisunCount,
+#totalSalawatCounter,
+#totalReviewSurahsCounter,
+#totalHifzKhatamatCounter,
+#totalCombinedVersesCounter {
+    display: inline-block;
+    min-width: 3.5rem;
+    min-height: 1.75rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.spectrum-glow-box {
+    position: relative;
+    border-radius: 0.75rem;
+    padding: 1.5px;
+    background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.85),
+        rgba(6, 182, 212, 0.85),
+        rgba(99, 102, 241, 0.85),
+        rgba(236, 72, 153, 0.75),
+        rgba(245, 158, 11, 0.85),
+        rgba(16, 185, 129, 0.85)
+    );
+    animation: spectrumSpinCalm 8s linear infinite;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.18), 0 0 24px rgba(56, 189, 248, 0.12);
+}
+
+.spectrum-glow-box::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 0.85rem;
+    background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.45),
+        rgba(6, 182, 212, 0.45),
+        rgba(99, 102, 241, 0.45),
+        rgba(236, 72, 153, 0.35),
+        rgba(245, 158, 11, 0.45),
+        rgba(16, 185, 129, 0.45)
+    );
+    filter: blur(8px);
+    opacity: 0.55;
+    z-index: 0;
+    animation: spectrumSpinCalm 8s linear infinite;
+    pointer-events: none;
+}
+
+.spectrum-glow-inner {
+    position: relative;
+    z-index: 1;
+    border-radius: calc(0.75rem - 1.5px);
+}
+
+/* توسيع تأثير البرواز الطيفي ليشمل جميع البطاقات والرسوم البيانية بنفس التناغم */
+.spectrum-card-wrap {
+    position: relative;
+    border-radius: 1rem;
+    padding: 1.5px;
+    background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.85),
+        rgba(6, 182, 212, 0.85),
+        rgba(99, 102, 241, 0.85),
+        rgba(236, 72, 153, 0.75),
+        rgba(245, 158, 11, 0.85),
+        rgba(16, 185, 129, 0.85)
+    );
+    animation: spectrumSpinCalm 8s linear infinite;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.16), 0 0 22px rgba(56, 189, 248, 0.1);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.spectrum-card-wrap:nth-child(even) {
+    animation-delay: -2.5s;
+}
+
+.spectrum-card-wrap:nth-child(3n) {
+    animation-delay: -5s;
+}
+
+.spectrum-card-wrap:hover {
+    box-shadow: 0 0 22px rgba(16, 185, 129, 0.35), 0 0 28px rgba(168, 85, 247, 0.25);
+}
+
+.spectrum-card-inner {
+    position: relative;
+    z-index: 1;
+    border-radius: calc(1rem - 1.5px);
+    height: 100%;
+    width: 100%;
+}
+
+/* ==================================================================== */
+/* 🎨 التصحيح الشامل والنهائي لألوان النصوص، الخلفيات، والشارات في الثيمات */
+/* ==================================================================== */
+
+/* ------------------ 1. الثيم الورقي (Sepia) ------------------ */
+.theme-sepia body { background-color: #f4ecd8 !important; color: #3f2e1e !important; }
+
+/* إصلاح عام لكل النصوص والأزرار والقوائم في الثيم الورقي */
+.theme-sepia input, .theme-sepia select, .theme-sepia button { color: #3f2e1e !important; }
+.theme-sepia select, .theme-sepia input { background-color: #fdf6e3 !important; border-color: #d4c5a9 !important; font-weight: bold; }
+
+/* إجبار ألوان العناوين والنصوص البارزة */
+.theme-sepia [class*="text-white"], .theme-sepia [class*="text-slate-"] { color: #3f2e1e !important; }
+.theme-sepia [class*="text-emerald-"], .theme-sepia [class*="text-teal-"], .theme-sepia [class*="text-cyan-"] { color: #064e3b !important; font-weight: 900 !important; }
+.theme-sepia [class*="text-indigo-"], .theme-sepia [class*="text-sky-"] { color: #1e3a8a !important; font-weight: 900 !important; }
+.theme-sepia [class*="text-amber-"], .theme-sepia [class*="text-yellow-"] { color: #78350f !important; font-weight: 900 !important; }
+.theme-sepia [class*="text-red-"] { color: #7f1d1d !important; font-weight: 900 !important; }
+
+/* خلفيات البطاقات والجداول */
+.theme-sepia .bg-slate-950, .theme-sepia .bg-slate-900, .theme-sepia .bg-slate-800,
+.theme-sepia [class*="bg-slate-"] { background-color: #fdf6e3 !important; border-color: #d4c5a9 !important; }
+
+/* معالجة حاسمة لشارات وحقول الإنجازات (مثل الأزرار البنفسجية والبنية الغامقة في الجداول والبطاقات) */
+.theme-sepia [class*="bg-indigo-"], .theme-sepia [class*="bg-slate-950"], .theme-sepia [class*="bg-amber-950"], .theme-sepia [class*="bg-emerald-950"] {
+    background-color: #faedcd !important;
+    border-color: #d4c5a9 !important;
+    color: #583101 !important;
+}
+.theme-sepia [class*="bg-indigo-"] span, .theme-sepia [class*="bg-slate-950"] span, .theme-sepia [class*="bg-amber-950"] span {
+    color: #583101 !important;
+    font-weight: 900 !important;
+}
+
+/* 🌟 إبراز أسماء السور الكبيرة في خلفية البطاقات (بني ذهبي واضح جداً ومريح) */
+.theme-sepia .opacity-10, .theme-sepia .opacity-20, .theme-sepia .opacity-30, 
+.theme-sepia [class*="text-slate-"][class*="/"] {
+    color: #785a3c !important;
+    opacity: 0.75 !important;
+    font-weight: 900 !important;
+}
+
+/* ------------------ 2. الثيم الفاتح (Light) ------------------ */
+.theme-light body { background-color: #f8fafc !important; color: #0f172a !important; }
+
+.theme-light input, .theme-light select, .theme-light button { color: #0f172a !important; }
+.theme-light select, .theme-light input { background-color: #ffffff !important; border-color: #cbd5e1 !important; font-weight: bold; }
+
+.theme-light [class*="text-white"], .theme-light [class*="text-slate-"] { color: #0f172a !important; }
+.theme-light [class*="text-emerald-"], .theme-light [class*="text-teal-"], .theme-light [class*="text-cyan-"] { color: #047857 !important; font-weight: 900 !important; }
+.theme-light [class*="text-indigo-"], .theme-light [class*="text-sky-"] { color: #1d4ed8 !important; font-weight: 900 !important; }
+.theme-light [class*="text-amber-"], .theme-light [class*="text-yellow-"] { color: #b45309 !important; font-weight: 900 !important; }
+.theme-light [class*="text-red-"] { color: #b91c1c !important; font-weight: 900 !important; }
+
+.theme-light .bg-slate-950, .theme-light .bg-slate-900, .theme-light .bg-slate-800,
+.theme-light [class*="bg-slate-"] { background-color: #ffffff !important; border-color: #cbd5e1 !important; }
+
+/* معالجة شارات وحقول الإنجازات في الثيم الفاتح */
+.theme-light [class*="bg-indigo-"], .theme-light [class*="bg-slate-950"], .theme-light [class*="bg-amber-950"], .theme-light [class*="bg-emerald-950"] {
+    background-color: #e2e8f0 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+.theme-light [class*="bg-indigo-"] span, .theme-light [class*="bg-slate-950"] span, .theme-light [class*="bg-amber-950"] span {
+    color: #0f172a !important;
+    font-weight: 900 !important;
+}
+
+/* إبراز أسماء السور الكبيرة في خلفية البطاقات (رمادي فضي واضح) */
+.theme-light .opacity-10, .theme-light .opacity-20, .theme-light .opacity-30, 
+.theme-light [class*="text-slate-"][class*="/"] {
+    color: #64748b !important;
+    opacity: 0.75 !important;
+    font-weight: 900 !important;
+}
+
+/* حماية الأزرار الرئيسية البارزة (مثل زر حفظ الإنجاز الأخضر) */
+.theme-sepia [class*="bg-emerald-600"], .theme-light [class*="bg-emerald-600"] { 
+    color: #ffffff !important; 
+    background-color: #059669 !important; 
+}
+/* ==================================================================== */
+
+/* === توحيد ألوان العناوين (أخضر زمردي) والأرقام (ذهبي) في بطاقات الإحصائيات لجميع الثيمات === */
+.theme-dark .stat-unified-title, :root .stat-unified-title {
+    color: #34d399 !important;
+    font-weight: 700 !important;
+}
+.theme-dark .stat-unified-number, :root .stat-unified-number {
+    color: #fbbf24 !important;
+    font-weight: 800 !important;
+}
+.theme-light .stat-unified-title {
+    color: #047857 !important;
+    font-weight: 800 !important;
+}
+.theme-light .stat-unified-number {
+    color: #b45309 !important;
+    font-weight: 900 !important;
+}
+.theme-sepia .stat-unified-title {
+    color: #065f46 !important;
+    font-weight: 800 !important;
+}
+.theme-sepia .stat-unified-number {
+    color: #92400e !important;
+    font-weight: 900 !important;
+}
+
+/* === 3. تناسق الرسومات ومشغل الصوت مع الثيمات === */
+
+/* الثيم الفاتح لمشغل الصوت */
+.theme-light audio::-webkit-media-controls-panel { background-color: #f1f5f9 !important; }
+.theme-light audio::-webkit-media-controls-current-time-display,
+.theme-light audio::-webkit-media-controls-time-remaining-display,
+.theme-light audio::-webkit-media-controls-timeline { filter: invert(1) hue-rotate(180deg); }
+
+/* الثيم الورقي لمشغل الصوت */
+.theme-sepia audio::-webkit-media-controls-panel { background-color: #e6d5b8 !important; }
+.theme-sepia audio::-webkit-media-controls-current-time-display,
+.theme-sepia audio::-webkit-media-controls-time-remaining-display { color: #433422 !important; font-weight: bold; }
+
+/* الفلاتر لأيقونات البوصلة والقبلة (إذا كانت صور بيضاء في الثيم الداكن) */
+.theme-light .qibla-compass-icon, .theme-light .graphic-icon { filter: invert(0.8) !important; }
+.theme-sepia .qibla-compass-icon, .theme-sepia .graphic-icon { filter: invert(0.6) sepia(1) hue-rotate(330deg) !important; }
+
+/* متغيرات الثيمات (تعكس ألوان التصميم بضغطة زر) */
+:root, .theme-dark {
+    --slate-50: 248 250 252; --slate-100: 241 245 249; --slate-200: 226 232 240; --slate-300: 203 213 225;
+    --slate-400: 148 163 184; --slate-500: 100 116 139; --slate-600: 71 85 105; --slate-700: 51 65 85;
+    --slate-800: 30 41 59; --slate-900: 15 23 42; --slate-950: 2 6 23;
+    --em-300: 110 231 183; --em-400: 52 211 153; --em-500: 16 185 129; --em-600: 5 150 105;
+    --em-800: 6 95 70; --em-900: 6 78 59; --em-950: 2 44 34;
+}
+
+.theme-light {
+    --slate-950: 248 250 252; --slate-900: 255 255 255; --slate-800: 226 232 240; --slate-700: 203 213 225;
+    --slate-600: 148 163 184; --slate-500: 100 116 139; --slate-400: 71 85 105; --slate-300: 51 65 85;
+    --slate-200: 30 41 59; --slate-100: 15 23 42; --slate-50: 2 6 23;
+    --em-950: 236 253 245; --em-900: 209 250 229; --em-800: 167 243 208; --em-600: 52 211 153;
+    --em-500: 5 150 105; --em-400: 4 120 87; --em-300: 6 78 59;
+}
+
+.theme-sepia {
+    --slate-950: 244 236 216; --slate-900: 253 246 227; --slate-800: 230 213 184; --slate-700: 212 197 169;
+    --slate-600: 194 178 150; --slate-500: 161 124 88; --slate-400: 120 90 60; --slate-300: 92 71 47;
+    --slate-200: 67 52 34; --slate-100: 44 34 30; --slate-50: 26 20 18;
+    --em-950: 255 251 235; --em-900: 254 243 199; --em-800: 253 230 138; --em-600: 245 158 11;
+    --em-500: 217 119 6; --em-400: 180 83 9; --em-300: 146 64 14;
+}
+
+.theme-sepia #leaderboardModal > div,
+.theme-light #leaderboardModal > div {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+}
+
+.theme-sepia #leaderboardModal #modalLbGreetingText,
+.theme-sepia #leaderboardModal #modalLbGreetingText *,
+.theme-light #leaderboardModal #modalLbGreetingText,
+.theme-light #leaderboardModal #modalLbGreetingText * {
+    color: #e2e8f0 !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-card,
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-card {
+    background-color: #0b1220 !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="1"],
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="1"] {
+    background: #291d06 !important;
+    border-color: #fbbf24 !important;
+    color: #fde68a !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="2"],
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="2"] {
+    background: #082032 !important;
+    border-color: #7dd3fc !important;
+    color: #e0f2fe !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="3"],
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="3"] {
+    background: #271508 !important;
+    border-color: #fdba74 !important;
+    color: #fed7aa !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]),
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]) {
+    background: #131c2e !important;
+    border-color: #94a3b8 !important;
+    color: #e2e8f0 !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-card[data-rank="1"],
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-card[data-rank="1"] {
+    background: linear-gradient(110deg, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.08) 65%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border-color: rgba(251, 191, 36, 0.85) !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-card[data-rank="2"],
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-card[data-rank="2"] {
+    background: linear-gradient(110deg, rgba(56, 189, 248, 0.20) 0%, rgba(56, 189, 248, 0.07) 65%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border-color: rgba(125, 211, 252, 0.82) !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-card[data-rank="3"],
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-card[data-rank="3"] {
+    background: linear-gradient(110deg, rgba(251, 146, 60, 0.20) 0%, rgba(251, 146, 60, 0.07) 65%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border-color: rgba(253, 186, 116, 0.82) !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-card:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]),
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-card:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]) {
+    background: linear-gradient(180deg, rgba(148, 163, 184, 0.12) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border-color: rgba(148, 163, 184, 0.36) !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-card,
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-card span,
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-card,
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-card span {
+    color: #f8fafc !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="1"],
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="1"] *,
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="1"],
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="1"] * {
+    background: rgba(245, 158, 11, 0.24) !important;
+    border-color: #fbbf24 !important;
+    color: #fef08a !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="2"],
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="2"] *,
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="2"],
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="2"] * {
+    background: rgba(56, 189, 248, 0.22) !important;
+    border-color: #7dd3fc !important;
+    color: #f0f9ff !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="3"],
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="3"] *,
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="3"],
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill[data-rank="3"] * {
+    background: rgba(251, 146, 60, 0.22) !important;
+    border-color: #fdba74 !important;
+    color: #ffedd5 !important;
+}
+
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]),
+.theme-sepia #leaderboardModal #top10LeaderboardList .lb-rank-pill:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]) *,
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]),
+.theme-light #leaderboardModal #top10LeaderboardList .lb-rank-pill:not([data-rank="1"]):not([data-rank="2"]):not([data-rank="3"]) * {
+    background: rgba(148, 163, 184, 0.16) !important;
+    border-color: #94a3b8 !important;
+    color: #f1f5f9 !important;
+}
+.theme-sepia #leaderboardModal p,
+.theme-light #leaderboardModal p {
+    color: #cbd5e1 !important;
+}
+
+html { transition: background-color 0.5s ease, color 0.5s ease; }    
+@keyframes marqueeArabic {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+.animate-marquee {
+    display: inline-block;
+    white-space: nowrap;
+    animation: marqueeArabic 40s linear infinite; /* جعلنا المدة 25 ثانية لتكون السرعة بطيئة ومريحة جداً */
+    direction: rtl;
+}
+.marquee-container:hover .animate-marquee {
+    animation-play-state: paused;
+}    
+    
+@keyframes pulseGlowCompetitors {
+    0%, 100% { box-shadow: 0 0 4px rgba(16, 185, 129, 0.3), inset 0 0 2px rgba(16, 185, 129, 0.1); }
+    50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.85), inset 0 0 8px rgba(16, 185, 129, 0.4); }
+}
+
+.animate-pulse-competitors { 
+    animation: pulseGlowCompetitors 2.5s infinite ease-in-out; 
+}
+
+@keyframes pulseGlowHeader {
+    0%, 100% { 
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.2), inset 0 0 10px rgba(56, 189, 248, 0.05); 
+        border-color: rgba(56, 189, 248, 0.3);
+    }
+    50% { 
+        box-shadow: 0 0 35px rgba(56, 189, 248, 0.7), inset 0 0 20px rgba(56, 189, 248, 0.25); 
+        border-color: rgba(56, 189, 248, 0.85);
+    }
+}
+
+.animate-pulse-header { 
+    animation: pulseGlowHeader 3s infinite ease-in-out; 
+}    
+.glowing-logo-wrapper {
+    position: relative;
+    border-radius: 14px;
+    padding: 2px;
+    background: linear-gradient(45deg, #f59e0b, #10b981, #38bdf8, #f59e0b);
+    background-size: 300% 300%;
+    animation: none;
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+}
+
+@keyframes pulseGlowComposited {
+    0%, 100% { opacity: 0.45; transform: translateZ(0) scale(1); }
+    50% { opacity: 1; transform: translateZ(0) scale(1.015); }
+}
+
+[class*="animate-pulse-"] {
+    position: relative;
+    isolation: isolate;
+}
+[class*="animate-pulse-"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.65;
+    will-change: opacity, transform;
+    animation: pulseGlowComposited 2.5s infinite ease-in-out;
+}
+.animate-pulse-emerald::after {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.85), inset 0 0 6px rgba(16, 185, 129, 0.45);
+}
+.animate-pulse-cyan::after {
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.85), inset 0 0 6px rgba(6, 182, 212, 0.45);
+}
+.animate-pulse-amber::after {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.85), inset 0 0 6px rgba(245, 158, 11, 0.45);
+}
+.animate-pulse-red::after {
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.85), inset 0 0 6px rgba(239, 68, 68, 0.45);
+}
+
+.badge-gold-glow {
+    animation: borderGlowGold 3s infinite ease-in-out;
+}
+
+.badge-diamond-glow {
+    animation: borderGlowDiamond 3s infinite ease-in-out;
+}
+        @font-face {
+    font-family: 'Cairo Fallback';
+    src: local('Arial'), local('Tahoma');
+    size-adjust: 102%;
+    ascent-override: 112%;
+    descent-override: 42%;
+    line-gap-override: 5%;
+}
+body { font-family: 'Cairo', 'Cairo Fallback', sans-serif; }
+        select option { background-color: #0f172a; color: #f8fafc; }
+        @media print {
+    section,
+    section *,
+    .spectrum-card-wrap,
+    .khatmah-card,
+    [class*="opacity-"],
+    [class*="animate-"] {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        animation: none !important;
+    }
+}
+        /* Custom Scrollbar */
+        .quran-scroll::-webkit-scrollbar { width: 6px; }
+        .quran-scroll::-webkit-scrollbar-track { background: transparent; }
+        .quran-scroll::-webkit-scrollbar-thumb { background-color: #10b981; border-radius: 10px; }
+        
+        /* Audio Player Styling */
+        audio { outline: none; border-radius: 9999px; height: 40px; width: 100%; max-width: 400px;}
+        audio::-webkit-media-controls-panel { background-color: #1e293b; }
+        
+        /* Interactive Ayah Hover */
+        .ayah-text:hover { color: #10b981; transition: color 0.3s; }
+        .ayah-playing { color: #10b981; font-weight: bold; background: rgba(16, 185, 129, 0.1); border-radius: 8px; padding: 0 4px; }
+
+        /* تحدي الحفظ المتقن */
+        .hifz-challenge-active .ayah-hidden-part[data-revealed="false"] {
+            background: rgba(168, 85, 247, 0.25);
+            border-bottom: 2px dashed #a855f7;
+            color: transparent !important;
+            text-shadow: 0 0 12px rgba(192, 132, 252, 0.85);
+            border-radius: 8px;
+            padding: 0 8px;
+            user-select: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .hifz-challenge-active .ayah-hidden-part[data-revealed="false"]:hover {
+            background: rgba(168, 85, 247, 0.4);
+        }
+        .hifz-challenge-active .ayah-hidden-part[data-revealed="true"] {
+            background: rgba(16, 185, 129, 0.18);
+            border-bottom: 2px solid #10b981;
+            color: #6ee7b7 !important;
+            border-radius: 8px;
+            padding: 0 4px;
+            transition: all 0.25s ease;
+        }
+    
+/* === إطارات قوس قزح ناعمة متحركة للسور في الإضافات الذكية === */
+.surah-rainbow-wrap {
+    position: relative;
+    border-radius: 0.85rem;
+    padding: 1.5px;
+    background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.78),
+        rgba(6, 182, 212, 0.78),
+        rgba(99, 102, 241, 0.78),
+        rgba(236, 72, 153, 0.68),
+        rgba(245, 158, 11, 0.78),
+        rgba(16, 185, 129, 0.78)
+    );
+    animation: spectrumSpinCalm 9s linear infinite;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.14), 0 0 16px rgba(99, 102, 241, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.surah-rainbow-wrap:nth-child(even) {
+    animation-delay: -3s;
+}
+.surah-rainbow-wrap:nth-child(3n) {
+    animation-delay: -6s;
+}
+.surah-rainbow-wrap:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.35), 0 0 22px rgba(236, 72, 153, 0.25);
+}
+.surah-rainbow-inner {
+    border-radius: calc(0.85rem - 1.5px);
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 1;
+    background-color: #0f172a;
+}
+
+/* === إطارات متحركة بانسيابية أحادية اللون (مثل حركة قوس قزح) للنوافذ الأربع فوق السور === */
+.mono-flow-emerald {
+    position: relative;
+    border-radius: 0.75rem;
+    padding: 1.5px;
+    background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.2),
+        rgba(52, 211, 153, 0.95),
+        rgba(110, 231, 183, 1),
+        rgba(5, 150, 105, 0.4),
+        rgba(16, 185, 129, 0.2)
+    );
+    animation: spectrumSpinCalm 5s linear infinite;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+}
+.mono-flow-cyan {
+    position: relative;
+    border-radius: 0.75rem;
+    padding: 1.5px;
+    background: conic-gradient(
+        from 0deg,
+        rgba(6, 182, 212, 0.2),
+        rgba(34, 211, 238, 0.95),
+        rgba(103, 232, 249, 1),
+        rgba(8, 145, 178, 0.4),
+        rgba(6, 182, 212, 0.2)
+    );
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -1.25s;
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
+}
+.mono-flow-red {
+    position: relative;
+    border-radius: 0.75rem;
+    padding: 1.5px;
+    background: conic-gradient(
+        from 0deg,
+        rgba(239, 68, 68, 0.2),
+        rgba(248, 113, 113, 0.95),
+        rgba(252, 165, 165, 1),
+        rgba(220, 38, 38, 0.4),
+        rgba(239, 68, 68, 0.2)
+    );
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -2.5s;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+}
+.mono-flow-amber {
+    position: relative;
+    border-radius: 0.75rem;
+    padding: 1.5px;
+    background: conic-gradient(
+        from 0deg,
+        rgba(245, 158, 11, 0.2),
+        rgba(251, 191, 36, 0.95),
+        rgba(253, 224, 71, 1),
+        rgba(217, 119, 6, 0.4),
+        rgba(245, 158, 11, 0.2)
+    );
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -3.75s;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+}
+.mono-flow-inner {
+    border-radius: calc(0.75rem - 1.5px);
+    position: relative;
+    z-index: 1;
+}
+
+/* === إطار قوس قزح ناعم متحرك للنوافذ والشارات المصغرة === */
+.rainbow-pill-wrap {
+    position: relative;
+    display: inline-flex;
+    border-radius: 0.75rem;
+    padding: 1.5px;
+    background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.85),
+        rgba(6, 182, 212, 0.85),
+        rgba(99, 102, 241, 0.85),
+        rgba(236, 72, 153, 0.75),
+        rgba(245, 158, 11, 0.85),
+        rgba(16, 185, 129, 0.85)
+    );
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.18), 0 0 16px rgba(99, 102, 241, 0.12);
+}
+.rainbow-pill-wrap.pill-round {
+    border-radius: 9999px;
+}
+.rainbow-pill-inner {
+    border-radius: calc(0.75rem - 1.5px);
+    position: relative;
+    z-index: 1;
+}
+.rainbow-pill-wrap.pill-round .rainbow-pill-inner {
+    border-radius: 9999px;
+}
+
+/* === توهج ونبض مستمر للأزرار النشطة في الواجهة وزر التنبيه الشرعي من نفس لون الإطار === */
+.animate-pulse-purple::after {
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.85), inset 0 0 8px rgba(168, 85, 247, 0.4);
+}
+
+/* === إطارات العناوين المتوهجة النابضة في الإضافات الذكية بنفس لون الإطار === */
+.smart-title-glow-emerald,
+.smart-title-glow-cyan,
+.smart-title-glow-red,
+.smart-title-glow-amber,
+.smart-title-glow-rose {
+    position: relative;
+    isolation: isolate;
+    border-radius: 0.85rem;
+    padding: 1.5px;
+    animation: none !important;
+}
+.smart-title-glow-emerald::after,
+.smart-title-glow-cyan::after,
+.smart-title-glow-red::after,
+.smart-title-glow-amber::after,
+.smart-title-glow-rose::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    will-change: opacity, transform;
+    animation: pulseGlowComposited 2.6s infinite ease-in-out;
+}
+.smart-title-glow-emerald {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(20, 184, 166, 0.75));
+}
+.smart-title-glow-emerald::after {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.85), inset 0 0 6px rgba(16, 185, 129, 0.45);
+}
+.smart-title-glow-cyan {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.9), rgba(56, 189, 248, 0.75));
+}
+.smart-title-glow-cyan::after {
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.85), inset 0 0 6px rgba(6, 182, 212, 0.45);
+}
+.smart-title-glow-red {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(244, 63, 94, 0.75));
+}
+.smart-title-glow-red::after {
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.85), inset 0 0 6px rgba(239, 68, 68, 0.45);
+}
+.smart-title-glow-amber {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(251, 191, 36, 0.75));
+}
+.smart-title-glow-amber::after {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.85), inset 0 0 6px rgba(245, 158, 11, 0.45);
+}
+.smart-title-glow-rose {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.9), rgba(251, 113, 133, 0.75));
+}
+.smart-title-glow-rose::after {
+    box-shadow: 0 0 20px rgba(244, 63, 94, 0.85), inset 0 0 6px rgba(244, 63, 94, 0.45);
+}
+.smart-title-glow-inner {
+    border-radius: calc(0.85rem - 1.5px);
+}
+
+/* === إطارات خارجية متحركة ناعمة دون أن ينعكس تأثيرها لداخل الإطار === */
+.ext-flow-wrap {
+    position: relative;
+    border-radius: 0.75rem;
+    padding: 1.5px;
+    isolation: isolate;
+}
+.ext-flow-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 0.9rem;
+    filter: blur(7px);
+    opacity: 0.7;
+    z-index: -1;
+    pointer-events: none;
+}
+.ext-flow-inner {
+    position: relative;
+    z-index: 1;
+    border-radius: calc(0.75rem - 1.5px);
+    background-color: #020617;
+}
+
+/* الأخضر الزمردي */
+.ext-flow-emerald {
+    background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.25), rgba(52, 211, 153, 0.95), rgba(110, 231, 183, 1), rgba(5, 150, 105, 0.35), rgba(16, 185, 129, 0.25));
+    animation: spectrumSpinCalm 5s linear infinite;
+}
+.ext-flow-emerald::before {
+    background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.2), rgba(52, 211, 153, 0.85), rgba(110, 231, 183, 0.9), rgba(5, 150, 105, 0.3), rgba(16, 185, 129, 0.2));
+    animation: spectrumSpinCalm 5s linear infinite;
+}
+
+/* السماوي Cyan */
+.ext-flow-cyan {
+    background: conic-gradient(from 0deg, rgba(6, 182, 212, 0.25), rgba(34, 211, 238, 0.95), rgba(103, 232, 249, 1), rgba(8, 145, 178, 0.35), rgba(6, 182, 212, 0.25));
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -1.25s;
+}
+.ext-flow-cyan::before {
+    background: conic-gradient(from 0deg, rgba(6, 182, 212, 0.2), rgba(34, 211, 238, 0.85), rgba(103, 232, 249, 0.9), rgba(8, 145, 178, 0.3), rgba(6, 182, 212, 0.2));
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -1.25s;
+}
+
+/* الأحمر Red */
+.ext-flow-red {
+    background: conic-gradient(from 0deg, rgba(220, 38, 38, 0.25), rgba(239, 68, 68, 0.95), rgba(254, 202, 202, 1), rgba(185, 28, 28, 0.35), rgba(220, 38, 38, 0.25));
+    animation: spectrumSpinCalm 5s linear infinite;
+}
+.ext-flow-red::before {
+    background: conic-gradient(from 0deg, rgba(220, 38, 38, 0.22), rgba(239, 68, 68, 0.9), rgba(254, 202, 202, 0.95), rgba(185, 28, 28, 0.32), rgba(220, 38, 38, 0.22));
+    animation: spectrumSpinCalm 5s linear infinite;
+    opacity: 0.85;
+}
+
+/* الذهبي/العنبري Amber */
+.ext-flow-amber {
+    background: conic-gradient(from 0deg, rgba(245, 158, 11, 0.25), rgba(251, 191, 36, 0.95), rgba(253, 224, 71, 1), rgba(217, 119, 6, 0.35), rgba(245, 158, 11, 0.25));
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -3.75s;
+}
+.ext-flow-amber::before {
+    background: conic-gradient(from 0deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.85), rgba(253, 224, 71, 0.9), rgba(217, 119, 6, 0.3), rgba(245, 158, 11, 0.2));
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -3.75s;
+}
+
+/* الوردي التنبيهي Rose */
+.ext-flow-rose {
+    background: conic-gradient(from 0deg, rgba(244, 63, 94, 0.28), rgba(251, 113, 133, 0.95), rgba(244, 63, 94, 1), rgba(190, 18, 60, 0.35), rgba(244, 63, 94, 0.28));
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -4.2s;
+}
+.ext-flow-rose::before {
+    background: conic-gradient(from 0deg, rgba(244, 63, 94, 0.22), rgba(251, 113, 133, 0.85), rgba(244, 63, 94, 0.92), rgba(190, 18, 60, 0.3), rgba(244, 63, 94, 0.22));
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -4.2s;
+}
+
+/* قوس قزح ناعم خارجي فقط للسور (مراجعة من دون حفظ) */
+.ext-flow-rainbow {
+    background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.85),
+        rgba(6, 182, 212, 0.85),
+        rgba(99, 102, 241, 0.85),
+        rgba(236, 72, 153, 0.78),
+        rgba(245, 158, 11, 0.85),
+        rgba(16, 185, 129, 0.85)
+    );
+    animation: spectrumSpinCalm 7s linear infinite;
+}
+.ext-flow-rainbow::before {
+    background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.55),
+        rgba(6, 182, 212, 0.55),
+        rgba(99, 102, 241, 0.55),
+        rgba(236, 72, 153, 0.48),
+        rgba(245, 158, 11, 0.55),
+        rgba(16, 185, 129, 0.55)
+    );
+    animation: spectrumSpinCalm 7s linear infinite;
+}
+
+/* إطار خارجي متحرك لسور «مراجعة دون حفظ / قراءة» يتغير لونه بتناسق مع الثيمات */
+:root, .theme-dark {
+    --reading-c1: rgba(56, 189, 248, 0.25);
+    --reading-c2: rgba(56, 189, 248, 0.95);
+    --reading-c3: rgba(125, 211, 252, 1);
+    --reading-c4: rgba(2, 132, 199, 0.4);
+    --reading-glow1: rgba(56, 189, 248, 0.22);
+    --reading-glow2: rgba(56, 189, 248, 0.85);
+    --reading-glow3: rgba(125, 211, 252, 0.95);
+}
+.theme-light {
+    --reading-c1: rgba(37, 99, 235, 0.25);
+    --reading-c2: rgba(29, 78, 216, 0.95);
+    --reading-c3: rgba(2, 132, 199, 1);
+    --reading-c4: rgba(30, 64, 175, 0.45);
+    --reading-glow1: rgba(37, 99, 235, 0.2);
+    --reading-glow2: rgba(29, 78, 216, 0.8);
+    --reading-glow3: rgba(2, 132, 199, 0.9);
+}
+.theme-sepia {
+    --reading-c1: rgba(15, 118, 110, 0.28);
+    --reading-c2: rgba(13, 148, 136, 0.95);
+    --reading-c3: rgba(3, 105, 161, 1);
+    --reading-c4: rgba(17, 94, 89, 0.45);
+    --reading-glow1: rgba(15, 118, 110, 0.22);
+    --reading-glow2: rgba(13, 148, 136, 0.82);
+    --reading-glow3: rgba(3, 105, 161, 0.88);
+}
+.ext-flow-reading {
+    background: conic-gradient(
+        from 0deg,
+        var(--reading-c1),
+        var(--reading-c2),
+        var(--reading-c3),
+        var(--reading-c4),
+        var(--reading-c1)
+    );
+    animation: spectrumSpinCalm 6s linear infinite;
+}
+.ext-flow-reading::before,
+.surah-ext-box.ext-flow-reading::before {
+    background: conic-gradient(
+        from 0deg,
+        var(--reading-glow1),
+        var(--reading-glow2),
+        var(--reading-glow3),
+        var(--reading-c4),
+        var(--reading-glow1)
+    );
+    animation: spectrumSpinCalm 6s linear infinite;
+}
+
+/* إطار السور في الخريطة (خارجي فقط بدون انعكاس داخلي) */
+.surah-ext-box {
+    position: relative;
+    border-radius: 0.85rem;
+    padding: 1.5px;
+    isolation: isolate;
+    transition: transform 0.2s ease;
+}
+.surah-ext-box:hover {
+    transform: translateY(-2px) scale(1.03);
+}
+.surah-ext-box::before {
+    content: "";
+    position: absolute;
+    inset: -2.5px;
+    border-radius: 0.95rem;
+    filter: blur(6px);
+    opacity: 0.65;
+    z-index: -1;
+    pointer-events: none;
+}
+.surah-ext-box.ext-flow-emerald::before {
+    background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.2), rgba(52, 211, 153, 0.85), rgba(110, 231, 183, 0.9), rgba(5, 150, 105, 0.3), rgba(16, 185, 129, 0.2));
+    animation: spectrumSpinCalm 5s linear infinite;
+}
+.surah-ext-box.ext-flow-red::before {
+    background: conic-gradient(from 0deg, rgba(220, 38, 38, 0.22), rgba(239, 68, 68, 0.9), rgba(254, 202, 202, 0.95), rgba(185, 28, 28, 0.32), rgba(220, 38, 38, 0.22));
+    animation: spectrumSpinCalm 5s linear infinite;
+    opacity: 0.85;
+}
+.surah-ext-box.ext-flow-amber::before {
+    background: conic-gradient(from 0deg, rgba(245, 158, 11, 0.2), rgba(251, 191, 36, 0.85), rgba(253, 224, 71, 0.9), rgba(217, 119, 6, 0.3), rgba(245, 158, 11, 0.2));
+    animation: spectrumSpinCalm 5s linear infinite;
+}
+.surah-ext-box.ext-flow-rainbow::before {
+    background: conic-gradient(
+        from 0deg,
+        rgba(16, 185, 129, 0.55),
+        rgba(6, 182, 212, 0.55),
+        rgba(99, 102, 241, 0.55),
+        rgba(236, 72, 153, 0.48),
+        rgba(245, 158, 11, 0.55),
+        rgba(16, 185, 129, 0.55)
+    );
+    animation: spectrumSpinCalm 7s linear infinite;
+}
+.surah-ext-plain {
+    border-radius: 0.85rem;
+    padding: 1px;
+    background: rgba(51, 65, 85, 0.75);
+    transition: transform 0.2s ease;
+}
+.surah-ext-plain:hover {
+    transform: translateY(-2px) scale(1.03);
+}
+.surah-ext-inner {
+    border-radius: calc(0.85rem - 1.5px);
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 1;
+    background-color: #0f172a;
+    box-shadow: none !important;
+}
+.surah-ext-box.ext-flow-cyan::before {
+    background: conic-gradient(from 0deg, rgba(6, 182, 212, 0.2), rgba(34, 211, 238, 0.85), rgba(103, 232, 249, 0.9), rgba(8, 145, 178, 0.3), rgba(6, 182, 212, 0.2));
+    animation: spectrumSpinCalm 5s linear infinite;
+    animation-delay: -1.25s;
+}
+/* نبض متوهج من نفس لون الإطار الداخلي لزر مراجعة الآن */
+@keyframes btnInnerRedPulse {
+    0%, 100% {
+        box-shadow: 0 0 4px rgba(239, 68, 68, 0.5), inset 0 0 4px rgba(252, 165, 165, 0.25);
+        border-color: rgba(248, 113, 113, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 16px rgba(239, 68, 68, 0.95), inset 0 0 10px rgba(254, 202, 202, 0.55);
+        border-color: rgba(254, 202, 202, 1);
+    }
+}
+.btn-review-now-pulse {
+    border: 1.5px solid rgba(248, 113, 113, 0.85);
+    animation: btnInnerRedPulse 2s infinite ease-in-out;
+}
+
+/* تثبيت لون نص زر الإضافات الذكية (ذهبي مشرق) في جميع الثيمات */
+#btnSmartAddons,
+#btnSmartAddons span:not(#smartAddonsAlertDot) {
+    color: #fcd34d !important; /* نفس درجة text-amber-300 الذهبية الأصلية */
+    -webkit-text-fill-color: #fcd34d !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important;
+}
+
+#mutafallitStatusPill.mutafallit-status-urgent {
+    background-color: #450a0a !important;
+    color: #fef2f2 !important;
+    border-color: rgba(248, 113, 113, 0.85) !important;
+}
+
+#mutafallitStatusPill.mutafallit-status-ok {
+    background-color: #022c22 !important;
+    color: #ecfdf5 !important;
+    border-color: rgba(52, 211, 153, 0.85) !important;
+}
+
+/* تهدئة تدرجات قوس القزح والألوان الصاخبة داخل لوحة الشرف */
+[id*="leaderboard"] [style*="gradient"],
+[id*="Leaderboard"] [style*="gradient"],
+[class*="leaderboard"] [style*="gradient"],
+[class*="Leaderboard"] [style*="gradient"] {
+    background-image: none !important;
+}
+
+/* توحيد خلفية البطاقات داخل لوحة الشرف بلون داكن هادئ */
+[id*="leaderboard"] [class*="rounded-2xl"],
+[id*="leaderboard"] [class*="rounded-xl"],
+[id*="leaderboard"] [class*="rounded-2xl"],
+[id*="leaderboard"] [class*="rounded-xl"] {
+    background-color: #0f172a !important;
+    background-image: none !important;
+}
+
+/* تهدئة شارات النقاط والمراكز داخل لوحة الشرف */
+[id*="leaderboard"] [class*="rounded-full"],
+[id*="leaderboard"] [class*="rounded-full"] {
+    background-image: none !important;
+}
+
+#btnSmartAddons, #btnSmartAddons span:not(#smartAddonsAlertDot),
+#btnMushafSmartAddons, #btnMushafSmartAddons span:not(#mushafSmartDot) {
+    color: #fcd34d !important;
+    -webkit-text-fill-color: #fcd34d !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important;
+}
+
+#quranSubHeader .smart-addons-pill-btn {
+    padding: 0.375rem 0.95rem;
+    font-size: 0.8125rem;
+}
+
+#quranSubHeader #btnQuranMutashabihat {
+    padding: 0.375rem 0.95rem;
+    font-size: 0.8125rem;
+}
+
+/* توهج أيقونة البرنامج المتدرج مع لمعة داخلية سريعة */
+.app-icon-glow {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #1e1e24 10%, #050505 60%);
+  background-size: 200% 200%;
+  animation: app-icon-gradient-shift 5s ease-in-out infinite;
+}
+
+.app-icon-glow::before,
+.app-icon-glow::after {
+  --size: 4px;
+  content: "";
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  width: calc(100% + var(--size));
+  height: calc(100% + var(--size));
+  border-radius: inherit;
+  background: radial-gradient(circle at 0 0, hsl(27deg 93% 60%), transparent),
+    radial-gradient(circle at 100% 0, #00a6ff, transparent),
+    radial-gradient(circle at 0 100%, #ff0056, transparent),
+    radial-gradient(circle at 100% 100%, #6500ff, transparent);
+  pointer-events: none;
+}
+
+.app-icon-glow::after {
+  --size: 3px;
+  z-index: -1;
+}
+
+.app-icon-glow::before {
+  --size: 8px;
+  z-index: -2;
+  filter: blur(10px);
+  animation: app-icon-blur-anim 3s ease-in-out alternate infinite;
+}
+
+.app-icon-img-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.app-icon-img-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(254, 243, 199, 0.55) 0%,
+    rgba(251, 191, 36, 0.22) 28%,
+    rgba(56, 189, 248, 0.12) 48%,
+    transparent 70%
+  );
+  transform: scale(0.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  animation: appIconCenterPulse 1.7s ease-out infinite;
+}
+
+@keyframes appIconCenterPulse {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  42% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes app-icon-blur-anim {
+  to {
+    filter: blur(15px);
+    transform: scale(1.06);
+  }
+}
+
+@keyframes app-icon-gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulseZoomLabel {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.14);
+    }
+}
+
+/* تأثير نبض التكبير/التصغير لكلمة وأيقونة زر التكبير */
+button[onclick*="openExpandedChartModal"] span {
+    display: inline-block;
+    animation: pulseZoomLabel 2.2s ease-in-out infinite;
+    transform-origin: center;
+}
+
+button[onclick*="openExpandedChartModal"] span:last-child {
+    animation-delay: 0.15s;
+}
+
+/* عند تمرير الماوس يثبت بحجم واضح */
+button[onclick*="openExpandedChartModal"]:hover span {
+    animation-play-state: paused;
+    transform: scale(1.12);
+}
+
+.theme-light .text-rose-400,
+.theme-sepia .text-rose-400 {
+    color: #e11d48 !important;
+}
+
+/* ===== أزرار الهيدر في الوضع الداكن ===== */
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReview) button,
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReview) button * {
+    color: #fda4af !important;
+}
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReview) button {
+    border-color: rgba(251, 113, 133, 0.4) !important;
+    background-color: rgba(244, 63, 94, 0.12) !important;
+}
+
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleHifz) button,
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleHifz) button * {
+    color: #fcd34d !important;
+}
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleHifz) button {
+    border-color: rgba(251, 191, 36, 0.4) !important;
+    background-color: rgba(245, 158, 11, 0.12) !important;
+}
+
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReading) button,
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReading) button * {
+    color: #7dd3fc !important;
+}
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitleReading) button {
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    background-color: rgba(14, 165, 233, 0.12) !important;
+}
+
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitlePrayer) button,
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitlePrayer) button * {
+    color: #6ee7b7 !important;
+}
+html:not(.theme-light):not(.theme-sepia) body:not(.theme-light):not(.theme-sepia) .spectrum-card-wrap:has(#chartTitlePrayer) button {
+    border-color: rgba(52, 211, 153, 0.4) !important;
+    background-color: rgba(16, 185, 129, 0.12) !important;
+}
+
+/* ===== أزرار الهيدر في الثيم الفاتح والورقي ===== */
+html.theme-light .spectrum-card-wrap:has(#chartTitleReview) button,
+html.theme-sepia .spectrum-card-wrap:has(#chartTitleReview) button,
+body.theme-light .spectrum-card-wrap:has(#chartTitleReview) button,
+body.theme-sepia .spectrum-card-wrap:has(#chartTitleReview) button {
+    color: #be123c !important;
+    border-color: rgba(225, 29, 72, 0.4) !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html.theme-light .spectrum-card-wrap:has(#chartTitleHifz) button,
+html.theme-sepia .spectrum-card-wrap:has(#chartTitleHifz) button,
+body.theme-light .spectrum-card-wrap:has(#chartTitleHifz) button,
+body.theme-sepia .spectrum-card-wrap:has(#chartTitleHifz) button {
+    color: #b45309 !important;
+    border-color: rgba(217, 119, 6, 0.4) !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html.theme-light .spectrum-card-wrap:has(#chartTitleReading) button,
+html.theme-sepia .spectrum-card-wrap:has(#chartTitleReading) button,
+body.theme-light .spectrum-card-wrap:has(#chartTitleReading) button,
+body.theme-sepia .spectrum-card-wrap:has(#chartTitleReading) button {
+    color: #0369a1 !important;
+    border-color: rgba(2, 132, 199, 0.4) !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html.theme-light .spectrum-card-wrap:has(#chartTitlePrayer) button,
+html.theme-sepia .spectrum-card-wrap:has(#chartTitlePrayer) button,
+body.theme-light .spectrum-card-wrap:has(#chartTitlePrayer) button,
+body.theme-sepia .spectrum-card-wrap:has(#chartTitlePrayer) button {
+    color: #047857 !important;
+    border-color: rgba(5, 150, 105, 0.4) !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.glowing-logo-wrapper .app-icon-img-box::after {
+  animation-name: appIconCenterPulse !important;
+  animation-duration: 1.7s !important;
+  animation-timing-function: ease-out !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+}
+
+/* إيقاف جميع الحركات والانتقالات في وضع perf-lite على جميع الثيمات */
+html.perf-lite *,
+html.perf-lite *::before,
+html.perf-lite *::after {
+  animation-name: none !important;
+  animation-duration: 0s !important;
+  animation-play-state: paused !important;
+  transition-property: none !important;
+  transition-duration: 0s !important;
+}
+
+/* ===== ضبط هيدر بطاقات الشارتات في الجوال لمنع خروج الأزرار ===== */
+@media (max-width: 640px) {
+    .spectrum-card-wrap,
+    .spectrum-card-inner {
+        max-width: 100% !important;
+        overflow: hidden !important;
+    }
+
+    /* السماح للهيدر بالالتفاف لسطرين بترتيب مريح في الجوال */
+    .spectrum-card-inner > div:first-child {
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+
+    /* العنوان ياخذ سطره بوضوح بدون مزاحمة الأزرار */
+    .spectrum-card-inner > div:first-child > h3 {
+        font-size: 0.95rem !important;
+        white-space: normal !important;
+        max-width: 100% !important;
+    }
+
+    /* حاوية الأزرار تبقى داخل حدود اللوحة وتلف أو تمرر بسلاسة */
+    .spectrum-card-inner > div:first-child > div {
+        flex-wrap: wrap !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+    }
+
+    .spectrum-card-inner > div:first-child button {
+        padding: 4px 8px !important;
+        font-size: 0.7rem !important;
+    }
+
+    /* إبقاء أزرار عمود الإجراء في صف أفقي واحد ومنع قصها في RTL */
+    #entriesTableBody td,
+    #entriesTableBody th,
+    #entriesTableBody tr ~ tr ~ tr {
+        padding: 8px 6px !important;
+        font-size: 0.75rem !important;
+    }
+
+    #entriesTableBody td:last-child {
+        overflow: visible !important;
+        width: auto !important;
+        min-width: 175px !important;
+        max-width: none !important;
+        position: static !important;
+        padding-inline: 8px !important;
+    }
+
+    #entriesTableBody td:last-child > div {
+        display: inline-flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 5px !important;
+        width: max-content !important;
+        max-width: none !important;
+        overflow: visible !important;
+    }
+
+    #entriesTableBody td:last-child button,
+    #entriesTableBody td:last-child span,
+    #entriesTableBody td:last-child a {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        white-space: nowrap !important;
+        font-size: 0.7rem !important;
+        padding: 3px 6px !important;
+    }
+}
+
+/* ===== إضاءة ولمعة متحركة سلسة على إطار "القرآن الكريم" (#appBadge) ===== */
+@keyframes quranBorderFlow {
+    0%, 100% {
+        border-color: rgba(16, 185, 129, 0.55);
+        outline: 1px solid rgba(110, 231, 183, 0.12);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(110, 231, 183, 0.95);
+        outline: 1px solid rgba(110, 231, 183, 0.32);
+        outline-offset: 1px;
+    }
+}
+
+/* وضوح أنسب للحدود في الثيم الفاتح والورقي */
+.theme-light #appBadge,
+.theme-sepia #appBadge {
+    border-color: rgba(5, 150, 105, 0.65);
+}
+
+@keyframes quranBadgeShine {
+    0% {
+        transform: translateX(-150%) skewX(-22deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.65;
+    }
+    60% {
+        opacity: 0.2;
+    }
+    100% {
+        transform: translateX(240%) skewX(-22deg);
+        opacity: 0;
+    }
+}
+
+#appBadge {
+    position: relative;
+    overflow: hidden;
+    box-shadow: none !important;
+    border-radius: 0.75rem;
+    animation: quranBorderFlow 3.4s ease-in-out infinite;
+    will-change: opacity, transform;
+}
+
+#appBadge::after {
+    content: "";
+    position: absolute;
+    top: -35%;
+    left: 0;
+    width: 55%;
+    height: 170%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(167, 243, 208, 0.32),
+        rgba(255, 255, 255, 0.6),
+        transparent
+    );
+    pointer-events: none;
+    animation: quranBadgeShine 4s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.theme-light #appBadge::after,
+.theme-sepia #appBadge::after {
+    opacity: 0.4;
+}
+
+/* ===== حركات الإطارات الانسيابية واللمعة الداخلية للشارات ===== */
+@keyframes khatmahReviewFlow {
+    0%, 100% {
+        border-color: rgba(251, 191, 36, 0.55);
+        outline: 1px solid rgba(253, 230, 138, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(253, 230, 138, 0.92);
+        outline: 1px solid rgba(253, 230, 138, 0.34);
+        outline-offset: 1px;
+    }
+}
+
+@keyframes khatmahHifzFlow {
+    0%, 100% {
+        opacity: 0.45;
+        transform: translateZ(0) scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: translateZ(0) scale(1.015);
+    }
+}
+
+@keyframes badgeLightSweep {
+    0% {
+        transform: translateX(-150%) skewX(-22deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.65;
+    }
+    60% {
+        opacity: 0.2;
+    }
+    100% {
+        transform: translateX(240%) skewX(-22deg);
+        opacity: 0;
+    }
+}
+
+/* 1. شارة ختمة المراجعة */
+#murWerdKhatmatBadge {
+    position: relative;
+    overflow: hidden;
+    animation: khatmahReviewFlow 3.4s ease-in-out infinite;
+    will-change: opacity, transform;
+}
+#murWerdKhatmatBadge::after {
+    content: "";
+    position: absolute;
+    top: -35%;
+    left: 0;
+    width: 60%;
+    height: 170%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(253, 230, 138, 0.28),
+        rgba(255, 255, 255, 0.55),
+        transparent
+    );
+    pointer-events: none;
+    animation: badgeLightSweep 4s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+/* 2. شارة ختمة الحفظ */
+#hifzKhatmatBadge {
+    position: relative;
+    overflow: hidden;
+    animation: khatmahHifzFlow 3.4s ease-in-out infinite;
+    will-change: opacity, transform;
+}
+#hifzKhatmatBadge::after {
+    content: "";
+    position: absolute;
+    top: -35%;
+    left: 0;
+    width: 60%;
+    height: 170%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(165, 180, 252, 0.28),
+        rgba(255, 255, 255, 0.55),
+        transparent
+    );
+    pointer-events: none;
+    animation: badgeLightSweep 4s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+/* ===== إضاءة ولمعة مستقلة لشارة الختمة الشاملة (#totalKhatmatBadge) ===== */
+@keyframes totalKhatmahBorderPulse {
+    0%, 100% {
+        border-color: rgba(52, 211, 153, 0.65);
+        outline: 1px solid rgba(110, 231, 183, 0.16);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(110, 231, 183, 0.95);
+        outline: 1px solid rgba(110, 231, 183, 0.36);
+        outline-offset: 1px;
+    }
+}
+
+@keyframes totalKhatmahShineSweep {
+    0% {
+        transform: translateX(-150%) skewX(-22deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.65;
+    }
+    60% {
+        opacity: 0.2;
+    }
+    100% {
+        transform: translateX(240%) skewX(-22deg);
+        opacity: 0;
+    }
+}
+
+#totalKhatmatBadge {
+    position: relative !important;
+    overflow: hidden !important;
+    animation: totalKhatmahBorderPulse 3.4s ease-in-out infinite !important;
+    will-change: opacity, transform;
+}
+
+#totalKhatmatBadge::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -35% !important;
+    left: 0 !important;
+    width: 60% !important;
+    height: 170% !important;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(110, 231, 183, 0.28),
+        rgba(255, 255, 255, 0.58),
+        transparent
+    ) !important;
+    pointer-events: none !important;
+    animation: totalKhatmahShineSweep 4s ease-in-out infinite !important;
+    will-change: transform, opacity;
+}
+
+.theme-light #totalKhatmatBadge::after,
+.theme-sepia #totalKhatmatBadge::after {
+    opacity: 0.4 !important;
+}
+
+html.perf-lite #totalKhatmatBadge,
+html.perf-lite #totalKhatmatBadge::before,
+html.perf-lite #totalKhatmatBadge::after {
+  animation: none !important;
+  animation-name: none !important;
+  animation-duration: 0s !important;
+  animation-play-state: paused !important;
+  will-change: auto !important;
+}
+
+/* ===== لمعة داخلية وحركة إطار ناعمة لشارة أيام الاستمرارية النشطة فقط ===== */
+@keyframes streakPillBorderFlow {
+    0%, 100% {
+        border-color: rgba(16, 185, 129, 0.55);
+        outline: 1px solid rgba(110, 231, 183, 0.14);
+        outline-offset: 0px;
+    }
+    50% {
+        border-color: rgba(110, 231, 183, 0.95);
+        outline: 1px solid rgba(110, 231, 183, 0.36);
+        outline-offset: 1px;
+    }
+}
+
+.streak-pill-glow {
+    position: relative !important;
+    overflow: hidden !important;
+    animation: streakPillBorderFlow 3.4s ease-in-out infinite !important;
+    will-change: opacity, transform;
+}
+
+.streak-pill-glow::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -35% !important;
+    left: 0 !important;
+    width: 55% !important;
+    height: 170% !important;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(110, 231, 183, 0.25),
+        rgba(255, 255, 255, 0.55),
+        transparent
+    ) !important;
+    pointer-events: none !important;
+    animation: badgeLightSweep 4s ease-in-out infinite !important;
+    will-change: transform, opacity;
+}
+
+/* تهدئة اللمعة في الثيم الفاتح والورقي */
+.theme-light .streak-pill-glow::after,
+.theme-sepia .streak-pill-glow::after {
+    opacity: 0.4 !important;
+}
+
+/* ===== لمعة داخلية وحركة إطار ناعمة للشارات الصغيرة داخل بطاقات الإنجاز ===== */
+@keyframes achievementPillFlow {
+    0%, 100% {
+        opacity: 0.45;
+        transform: translateZ(0) scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: translateZ(0) scale(1.015);
+    }
+}
+
+.achievement-pill-shine {
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+.achievement-pill-shine::before {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    border-radius: inherit !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    pointer-events: none !important;
+    will-change: opacity, transform;
+    animation: achievementPillFlow 3.4s ease-in-out infinite !important;
+}
+
+.achievement-pill-shine::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -35% !important;
+    left: 0 !important;
+    width: 60% !important;
+    height: 170% !important;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.52),
+        transparent
+    ) !important;
+    pointer-events: none !important;
+    animation: badgeLightSweep 4s ease-in-out infinite !important;
+    will-change: transform, opacity;
+}
+
+/* تهدئة اللمعة في الثيم الفاتح والورقي */
+.theme-light .achievement-pill-shine::after,
+.theme-sepia .achievement-pill-shine::after {
+    opacity: 0.4 !important;
+}
+
+/* ===== لمعة داخلية وحركة إطار ناعمة للشارات الصغيرة وزر مشاركة اللوحة ===== */
+#btnShareLeaderboard::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -35% !important;
+    left: 0 !important;
+    width: 60% !important;
+    height: 170% !important;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.24),
+        rgba(255, 255, 255, 0.55),
+        transparent
+    ) !important;
+    pointer-events: none !important;
+    animation: badgeLightSweep 4s ease-in-out infinite !important;
+    will-change: transform, opacity;
+}
+
+/* تهدئة اللمعة في الثيم الفاتح والورقي */
+.theme-light .achievement-pill-shine::after,
+.theme-sepia .achievement-pill-shine::after,
+.theme-light #btnShareLeaderboard::after,
+.theme-sepia #btnShareLeaderboard::after {
+    opacity: 0.4 !important;
+}
+
+/* ===== تنظيف وتخفيف الجوال: إبقاء اللمعة على العناصر الأساسية فقط وتخفيف blur ===== */
+@media (max-width: 768px) {
+    .achievement-pill-shine::after {
+        display: none !important;
+        animation: none !important;
+        will-change: auto !important;
+    }
+
+    #murWerdKhatmatBadge,
+    #hifzKhatmatBadge,
+    #totalKhatmatBadge,
+    .streak-pill-glow,
+    #btnToggleSubHeader,
+    #btnFullscreenToggle,
+    #quranTopHeader button[onclick*="shareApp()"],
+    #btnShareLeaderboard,
+    #userCurrentReaderBadge,
+    button[onclick*="toggleLeaderboardModal()"] {
+        will-change: auto !important;
+    }
+
+    #murWerdKhatmatBadge::after,
+    #hifzKhatmatBadge::after,
+    #totalKhatmatBadge::after,
+    .streak-pill-glow::after,
+    #btnToggleSubHeader::after,
+    #btnFullscreenToggle::after,
+    #quranTopHeader button[onclick*="shareApp()"]::after,
+    #btnShareLeaderboard::after,
+    #userCurrentReaderBadge::after,
+    button[onclick*="toggleLeaderboardModal()"]::after {
+        display: block !important;
+        opacity: 0.25 !important;
+        animation: badgeLightSweep 7s ease-in-out infinite !important;
+        will-change: auto !important;
+    }
+
+    html.perf-lite .spectrum-glow-box::before,
+    html.perf-lite .ext-flow-wrap::before,
+    html.perf-lite .surah-ext-box::before {
+        filter: none !important;
+        opacity: 0 !important;
+        animation: none !important;
+    }
+
+    .app-icon-glow::before {
+        filter: blur(10px) !important;
+        opacity: 0.95 !important;
+        z-index: 0 !important;
+        animation: app-icon-blur-anim 3s ease-in-out alternate infinite !important;
+    }
+
+    html.perf-lite .spectrum-glow-box,
+    html.perf-lite .spectrum-card-wrap,
+    html.perf-lite .surah-rainbow-wrap,
+    html.perf-lite .mono-flow-emerald,
+    html.perf-lite .mono-flow-cyan,
+    html.perf-lite .mono-flow-red,
+    html.perf-lite .mono-flow-amber,
+    html.perf-lite .ext-flow-emerald,
+    html.perf-lite .ext-flow-cyan,
+    html.perf-lite .ext-flow-red,
+    html.perf-lite .ext-flow-amber,
+    html.perf-lite .ext-flow-rainbow,
+    html.perf-lite .ext-flow-reading,
+    html.perf-lite .rainbow-pill-wrap {
+        animation-duration: 14s !important;
+        box-shadow: none !important;
+    }
+
+    html.perf-lite .surah-ext-box,
+    html.perf-lite .surah-ext-plain,
+    html.perf-lite .surah-rainbow-wrap,
+    html.perf-lite .smart-close-pulse,
+    html.perf-lite .btn-review-now-pulse,
+    html.perf-lite button[onclick*="openExpandedChartModal"] span {
+        will-change: auto !important;
+    }
+
+    html.perf-lite .smart-close-pulse,
+    html.perf-lite .btn-review-now-pulse {
+        animation-duration: 4s !important;
+    }
+
+    html.perf-lite #backToTopBtn {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+
+/* لون مميز للراوي داخل البانر فقط دون التأثير على الثيمات الأخرى */
+.marquee-container .hadith-narrator {
+  color: #fde68a; /* ذهبي فاتح دافئ واضح على الخلفية الداكنة */
+  opacity: 0.92;
+}
+
+@keyframes arrowUpFloatOnly {
+    0%, 100% {
+        transform: translateY(1.5px);
+    }
+    50% {
+        transform: translateY(-2.5px);
+    }
+}
+
+/* تغيير خلفية شارة القراءة داخل الجدول في الثيم الفاتح والورقي */
+html.theme-light #entriesTableBody .bg-sky-950,
+html.theme-light #entriesTableBody .bg-sky-900,
+html.theme-light #entriesTableBody .bg-blue-950,
+html.theme-light #entriesTableBody .bg-blue-900,
+body.theme-light #entriesTableBody .bg-sky-950,
+body.theme-light #entriesTableBody .bg-sky-900,
+body.theme-light #entriesTableBody .bg-blue-950,
+body.theme-light #entriesTableBody .bg-blue-900,
+[data-theme="light"] #entriesTableBody .bg-sky-950,
+[data-theme="light"] #entriesTableBody .bg-blue-950 {
+  background: #e0f2fe !important;
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+}
+
+html.theme-sepia #entriesTableBody .bg-sky-950,
+html.theme-sepia #entriesTableBody .bg-sky-900,
+html.theme-sepia #entriesTableBody .bg-blue-950,
+html.theme-sepia #entriesTableBody .bg-blue-900,
+body.theme-sepia #entriesTableBody .bg-sky-950,
+body.theme-sepia #entriesTableBody .bg-sky-900,
+body.theme-sepia #entriesTableBody .bg-blue-950,
+body.theme-sepia #entriesTableBody .bg-blue-900,
+[data-theme="sepia"] #entriesTableBody .bg-sky-950,
+[data-theme="sepia"] #entriesTableBody .bg-blue-950 {
+  background: #fef3c7 !important;
+  background-color: #fef3c7 !important;
+  color: #b45309 !important;
+}
+
+.ayah-mutashabih-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.ayah-mutashabih-badge:hover {
+  transform: scale(1.06);
+  background: rgba(245, 158, 11, 0.25);
+}
+
+body.hide-ayah-mutashabih-badges .ayah-mutashabih-badge {
+  display: none !important;
+}
+
+.jdt-verse-box {
+    font-family: 'Amiri Quran', 'Amiri', serif !important;
+    font-weight: 400 !important;
+    font-size: 21px !important;
+    line-height: 2.3 !important;
+    word-spacing: 0.05em;
+}
+
+.ayah-text.ayah-playing {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(245, 158, 11, 0.16));
+    color: #fef08a !important;
+    border-radius: 0.65rem;
+    padding: 0.15rem 0.45rem;
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.55), 0 4px 16px rgba(16, 185, 129, 0.18);
+    transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.quran-ayah-active .ayah-number,
+.quran-ayah-active [data-ayah-num] {
+    color: #34d399 !important;
+    font-weight: 800;
+}
+
+/* مؤثرات النبض واللمعة لأيقونة التثبيت وزر التثبيت السفلي */
+@keyframes pwaIconNudgeGlow {
+  0%, 68%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    box-shadow:
+      0 0 0 0 rgba(251, 191, 36, 0.35),
+      0 6px 18px rgba(0, 0, 0, 0.4);
+  }
+  74% {
+    transform: translateY(-2px) rotate(-6deg) scale(1.07);
+    box-shadow:
+      0 0 0 6px rgba(251, 191, 36, 0.14),
+      0 0 18px rgba(251, 191, 36, 0.45);
+  }
+  79% {
+    transform: translateY(-2px) rotate(6deg) scale(1.07);
+    box-shadow:
+      0 0 0 9px rgba(251, 191, 36, 0.05),
+      0 0 22px rgba(251, 191, 36, 0.5);
+  }
+  84% {
+    transform: translateY(-1px) rotate(-4deg) scale(1.04);
+  }
+  89% {
+    transform: translateY(-1px) rotate(4deg) scale(1.02);
+  }
+}
+
+@keyframes pwaIconSheen {
+  0%, 62% {
+    transform: translateX(-160%) skewX(-25deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.85;
+  }
+  92%, 100% {
+    transform: translateX(220%) skewX(-25deg);
+    opacity: 0;
+  }
+}
+@keyframes pulse-rose {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+  50% { box-shadow: 0 0 14px 3px rgba(244, 63, 94, 0.25); }
+}
+.animate-pulse-rose {
+  animation: pulse-rose 2s ease-in-out infinite;
+}
+/* الوضع العائم فوق مُتَنَافِسُونَ */
+#pwa-install-wrap:not(.pwa-docked):not(.pwa-installed-hide) {
+  position: fixed !important;
+  top: 158px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 60 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#pwa-install-wrap:not(.pwa-docked) #pwa-install-btn:not(.hidden) {
+  position: relative !important;
+  overflow: hidden !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 46px !important;
+  height: 46px !important;
+  transform-origin: center center !important;
+  border-color: rgba(251, 191, 36, 0.5) !important;
+  animation: pwaIconNudgeGlow 3.6s ease-in-out infinite !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+#pwa-install-wrap:not(.pwa-docked) #pwa-install-btn:not(.hidden) svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+#pwa-install-wrap:not(.pwa-docked) #pwa-install-btn:not(.hidden)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 55% !important;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(253, 224, 71, 0.45),
+    transparent
+  ) !important;
+  animation: pwaIconSheen 3.6s ease-in-out infinite !important;
+  pointer-events: none !important;
+}
+
+#pwa-install-wrap:not(.pwa-docked) .pwa-docked-label {
+  display: none !important;
+}
+
+/* الوضع الثابت في منتصف الأسفل بعد الضغط على × (زر واحد فقط) */
+#pwa-install-wrap.pwa-docked:not(.pwa-installed-hide) {
+  position: relative !important;
+  inset: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  transform: none !important;
+  float: none !important;
+  align-self: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 14px auto 18px !important;
+  padding: 0 16px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+
+#pwa-install-wrap.pwa-docked #pwa-install-btn:not(.hidden) {
+  position: relative !important;
+  width: auto !important;
+  height: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 8px 16px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(251, 191, 36, 0.45) !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #fcd34d !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  animation: pwaIconNudgeGlow 3.6s ease-in-out infinite !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#pwa-install-wrap.pwa-docked #pwa-install-btn:not(.hidden)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 55% !important;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(253, 224, 71, 0.45),
+    transparent
+  ) !important;
+  animation: pwaIconSheen 3.6s ease-in-out infinite !important;
+  pointer-events: none !important;
+}
+
+#pwa-install-wrap.pwa-docked .pwa-docked-label {
+  display: inline !important;
+}
+
+#pwa-install-wrap.pwa-docked #pwa-install-close {
+  display: none !important;
+}
+
+/* زر الإغلاق × بحجم أصغر ومتناسق مع أيقونة التثبيت */
+#pwa-install-close {
+  position: absolute !important;
+  top: -5px !important;
+  right: -5px !important;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 9999px !important;
+  background: rgba(15, 23, 42, 0.95) !important;
+  border: 1px solid rgba(148, 163, 184, 0.5) !important;
+  color: #e2e8f0 !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 65 !important;
+  pointer-events: auto !important;
+}
+
+#pwa-install-close:hover {
+  background: rgba(239, 68, 68, 0.9) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+
+/* إخفاء نهائي عند التثبيت أو في وضع التطبيق المثبت */
+.pwa-installed-hide,
+#pwa-install-wrap.pwa-installed-hide,
+#pwa-install-wrap:has(#pwa-install-btn.hidden),
+#pwa-install-wrap.pwa-installed-hide #pwa-install-close,
+#pwa-install-wrap:has(#pwa-install-btn.hidden) #pwa-install-close {
+  display: none !important;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  #pwa-install-wrap,
+  #pwa-install-btn,
+  #pwa-install-close,
+  #pwa-bottom-install-box {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
