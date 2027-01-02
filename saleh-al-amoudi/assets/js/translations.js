@@ -2253,7 +2253,27 @@ function resetDataDrawer(silent) {
                 }
             };
 
-            window.syncFuturRangeButtons = function syncFuturRangeButtons(activeMode) {
+            window.promptFuturCustomDays = function promptFuturCustomDays(isSmart) {
+    try {
+        var cur = Number(window._futurHeatmapMode);
+        var defVal = (cur && !isNaN(cur) && cur !== 30 && cur !== 90) ? String(cur) : '7';
+        var ans = window.prompt('أدخل عدد الأيام للعرض (مثلاً: 7، 14، 180، 365):', defVal);
+        if (ans === null) return;
+        var cleaned = String(ans).replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).trim();
+        var num = Math.floor(Number(cleaned));
+        if (!num || isNaN(num) || num < 1) {
+            window.alert('الرجاء إدخال رقم أيام صحيح (1 أو أكثر).');
+            return;
+        }
+        if (num > 3650) num = 3650;
+        if (isSmart && typeof window.__smartSetFuturRange === 'function') {
+            window.__smartSetFuturRange(num);
+        } else if (typeof window.renderFuturEcg === 'function') {
+            window.renderFuturEcg(num);
+        }
+    } catch (_) {}
+};
+window.syncFuturRangeButtons = function syncFuturRangeButtons(activeMode) {
                 var currentMode = String(activeMode || window._futurHeatmapMode || 30);
                 var allRangeButtons = document.querySelectorAll('.futur-range-btn, [data-futur-range]');
                 for (var b = 0; b < allRangeButtons.length; b++) {
@@ -2340,7 +2360,7 @@ function resetDataDrawer(silent) {
                     var dt = Math.min(0.05, (ts - lastTime) / 1000);
                     lastTime = ts;
 
-                    window._futurLiveShiftPx += dt * 52;
+                    window._futurLiveShiftPx += dt * 95;
 
                     if (typeof window.renderFuturEcg === 'function') {
                         window.renderFuturEcg(window._futurHeatmapMode || 30, true, ts);
@@ -2451,7 +2471,8 @@ function resetDataDrawer(silent) {
                         '<button type="button" data-futur-range="30" onclick="window.renderFuturEcg && window.renderFuturEcg(30)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">30 يوم</button>' +
                         '<button type="button" data-futur-range="90" onclick="window.renderFuturEcg && window.renderFuturEcg(90)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">90 يوم</button>' +
                         '<button type="button" data-futur-range="year" onclick="window.renderFuturEcg && window.renderFuturEcg(\'year\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">السنة</button>' +
-                        '<button type="button" data-futur-range="all" onclick="window.renderFuturEcg && window.renderFuturEcg(\'all\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">الكل</button>' +
+                                                    '<button type="button" data-futur-range="all" onclick="window.renderFuturEcg && window.renderFuturEcg(\'all\')" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">الكل</button>' +
+                            '<button type="button" data-futur-range="custom" onclick="window.promptFuturCustomDays && window.promptFuturCustomDays(false)" class="futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer">مخصص</button>' +
                     '</div>' +
                     '<button type="button" id="futurModalLiveBtn" onclick="window.toggleFuturLivePulse && window.toggleFuturLivePulse()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer">' +
                         '<span id="futurModalLiveIcon">▶</span>' +
@@ -6369,3 +6390,27 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 initApp();
+/* __sePatchSyncFuturCustomV66 */
+(function(){
+  var _origSync = window.syncFuturRangeButtons;
+  window.syncFuturRangeButtons = function(activeMode) {
+    if (typeof _origSync === 'function') _origSync(activeMode);
+    var mStr = String(activeMode || '');
+    var isCustom = (mStr !== '30' && mStr !== '90' && mStr !== 'year' && mStr !== 'all' && /^\d+$/.test(mStr));
+    var btns = document.querySelectorAll('[data-futur-range="custom"], [data-smart-range="custom"]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      b.textContent = isCustom ? ('مخصص (' + mStr + ')') : 'مخصص';
+      var isSmartBtn = b.hasAttribute('data-smart-range');
+      if (isSmartBtn) {
+        b.className = isCustom
+          ? 'smart-futur-range-btn px-2 py-1 rounded-md text-[11px] font-bold bg-rose-600 text-white border border-rose-400/50 transition cursor-pointer'
+          : 'smart-futur-range-btn px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer text-slate-300';
+      } else {
+        b.className = isCustom
+          ? 'futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white border border-rose-400/50 shadow-sm transition cursor-pointer'
+          : 'futur-range-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent transition cursor-pointer';
+      }
+    }
+  };
+})();

@@ -2797,6 +2797,7 @@ html.se-page-hidden *::after {
                 <button type="button" data-futur-range="90" onclick="window.renderFuturEcg && window.renderFuturEcg(90)" class="futur-range-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">90 يوم</button>
                 <button type="button" data-futur-range="year" onclick="window.renderFuturEcg && window.renderFuturEcg('year')" class="futur-range-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">السنة</button>
                 <button type="button" data-futur-range="all" onclick="window.renderFuturEcg && window.renderFuturEcg('all')" class="futur-range-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">الكل</button>
+<button type="button" data-futur-range="custom" onclick="window.promptFuturCustomDays && window.promptFuturCustomDays(false)" class="futur-range-btn px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">مخصص</button>
             </div>
 
             <button type="button" id="futurLivePulseBtn" onclick="window.toggleFuturLivePulse && window.toggleFuturLivePulse()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer shrink-0">
@@ -2912,7 +2913,7 @@ html.se-page-hidden *::after {
                 title="عرض سجل التغييرات والإصدارات"
             >
                 <span>الإصدار</span>
-                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v6.4</span>
+                <span id="footerAppVersion" dir="ltr" class="font-bold text-amber-400">v7.0</span>
                 <span class="text-slate-500">• سجل التغييرات</span>
             </button>
         </div>
@@ -7235,6 +7236,7 @@ https://114surah.com`;
         <button type="button" data-smart-range="90" onclick="window.__smartSetFuturRange && window.__smartSetFuturRange(90)" class="smart-futur-range-btn px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer text-slate-300">90 يوم</button>
         <button type="button" data-smart-range="year" onclick="window.__smartSetFuturRange && window.__smartSetFuturRange('year')" class="smart-futur-range-btn px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer text-slate-300">السنة</button>
         <button type="button" data-smart-range="all" onclick="window.__smartSetFuturRange && window.__smartSetFuturRange('all')" class="smart-futur-range-btn px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer text-slate-300">الكل</button>
+<button type="button" data-smart-range="custom" onclick="window.promptFuturCustomDays && window.promptFuturCustomDays(true)" class="smart-futur-range-btn px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer text-slate-300">مخصص</button>
       </div>
 
       <button type="button" id="smartFuturLiveBtn" onclick="window.__smartToggleLive && window.__smartToggleLive()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 transition cursor-pointer shrink-0">
@@ -9769,7 +9771,7 @@ document.addEventListener('click', (e) => {
     }
 })();
 (() => {
-    const APP_VERSION = "v6.4";
+    const APP_VERSION = "v7.0";
     const STORAGE_KEY = "app_perf_mode";
     const VALID_MODES = ["auto", "full", "lite"];
 
