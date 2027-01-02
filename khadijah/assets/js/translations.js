@@ -4025,6 +4025,66 @@ window.setSalawatChartRange = function setSalawatChartRange(range) {
 };
 
 function renderCharts(...args) {
+            try {
+                if (!window.__seChartPeriodBindV66) {
+                    window.__seChartPeriodBindV66 = true;
+                    document.addEventListener('click', function (ev) {
+                        try {
+                            var el = ev.target && ev.target.closest ? ev.target.closest('button, [role="tab"], input[type="radio"]') : null;
+                            if (!el || (ev.target && ev.target.closest && ev.target.closest('canvas'))) return;
+                            var sig = ((el.id || '') + ' ' + (el.className || '') + ' ' + (el.getAttribute('data-period') || '') + ' ' + (el.getAttribute('onclick') || '') + ' ' + (el.textContent || '').trim().slice(0, 30));
+                            if (/(period|range|chart|timeframe|renderCharts|7|14|30|90|365|week|month|year|day|أسبوع|اسبوع|شهر|سنة|سنه|يوم|الكل|فترة|مخصص)/i.test(sig)) {
+                                window.__seChartPeriodDirtyV66 = true;
+                            }
+                        } catch (_) {}
+                    }, true);
+                    document.addEventListener('change', function (ev) {
+                        try {
+                            var el = ev.target;
+                            if (!el || (el.closest && el.closest('canvas'))) return;
+                            if (el.tagName === 'SELECT' || el.type === 'date' || el.type === 'radio' || el.type === 'checkbox') {
+                                var sig = ((el.id || '') + ' ' + (el.name || '') + ' ' + (el.className || ''));
+                                if (/(period|range|chart|timeframe|date|filter|mode|days|month|year|week)/i.test(sig)) {
+                                    window.__seChartPeriodDirtyV66 = true;
+                                }
+                            }
+                        } catch (_) {}
+                    }, true);
+                }
+                var _seForceChart = (args && args.length > 0 && args[0] === true);
+                var _seHash = function (s) {
+                    var h = 2166136261;
+                    for (var i = 0; i < s.length; i++) {
+                        h ^= s.charCodeAt(i);
+                        h = Math.imul(h, 16777619);
+                    }
+                    return s.length + ':' + (h >>> 0);
+                };
+                var _seLsExtra = '';
+                for (var k = 0; k < localStorage.length; k++) {
+                    var key = localStorage.key(k);
+                    if (key && /(chart|period|range|timeframe|filter)/i.test(key)) {
+                        _seLsExtra += key + '=' + (localStorage.getItem(key) || '') + ';';
+                    }
+                }
+                var _seChartSig = [
+                    (document.documentElement ? document.documentElement.className : ''),
+                    _seHash(localStorage.getItem('quran_entries') || ''),
+                    _seHash(localStorage.getItem('salawat_log') || ''),
+                    (localStorage.getItem('app_lang') || ''),
+                    _seHash(_seLsExtra)
+                ].join('|');
+                var _sePeriodDirty = !!window.__seChartPeriodDirtyV66;
+                if (!_seForceChart && !_sePeriodDirty && window.__seLastChartSigV66 === _seChartSig) {
+                    return;
+                }
+                if (!_seForceChart && window.__seLastChartAtV66 && (Date.now() - window.__seLastChartAtV66) < 250) {
+                    return;
+                }
+                window.__seChartPeriodDirtyV66 = false;
+                window.__seLastChartSigV66 = _seChartSig;
+                window.__seLastChartAtV66 = Date.now();
+            } catch (_) {}
   if (typeof Chart === "undefined") {
     window.addEventListener("load", () => {
       try { if (typeof Chart !== "undefined") renderCharts(...args); } catch (_) {}
@@ -5642,6 +5702,12 @@ window.openExpandedChartModal = function openExpandedChartModal(sourceCanvasId, 
   modal.style.zIndex = '100000';
   document.body.classList.add('overflow-hidden');
 
+    try {
+        const _expSig = String(sourceChart && sourceChart.config && sourceChart.config.type || '') + '|' + JSON.stringify((sourceChart && sourceChart.data && sourceChart.data.labels) || []) + '|' + JSON.stringify(((sourceChart && sourceChart.data && sourceChart.data.datasets) || []).map(d => d && d.data));
+        const _expJustActed = window.__seLastUserChartActV66 && (Date.now() - window.__seLastUserChartActV66 < 1200);
+        if (!_expJustActed && window.expandedChartInstance && window.__seLastExpSigV66 === _expSig) return;
+        window.__seLastExpSigV66 = _expSig;
+    } catch (_) {}
     if (window.expandedChartInstance) {
         window.expandedChartInstance.destroy();
         window.expandedChartInstance = null;
@@ -5666,6 +5732,7 @@ window.openExpandedChartModal = function openExpandedChartModal(sourceCanvasId, 
     };
 
     const clonedOptions = {
+        animation: false,
         responsive: true,
         maintainAspectRatio: false,
         cutout: sourceChart.config.options && sourceChart.config.options.cutout,
@@ -6044,7 +6111,7 @@ window.reendorseReturnedEntry = async function reendorseReturnedEntry(entryKeyOr
     if (typeof window.__refreshMahdharaApprovals === 'function') window.__refreshMahdharaApprovals();
 };
 
-window.renderEntryActionCell = function renderEntryActionCell(row, idx) { if (row && row.approvedBySheikh) return '<span data-se-approved="1" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,.18);border:1px solid rgba(16,185,129,.55);color:#6ee7b7;font-size:.72rem;font-weight:800;">✅ معتمد</span>'; if (typeof window.__seIsActiveMahdharaStudent === 'function' && !window.__seIsActiveMahdharaStudent()) return '';
+window.renderEntryActionCell = function renderEntryActionCell(row, idx) { if (row && row.approvedBySheikh) return '<span data-se-approved="1" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,.18);border:1px solid rgba(16,185,129,.55);color:#6ee7b7;font-size:.72rem;font-weight:800;white-space:nowrap;">✅ معتمد من الشيخ</span>'; if (typeof window.__seIsActiveMahdharaStudent === 'function' && !window.__seIsActiveMahdharaStudent()) return '';
     const readJson = (key, fallback) => {
         try {
             const raw = localStorage.getItem(key);

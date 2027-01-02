@@ -1,4 +1,4 @@
-﻿
+
 /* MAHDHARA-LIVE-ERRORS-BRIDGE-V66 */
 (function(){
   const ERR_KEY   = 'mutqinan_verse_errors_v1';
@@ -865,5 +865,5 @@
 
   setInterval(_syncStudentSide, 15000);
   setTimeout(_syncStudentSide, 3500);
-  setInterval(_checkLiveModalSelection, 700);
+  setInterval(_checkLiveModalSelection, 2500);
 })();

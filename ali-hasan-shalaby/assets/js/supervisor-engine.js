@@ -2197,25 +2197,57 @@ window.toggleStudentResetLock = function (studentId) {
         saveStudents(allStudents);
         writeJSON(KEY_STUDENT_LINK, { studentId: student.id, phone: student.phone || '', inviteCode: student.inviteCode, deviceMode: _stuDevChoice });
 
-        /* سحب سحابي فوري لسجلات وطلبات ومهام الطالب من mahdhara_students_cloud/<code> */
+        /* تحديث اسم الطالب محلياً فوراً (مفيد جداً في الجهاز المؤقت) */
+        try {
+            if (student && student.name) {
+                const _sName = String(student.name).trim();
+                if (_sName) {
+                    localStorage.setItem('quran_username', _sName);
+                    const _nameInp = document.getElementById('userNameInput') || document.getElementById('usernameInput');
+                    if (_nameInp) _nameInp.value = _sName;
+                    const _nameDisp = document.getElementById('userNameDisplay') || document.getElementById('greetingUserName');
+                    if (_nameDisp) _nameDisp.textContent = _sName;
+                }
+            }
+        } catch (_) {}
+
+        /* سحب سحابي فوري لسجلات وطلبات ومهام الطالب + اسم المحضرة المخصّص من Firebase */
         try {
             const _rt = window.__seRtdb;
             if (_rt && _rt.db && _rt.ref && _rt.get) {
                 const _snap = await _rt.get(_rt.ref(_rt.db, 'mahdhara_students_cloud/' + code));
                 const _val = _snap && _snap.exists() ? _snap.val() : null;
                 if (_val && typeof _val === 'object') {
-                    if (Array.isArray(_val.entries) && _val.entries.length) {
+                    if (Array.isArray(_val.entries)) {
                         localStorage.setItem('quran_entries', JSON.stringify(_val.entries));
                         if (typeof window.entries !== 'undefined') window.entries = _val.entries;
                         if (typeof window.__seRenderTable === 'function') window.__seRenderTable();
+                        if (typeof window.renderTable === 'function') window.renderTable();
+                        if (typeof window.renderEntries === 'function') window.renderEntries();
+                        if (typeof window.updateStats === 'function') window.updateStats();
+                        try { sessionStorage.setItem('se_stu_temp_alive_v66', '1'); sessionStorage.setItem('se_stu_hub_open_v66', '1'); setTimeout(function(){ location.reload(); }, 450); } catch (_) {}
                     }
-                    if (Array.isArray(_val.submissions) && _val.submissions.length) {
+                    if (Array.isArray(_val.submissions)) {
                         localStorage.setItem('mutqinan_mahdhara_submissions_v1', JSON.stringify(_val.submissions));
+                    }
+                    if (_val.attendance && typeof _val.attendance === 'object') {
+                        localStorage.setItem('mutqinan_mahdhara_attendance_v1', JSON.stringify(_val.attendance));
                     }
                     if (Array.isArray(_val.tasks)) {
                         localStorage.setItem('mutqinan_sheikh_tasks_v1', JSON.stringify(_val.tasks));
                     }
                 }
+                try {
+                    const _dir = (location.pathname || '/').replace(/^\/+|\/+$/g, '').split('/')[0] || 'root';
+                    const _tSnap = await _rt.get(_rt.ref(_rt.db, 'mahdhara_live_history_cloud/' + _dir + '_title'));
+                    const _tVal = _tSnap && _tSnap.exists() ? _tSnap.val() : null;
+                    const _tStr = (_tVal && _tVal.title) ? String(_tVal.title).trim() : '';
+                    if (_tStr) {
+                        localStorage.setItem('mahdhara_title_v1', _tStr);
+                        const _tSpan = document.getElementById('mhdHubTitleSpanV66');
+                        if (_tSpan) _tSpan.textContent = _tStr;
+                    }
+                } catch (_) {}
             }
         } catch (_) {}
 
@@ -2225,7 +2257,7 @@ window.toggleStudentResetLock = function (studentId) {
             window.addEventListener('pagehide', function () {
                 try {
                     if (localStorage.getItem('se_student_device_mode_v66') !== 'temp') return;
-                    ['mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','quran_entries','mutqinan_sheikh_tasks_v1','mutqinan_verse_errors_v1','mutqinan_returned_submission_v1','mutqinan_endorsed_entries_v1','se_applied_approved_entries_v66','se_err_snap_owner_code_v66','se_student_device_mode_v66'].forEach(function (k) {
+                    ['quran_username','mahdhara_title_v1','mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','quran_entries','mutqinan_sheikh_tasks_v1','mutqinan_verse_errors_v1','mutqinan_returned_submission_v1','mutqinan_endorsed_entries_v1','se_applied_approved_entries_v66','se_err_snap_owner_code_v66','se_student_device_mode_v66'].forEach(function (k) {
                         localStorage.removeItem(k);
                     });
                 } catch (_) {}

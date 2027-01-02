@@ -94,7 +94,7 @@ body.light #backToTopBtn.back-to-top-gold::after,
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 0;
+  z-index: 40;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.35s ease, visibility 0.35s ease;
@@ -354,14 +354,15 @@ mask-composite: exclude;
 
 @keyframes reminderBeamSlide {
   0% {
-    background-position: 160% 0;
+    background-position: 50% 0;
     opacity: 0.35;
   }
   50% {
+    background-position: 50% 0;
     opacity: 1;
   }
   100% {
-    background-position: -160% 0;
+    background-position: 50% 0;
     opacity: 0.35;
   }
 }

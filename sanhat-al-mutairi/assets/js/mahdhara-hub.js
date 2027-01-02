@@ -1,4 +1,4 @@
-﻿
+
 /* MAHDHARA-STUDENT-HUB-V66 */
 (function(){
   const SURAH_NAMES_AR = [
@@ -19,7 +19,7 @@
   let _activeTab = 'tasks';
 
   function _getLinked(){
-    for (const k of ['mutqinan_student_linked_v1', 'mahdhara_linked_student_v1', 'mahdhara_linked_student']) {
+    for (const k of ['quran_username','mahdhara_title_v1','mutqinan_student_linked_v1', 'mahdhara_linked_student_v1', 'mahdhara_linked_student']) {
       try {
         const raw = localStorage.getItem(k);
         if (!raw) continue;
@@ -508,6 +508,7 @@
               if (_val && typeof _val === 'object') {
                 if (Array.isArray(_val.tasks)) localStorage.setItem('mutqinan_sheikh_tasks_v1', JSON.stringify(_val.tasks));
                 if (Array.isArray(_val.submissions)) localStorage.setItem('mutqinan_mahdhara_submissions_v1', JSON.stringify(_val.submissions));
+                if (_val.attendance && typeof _val.attendance === 'object') localStorage.setItem('mutqinan_mahdhara_attendance_v1', JSON.stringify(_val.attendance));
                 if (Array.isArray(_val.entries) && _val.entries.length) {
                   localStorage.setItem('quran_entries', JSON.stringify(_val.entries));
                   if (typeof window.entries !== 'undefined') window.entries = _val.entries;
@@ -527,7 +528,7 @@
       }
       panel.querySelector('#mhdHubUnlinkBtn').onclick = () => {
         if (!confirm('هل تريد تسجيل الخروج من هذا الجهاز؟ بياناتك وارتباطك بالشيخ يبقيان محفوظين في السحابة.')) return;
-        const _isTmpDev = localStorage.getItem('se_student_device_mode_v66') === 'temp'; const _clearKeys = _isTmpDev ? ['mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','quran_entries','mutqinan_sheikh_tasks_v1','mutqinan_verse_errors_v1','mutqinan_returned_submission_v1','mutqinan_endorsed_entries_v1','se_applied_approved_entries_v66','se_err_snap_owner_code_v66','se_student_device_mode_v66'] : ['mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','se_student_device_mode_v66']; _clearKeys.forEach(k => localStorage.removeItem(k)); if (_isTmpDev) { try { if (typeof resetDataDrawer === 'function') resetDataDrawer(true); else if (typeof window.resetDataDrawer === 'function') window.resetDataDrawer(true); } catch (_) {} }
+        const _isTmpDev = localStorage.getItem('se_student_device_mode_v66') === 'temp'; const _clearKeys = _isTmpDev ? ['quran_username','mahdhara_title_v1','mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','quran_entries','mutqinan_sheikh_tasks_v1','mutqinan_verse_errors_v1','mutqinan_returned_submission_v1','mutqinan_endorsed_entries_v1','se_applied_approved_entries_v66','se_err_snap_owner_code_v66','se_student_device_mode_v66'] : ['quran_username','mahdhara_title_v1','mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','se_student_device_mode_v66']; _clearKeys.forEach(k => localStorage.removeItem(k)); if (_isTmpDev) { try { if (typeof resetDataDrawer === 'function') resetDataDrawer(true); else if (typeof window.resetDataDrawer === 'function') window.resetDataDrawer(true); } catch (_) {} }
         _closeHub();
         if (typeof window.showToast === 'function') window.showToast('تم تسجيل الخروج من هذا الجهاز.');
       };

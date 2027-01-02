@@ -1,13 +1,114 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark overflow-x-hidden">
+<html lang="ar" dir="rtl" class="dark overflow-x-hidden theme-dark">
 <head>
+    <script id="sePerfDeferFetchV66">
+      (function () {
+        if (window.__sePerfDeferFetchV66) return;
+        window.__sePerfDeferFetchV66 = true;
+        var origFetch = window.fetch;
+        if (!origFetch) return;
+        var heavy = [
+          'quran_mutashabihat.json',
+          'mp3quran.net/api/v3/reciters',
+          'api.alquran.cloud/v1/edition',
+          'mutashabiha_data.json'
+        ];
+        var ready = false;
+        var userInteracted = false;
+        var resolvers = [];
+        var gate = new Promise(function (res) { resolvers.push(res); });
+        function unlock() {
+          if (ready) return;
+          ready = true;
+          while (resolvers.length) { resolvers.shift()(); }
+          ['pointerdown', 'touchstart', 'scroll', 'keydown'].forEach(function (ev) {
+            window.removeEventListener(ev, unlock, { passive: true });
+          });
+        }
+        function markInteract() {
+          userInteracted = true;
+          unlock();
+        }
+        ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+          window.addEventListener(ev, markInteract, { passive: true, once: true });
+        });
+        window.addEventListener('scroll', unlock, { passive: true, once: true });
+        window.addEventListener('load', function () {
+          setTimeout(unlock, 3000);
+        }, { once: true });
+        setTimeout(unlock, 6000);
+
+        function isMahdharaUiOpen() {
+          if (userInteracted) return true;
+          try {
+            if (sessionStorage.getItem('se_sup_was_open_v66') === '1') return true;
+            if (sessionStorage.getItem('se_stu_hub_open_v66') === '1') return true;
+            var sup = document.getElementById('supervisorDashboardSection');
+            if (sup && !sup.classList.contains('hidden')) return true;
+            var hub = document.getElementById('mhdStudentHubBdV66');
+            if (hub && hub.style.display !== 'none' && !hub.classList.contains('hidden')) return true;
+          } catch (_) {}
+          return false;
+        }
+
+        window.fetch = function (input, init) {
+          var url = '';
+          var method = 'GET';
+          try {
+            url = (typeof input === 'string') ? input : (input && input.url ? input.url : '');
+            if (init && init.method) method = String(init.method).toUpperCase();
+            else if (input && input.method) method = String(input.method).toUpperCase();
+          } catch (_) {}
+
+          if (url && url.indexOf('/rest/v1/mahdhara_state') !== -1 && method === 'GET') {
+            if (!isMahdharaUiOpen()) {
+              return Promise.resolve(new Response('[]', {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' }
+              }));
+            }
+          }
+
+          if (!ready && url) {
+            for (var i = 0; i < heavy.length; i++) {
+              if (url.indexOf(heavy[i]) !== -1) {
+                return gate.then(function () { return origFetch.call(window, input, init); });
+              }
+            }
+          }
+          return origFetch.call(window, input, init);
+        };
+      })();
+    </script>
+    <link rel="preload" href="./naskh-regular-2.0.ttf" as="font" type="font/ttf" crossorigin>
+<script id="sePerfThrottleV66">
+/* SE_PERF_THROTTLE_V66 */
+(function(){
+  const _origSI = window.setInterval.bind(window);
+  window.setInterval = function(fn, delay){
+    const args = Array.prototype.slice.call(arguments, 2);
+    const d = Number(delay) || 0;
+    const effDelay = (d >= 250 && d < 1000) ? 1400 : d;
+    if (d >= 250) {
+      const wrapped = function(){
+        if (document.hidden && !window.__sePerfAllowBg) return;
+        return (typeof fn === 'function') ? fn.apply(this, args) : eval(fn);
+      };
+      return _origSI(wrapped, effDelay);
+    }
+    return _origSI.apply(window, arguments);
+  };
+})();
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#020617">
     <title>مُتَنَافِسُونَ - متابعة القرآن الكريم</title>
-  <meta name="description" content="مُتَنَافِسُونَ — تطبيق لمتابعة حفظ القرآن الكريم والمراجعة والختمات وخريطة السور بواجهة سهلة ومنظمة.">
-  <link rel="canonical" href="https://fatima-al-hajri.vercel.app/">
+    <meta name="description" content="مُتَنَافِسُونَ — تطبيق لمتابعة حفظ القرآن الكريم والمراجعة والختمات وخريطة السور بواجهة سهلة ومنظمة.">
+    <link rel="canonical" href="https://fatima-al-hajri.vercel.app/">
 
     <!-- Open Graph / WhatsApp Preview Meta Tags -->
+    <meta property="og:site_name" content="مُتَنَافِسُونَ">
     <meta property="og:title" content="مُتَنَافِسُونَ - صدقة جارية عن: فَاطِمَة الهَجْرِيّ">
     <meta property="og:description" content="صدقة جارية عن: فَاطِمَة الهَجْرِيّ - تطبيق متكامل لمتابعة الحفظ والمراجعة باحترافية عالية.">
     <meta property="og:image" content="https://fatima-al-hajri.vercel.app/preview.png">
@@ -752,7 +853,7 @@ label:has(#btnImport){border-color:rgba(148,163,184,.72)!important;color:#cbd5e1
       /* SE_LOGOUT_TEMP_WIPE_BOTH_V66 */
     try {
       if (localStorage.getItem('se_student_device_mode_v66') === 'temp') {
-        ['mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','quran_entries','mutqinan_sheikh_tasks_v1','mutqinan_verse_errors_v1','mutqinan_returned_submission_v1','mutqinan_endorsed_entries_v1','se_applied_approved_entries_v66','se_err_snap_owner_code_v66','se_student_device_mode_v66'].forEach(function (k) { localStorage.removeItem(k); }); try { if (typeof resetDataDrawer === 'function') resetDataDrawer(true); else if (typeof window.resetDataDrawer === 'function') window.resetDataDrawer(true); } catch (_) {}
+        ['quran_username','mahdhara_title_v1','mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','quran_entries','mutqinan_sheikh_tasks_v1','mutqinan_verse_errors_v1','mutqinan_returned_submission_v1','mutqinan_endorsed_entries_v1','se_applied_approved_entries_v66','se_err_snap_owner_code_v66','se_student_device_mode_v66'].forEach(function (k) { localStorage.removeItem(k); }); try { if (typeof resetDataDrawer === 'function') resetDataDrawer(true); else if (typeof window.resetDataDrawer === 'function') window.resetDataDrawer(true); } catch (_) {}
       } else {
         localStorage.removeItem('se_student_device_mode_v66');
       }
@@ -1227,7 +1328,29 @@ function ensureArchiveBtn() {
       var subs = JSON.parse(localStorage.getItem('mutqinan_mahdhara_submissions_v1') || '[]');
       if (Array.isArray(subs)) {
         var _stCode = (st && st.inviteCode) ? String(st.inviteCode).trim().toUpperCase() : ""; var _stPhone = (st && st.phone) ? String(st.phone).trim() : ""; var filtered = subs.filter(function (s) { if (!s) return false; if (s.studentId && s.studentId === studentId) return false; if (_stCode && String(s.inviteCode || "").trim().toUpperCase() === _stCode) return false; if (_stPhone && String(s.phone || "").trim() === _stPhone) return false; return true; });
-        if (typeof window.__saveMahdharaSubmissions === 'function') { window.__saveMahdharaSubmissions(filtered); } else if (typeof saveSubmissions === 'function') { saveSubmissions(filtered); } else { localStorage.setItem('mutqinan_mahdhara_submissions_v1', JSON.stringify(filtered)); } try { if (typeof window.__schedulePrivatePush === 'function') window.__schedulePrivatePush(); } catch (_) {}
+        if (typeof window.__saveMahdharaSubmissions === 'function') { window.__saveMahdharaSubmissions(filtered); } else if (typeof saveSubmissions === 'function') { saveSubmissions(filtered); } else { localStorage.setItem('mutqinan_mahdhara_submissions_v1', JSON.stringify(filtered)); } try {
+        var _rtA = window.__seRtdb;
+        var _stusA = JSON.parse(localStorage.getItem(STU_KEY) || '[]') || [];
+        var _stA = _stusA.find(function (s) { return s && String(s.id || '') === sid; });
+        var _codeA = String((_stA && (_stA.inviteCode || _stA.code)) || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (_rtA && _rtA.db && _rtA.ref && _rtA.set && _codeA) {
+          var _onlyMe = {};
+          Object.keys(att).forEach(function (dk) {
+            var dayO = att[dk];
+            if (!dayO || typeof dayO !== 'object') return;
+            Object.keys(dayO).forEach(function (pk) {
+              var stVal = dayO[pk] && dayO[pk][sid];
+              if (stVal) {
+                if (!_onlyMe[dk]) _onlyMe[dk] = {};
+                if (!_onlyMe[dk][pk]) _onlyMe[dk][pk] = {};
+                _onlyMe[dk][pk][sid] = stVal;
+              }
+            });
+          });
+          _rtA.set(_rtA.ref(_rtA.db, 'mahdhara_students_cloud/' + _codeA + '/attendance'), _onlyMe);
+        }
+      } catch (_) {}
+      try { if (typeof window.__schedulePrivatePush === 'function') window.__schedulePrivatePush(); } catch (_) {}
       }
     } catch (_) {}
 
@@ -1806,6 +1929,24 @@ html.restoring-smart-v66 body > *:not(#smartAddonsModal) { visibility: hidden !i
 <!-- SE_ZERO_FLASH_SUP_HEAD_V66 -->
 <script>try{if(sessionStorage.getItem('se_sup_was_open_v66')==='1'){document.documentElement.classList.add('se-sup-reopen-v66');}}catch(_){}</script>
 <style>html.se-sup-reopen-v66 #supervisorDashboardSection{display:flex !important;visibility:visible !important;opacity:1 !important;}html.se-sup-reopen-v66 #supervisorLoginModal{display:none !important;}</style>
+<style id="sePauseAnimHiddenV66">
+html.se-page-hidden *,
+html.se-page-hidden *::before,
+html.se-page-hidden *::after {
+  animation-play-state: paused !important;
+}
+</style>
+<script id="sePauseAnimHiddenJsV66">
+(function () {
+  function syncAnimState() {
+    if (document.documentElement) {
+      document.documentElement.classList.toggle('se-page-hidden', !!document.hidden);
+    }
+  }
+  document.addEventListener('visibilitychange', syncAnimState, { passive: true });
+  syncAnimState();
+})();
+</script>
 </head>
 
 <body class="min-h-screen p-4 md:p-8 bg-slate-950 text-slate-100 overflow-x-hidden w-full max-w-[100vw]">
@@ -13076,7 +13217,7 @@ if (typeof clearGiftAndReload === "undefined") {
   }
 
   applyFontSize();
-  setInterval(updateVisibility, 500);
+  setInterval(updateVisibility, 2500);
 })();
 </script>
 <!-- تنسيق نظيف ومرتب لشريط المصحف على الجوال فقط -->
@@ -13603,7 +13744,7 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
     }
   });
 
-  setInterval(ensureOptionPresent, 800);
+  setInterval(ensureOptionPresent, 3500);
 })();
 </script>
 <!-- SAEED-NOOR-IN-SELECT-END -->
@@ -16161,7 +16302,7 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
     }
   }
 
-  setInterval(injectCopyButtons, 900);
+  setInterval(injectCopyButtons, 3500);
   injectCopyButtons();
 })();
 </script>
@@ -16335,7 +16476,7 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
     el.classList.toggle('is-show', shouldShow);
   }
 
-  setInterval(syncLegend, 350);
+  setInterval(syncLegend, 3500);
   syncLegend();
 })();
 </script>
@@ -16599,7 +16740,7 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
       window.html2canvas = wrapped;
     }
   }
-  setInterval(wrapHtml2CanvasSafely, 400);
+  setInterval(wrapHtml2CanvasSafely, 3000);
   wrapHtml2CanvasSafely();
 </script>
 <!-- SACRED-MOSQUE-BG-V62-END -->
@@ -17275,7 +17416,7 @@ html.theme-sepia #quranSubHeader .bg-emerald-600 {
     }
   }
 
-  setInterval(injectNoteButtons, 950);
+  setInterval(injectNoteButtons, 3500);
   injectNoteButtons();
 })();
 </script>
@@ -17804,7 +17945,7 @@ async function playSeq(){if(!curWords.length)return;stopAll();seqStop=false;cons
 async function openWbw(sNum,sName,aNum){const bd=ensureModal();stopAll();bd.classList.add("is-open");bd.querySelector("#seWbwTitle").textContent="نطق الكلمة المفردة — "+sName+" ("+aNum+")";const g=bd.querySelector("#seWbwGrid");const key=sNum+":"+aNum;if(cache[key]){renderWords(cache[key]);return}g.innerHTML="<div class=\"se-wbw-hint\">جاري تحميل كلمات الآية...</div>";try{const r=await fetch(API+key+"?words=true&word_fields=text_uthmani,audio_url");const j=await r.json();const ws=((j&&j.verse&&j.verse.words)||[]).filter(w=>w.char_type_name==="word").map(w=>({text:w.text_uthmani||w.text||"",url:w.audio_url?(w.audio_url.startsWith("http")?w.audio_url:CDN+w.audio_url):""}));if(!ws.length)throw 0;cache[key]=ws;renderWords(ws)}catch{g.innerHTML="<div class=\"se-wbw-hint\">تعذّر تحميل كلمات الآية حالياً — جرّب مرة أخرى.</div>"}}
 function renderWords(ws){curWords=ws;const g=ensureModal().querySelector("#seWbwGrid");g.innerHTML="";ws.forEach(w=>{const b=document.createElement("button");b.type="button";b.className="se-wbw-word"+(w.url?"":" no-audio");b.textContent=w.text;if(w.url)b.onclick=()=>playOne(w.url,b);g.appendChild(b)})}
 function inject(){const c=document.getElementById("quranTextContainer");if(!c)return;const s=getSurah();c.querySelectorAll(".ayah-text[data-ayah-num]").forEach(el=>{if(el.dataset.seWbwReady==="1")return;const num=el.getAttribute("data-ayah-num");if(!num)return;let anc=null,cur=el.nextElementSibling;while(cur&&!cur.classList.contains("ayah-text")){if(cur.classList.contains("se-ayah-wbw-btn")){el.dataset.seWbwReady="1";return}if(cur.classList.contains("se-ayah-note-btn")||cur.classList.contains("se-ayah-copy-btn"))anc=cur;cur=cur.nextElementSibling}if(!anc)return;el.dataset.seWbwReady="1";const b=document.createElement("button");b.type="button";b.className="se-ayah-wbw-btn";b.title="نطق كلمات الآية كلمة بكلمة";b.textContent="🔊";b.onclick=e=>{e.stopPropagation();openWbw(s.num,s.name,num)};anc.insertAdjacentElement("afterend",b)})}
-setInterval(inject,950);inject();})();
+setInterval(inject,3500);inject();})();
 </script>
 <!-- WBW-AUDIO-V63-END -->
 <!-- QURAN-RADIO-V63-START -->
@@ -19631,7 +19772,7 @@ window.__fmtTaskDateTime = function (ts) {
     }
 
     var tasks = getTasks().filter(function (t) {
-      return t && t.type !== 'verse_errors_snapshot' && t.type !== 'sheikh_approved_entry' && t.type !== 'sheikh_removed_student';
+      return t && t.type !== 'verse_errors_snapshot' && t.type !== 'sheikh_approved_entry' && t.type !== 'sheikh_removed_student' && t.type !== 'period_change_request';
     });
     var pendingCount = tasks.filter(function (t) { return t && t.status !== 'done'; }).length;
     if (pendingCount <= 0) {
@@ -21306,7 +21447,7 @@ window.__fmtTaskDateTime = function (ts) {
     if(tit) tit.textContent = title;
   }
 
-  setInterval(sync, 800);
+  setInterval(sync, 3500);
 })();
 </script>
 <!-- RADIO-MINI-PLAYER-V66 -->
@@ -21531,7 +21672,7 @@ window.__fmtTaskDateTime = function (ts) {
     if(tit) tit.textContent = title;
   }
 
-  setInterval(sync, 800);
+  setInterval(sync, 3500);
 })();
 </script>
 <!-- MINI-PLAYERS-UX-V66 -->
@@ -22059,9 +22200,9 @@ window.__fmtTaskDateTime = function (ts) {
       if (e.approvedBySheikh) { td.innerHTML = '<span data-se-approved="1" style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,.18);border:1px solid rgba(16,185,129,.55);color:#6ee7b7;font-size:.72rem;font-weight:800;white-space:nowrap;">✅ معتمد من الشيخ</span>'; } else { td.innerHTML = '<div class="inline-flex items-center justify-center gap-2 flex-wrap"><span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(245,158,11,.2);border:1px solid rgba(245,158,11,.55);color:#fde68a;font-size:.72rem;font-weight:800;white-space:nowrap;">🔄 معاد للمراجعة</span><button type="button" onclick="window.submitEntryForEndorsement(' + Number(m[1]) + ')" class="text-amber-300 hover:text-amber-200 bg-amber-950/40 px-2.5 py-1 rounded-lg border border-amber-900 text-xs whitespace-nowrap cursor-pointer transition">للتعميد</button></div>'; }
     });
   }
-  setInterval(_lockApprovedEntriesV66, 700);
+  setInterval(_lockApprovedEntriesV66, 3000);
   setTimeout(_lockApprovedEntriesV66, 300);
-  setInterval(_applySheikhMarks, 900);
+  setInterval(_applySheikhMarks, 3500);
   setTimeout(_applySheikhMarks, 400);
 })();
 </script>
@@ -22244,7 +22385,7 @@ window.__fmtTaskDateTime = function (ts) {
     _applyFont(content);
   }
 
-  setInterval(_ensureBar, 550);
+  setInterval(_ensureBar, 3500);
 })();
 </script>
 <script id="mahdharaHomeSectionV66" src="./assets/js/mahdhara-hub.js" defer></script>
@@ -22455,7 +22596,7 @@ window.__fmtTaskDateTime = function (ts) {
     }
   }
 
-  setInterval(_syncBtns, 800);
+  setInterval(_syncBtns, 3500);
   setTimeout(_syncBtns, 200);
   window.addEventListener('storage', _syncBtns);
 })();
@@ -22465,7 +22606,7 @@ window.__fmtTaskDateTime = function (ts) {
 (function(){
   try {
     if (localStorage.getItem('se_student_device_mode_v66') === 'temp' && !sessionStorage.getItem('se_stu_temp_alive_v66')) {
-      ['mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','quran_entries','mutqinan_sheikh_tasks_v1','mutqinan_verse_errors_v1','mutqinan_returned_submission_v1','mutqinan_endorsed_entries_v1','se_applied_approved_entries_v66','se_err_snap_owner_code_v66','se_student_device_mode_v66'].forEach(function (k) {
+      ['quran_username','mahdhara_title_v1','mutqinan_student_linked_v1','mahdhara_linked_student_v1','mahdhara_linked_student','quran_entries','mutqinan_sheikh_tasks_v1','mutqinan_verse_errors_v1','mutqinan_returned_submission_v1','mutqinan_endorsed_entries_v1','se_applied_approved_entries_v66','se_err_snap_owner_code_v66','se_student_device_mode_v66'].forEach(function (k) {
         localStorage.removeItem(k);
       });
     }
@@ -22565,13 +22706,21 @@ window.__fmtTaskDateTime = function (ts) {
     }
   }, true);
 
-  setInterval(function(){
+    const _seKeepBootAt = Date.now();
+  function _syncKeepFlags(){
     try {
       const sec = document.getElementById('supervisorDashboardSection');
       if (sec && !sec.classList.contains('hidden')) sessionStorage.setItem(SUP_OPEN, '1');
+      else if (Date.now() - _seKeepBootAt > 4000) {
+        sessionStorage.removeItem(SUP_OPEN);
+        document.documentElement.classList.remove('se-sup-reopen-v66');
+      }
       if (document.getElementById('mhdStudentHubBdV66')) sessionStorage.setItem(STU_OPEN, '1');
+      else if (Date.now() - _seKeepBootAt > 4000) sessionStorage.removeItem(STU_OPEN);
     } catch (_) {}
-  }, 1500);
+  }
+  setInterval(_syncKeepFlags, 1200);
+  window.addEventListener('beforeunload', _syncKeepFlags);
 })();
 </script>
 <script id="sePeriodRequestFlowV66">
@@ -22837,10 +22986,125 @@ window.__fmtTaskDateTime = function (ts) {
     try {
       const sec = document.getElementById('supervisorDashboardSection');
       if (sec && !sec.classList.contains('hidden')) {
-        _fetchSupPeriodReqs().then(_renderSupPeriodBar);
+        if (!window.__seLastSupPerFetch || Date.now() - window.__seLastSupPerFetch > 15000) { window.__seLastSupPerFetch = Date.now(); _fetchSupPeriodReqs().then(_renderSupPeriodBar); }
       }
     } catch (_) {}
   }, 1200);
+})();
+</script>
+<script id="seAutoAttendOnApproveV66">
+(function () {
+  if (window.__seAutoAttendOnApproveV66) return;
+  window.__seAutoAttendOnApproveV66 = true;
+
+  var ATT_KEY = 'mutqinan_mahdhara_attendance_v1';
+  var STU_KEY = 'mutqinan_mahdhara_students_v1';
+  var SUB_KEY = 'mutqinan_mahdhara_submissions_v1';
+
+  window.__seMarkPresentOnApproveV66 = function (studentId, dateIso) {
+    try {
+      var sid = String(studentId || '').trim();
+      if (!sid) return false;
+      var d = String(dateIso || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+        var now = new Date();
+        d = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      }
+
+      var att = JSON.parse(localStorage.getItem(ATT_KEY) || '{}') || {};
+      if (!att[d] || typeof att[d] !== 'object') att[d] = {};
+
+      var periods = Object.keys(att[d]);
+      for (var i = 0; i < periods.length; i++) {
+        var pObj = att[d][periods[i]];
+        if (pObj && pObj[sid]) return false;
+      }
+
+      var per = 'morning';
+      try {
+        var stus = JSON.parse(localStorage.getItem(STU_KEY) || '[]') || [];
+        var st = stus.find(function (s) { return s && String(s.id || '') === sid; });
+        if (st) {
+          var rawPer = String(st.period || st.attendancePeriod || 'morning').trim();
+          per = (rawPer === 'evening') ? 'evening' : 'morning';
+        }
+      } catch (_) {}
+
+      if (!att[d][per] || typeof att[d][per] !== 'object') att[d][per] = {};
+      att[d][per][sid] = 'present';
+      localStorage.setItem(ATT_KEY, JSON.stringify(att));
+
+      try {
+        var _rtA = window.__seRtdb;
+        var _stusA = JSON.parse(localStorage.getItem(STU_KEY) || '[]') || [];
+        var _stA = _stusA.find(function (s) { return s && String(s.id || '') === sid; });
+        var _codeA = String((_stA && (_stA.inviteCode || _stA.code)) || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (_rtA && _rtA.db && _rtA.ref && _rtA.set && _codeA) {
+          var _onlyMe = {};
+          Object.keys(att).forEach(function (dk) {
+            var dayO = att[dk];
+            if (!dayO || typeof dayO !== 'object') return;
+            Object.keys(dayO).forEach(function (pk) {
+              var stVal = dayO[pk] && dayO[pk][sid];
+              if (stVal) {
+                if (!_onlyMe[dk]) _onlyMe[dk] = {};
+                if (!_onlyMe[dk][pk]) _onlyMe[dk][pk] = {};
+                _onlyMe[dk][pk][sid] = stVal;
+              }
+            });
+          });
+          _rtA.set(_rtA.ref(_rtA.db, 'mahdhara_students_cloud/' + _codeA + '/attendance'), _onlyMe);
+        }
+      } catch (_) {}
+      try { if (typeof window.__schedulePrivatePush === 'function') window.__schedulePrivatePush(); } catch (_) {}
+      try { if (typeof window.renderMahdharaAttendance === 'function') window.renderMahdharaAttendance(); } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  function wrapReview() {
+    var orig = window.reviewSubmissionWithNote;
+    if (typeof orig !== 'function' || orig.__seAutoAttWrapped) return;
+    var wrapped = async function (subId, status) {
+      var res = await orig.apply(this, arguments);
+      if (status === 'approved') {
+        try {
+          var subs = JSON.parse(localStorage.getItem(SUB_KEY) || '[]') || [];
+          var sub = subs.find(function (x) { return x && x.id === subId; });
+          if (sub && sub.studentId) {
+            window.__seMarkPresentOnApproveV66(sub.studentId, sub.date);
+          }
+        } catch (_) {}
+      }
+      return res;
+    };
+    wrapped.__seAutoAttWrapped = true;
+    window.reviewSubmissionWithNote = wrapped;
+  }
+
+  wrapReview();
+  document.addEventListener('DOMContentLoaded', wrapReview);
+  setTimeout(wrapReview, 1500);
+  setTimeout(wrapReview, 4000);
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('#seDecApproveBtn') : null;
+    if (!btn) return;
+    setTimeout(function () {
+      try {
+        var subs = JSON.parse(localStorage.getItem(SUB_KEY) || '[]') || [];
+        var approved = subs.filter(function (x) { return x && x.status === 'approved' && x.studentId; });
+        if (!approved.length) return;
+        approved.sort(function (a, b) {
+          return Number(b.reviewedAt || b.updatedAt || b.createdAt || 0) - Number(a.reviewedAt || a.updatedAt || a.createdAt || 0);
+        });
+        var latest = approved[0];
+        window.__seMarkPresentOnApproveV66(latest.studentId, latest.date);
+      } catch (_) {}
+    }, 350);
+  }, true);
 })();
 </script>
 </body>

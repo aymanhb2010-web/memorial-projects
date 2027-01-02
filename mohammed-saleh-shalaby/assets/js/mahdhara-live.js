@@ -1,4 +1,4 @@
-﻿
+
 (()=>{
   if(window.__mahdharaLiveV66) return;
   window.__mahdharaLiveV66 = true;
@@ -505,7 +505,7 @@
     try {
       const snap = await rt.get(rt.ref(rt.db, 'mahdhara_students_cloud/' + code + '/tasks'));
       const list = Array.isArray(snap.val()) ? snap.val() : [];
-      const inv = list.find(x => x && x.type === TASK_TYPE && x.status === 'active' && x.roomUrl);
+      const inv = list.find(x => x && x.type === TASK_TYPE && x.status === 'active' && !x.dismissed && x.roomUrl);
       if(!inv){
         lastInviteTask = null;
         if(lastBannerSig !== 'none'){
@@ -516,7 +516,7 @@
         return;
       }
       lastInviteTask = inv;
-      const dismissKey = 'se_lv_dismissed_' + inv.id + '_' + (inv.pingAt || 0);
+      const dismissKey = 'se_lv_dismissed_' + inv.id;
       let isDismissed = false;
       try { isDismissed = localStorage.getItem(dismissKey) === '1'; } catch(e){}
       if(isDismissed){
@@ -822,5 +822,5 @@
     }
   }
 
-  setInterval(_ensureHistoryTab, 900);
+  setInterval(_ensureHistoryTab, 3000);
 })();
